@@ -1,0 +1,9 @@
+             ida  regreso
+cuadrado    1.47     1.47
+entropía    1.77     1.64
+logaritmo   2.45     3.05
+promedio    [0.89 0.97 0.83]
+cuadrado    [0.89 0.97 0.83]
+entropía    [0.89 0.97 0.83]
+logaritmo   [0.89 0.97 0.83]
+softargmax gana a otras 20000: True

@@ -1,0 +1,197 @@
+# dualidad | 18 | Dualidad | Dualidad | S | Cada problema de bajar tiene un compañero de subir. Mirar los dos a la vez dice cuánto falta, y de ahí salen casi todas las pérdidas que se usan.
+~ A veces la mejor manera de entender un objeto es preguntar **cuánto pueden valer los productos con él**. De esa pregunta salen las normas duales, los problemas duales y, al final, la receta para construir funciones de pérdida. Es el lugar donde se juntan los hilos de los capítulos anteriores.
+
+## normas | La bola del otro lado | Normas duales | 18.1 | legendre, esquinas
+Una norma dice cuánto mide un vector. Y también puede medir direcciones: si solo se permite usar vectores que midan a lo más 1, **¿cuánto es lo más que se puede avanzar en la dirección $\v$?** Esa respuesta también es una norma.
+% bolas | Dos bolas que se hacen una a la otra | A la izquierda, los vectores que miden a lo más 1. A la derecha, los que miden a lo más 1 con la norma dual. | ¿Qué forma tiene la bola dual de un rombo?
+- Otra manera de medir | Con $p=2$ la bola es redonda. Con $p=1$ es un rombo. | Con la norma de siempre, los vectores que miden uno forman un círculo. Si medimos sumando los valores absolutos, forman un rombo.
+- Empujar en una dirección | Se mueve una recta en la dirección $\v$ hasta que apenas toca la bola. | Escogemos una dirección, y empujamos una recta hasta que apenas toca la bola. El último punto es el que más avanza.
+- Todas las direcciones | Al girar, los $\v$ para los que ese avance vale 1 dibujan otra bola. | Ahora giramos la dirección. Los vectores para los que ese avance vale justo uno van dibujando otra bola. Es la bola dual.
+- Se intercambian | El rombo da un cuadrado, y el cuadrado da un rombo. | La dual del rombo es un cuadrado. Y la del cuadrado es el rombo. Dos veces dual regresa al principio.
+- La de siempre | El círculo es su propia dual. | Solo una de ellas es su propia dual: la norma euclidiana.
++ Encuentra una norma y una dirección con las que la norma dual valga más de 1.4. | Busca la esquina que más se aleja del centro.
+@ Norma dual. | Dada una norma $\nrm{\cdot}$,
+= \S{\nrm{\v}_*}=\max_{\nrm{\u}\le1}\,\ip{\u}{\v}
+De ahí sale enseguida una desigualdad que vale para todo par de vectores: $\ \abs{\ip{\u}{\v}}\le\nrm{\u}\,\nrm{\v}_*$. Con la norma euclidiana es la de Cauchy y Schwarz.
+@/
+| Norma | Dual | Quién la alcanza |
+| $\nrm{\u}_2$ | $\nrm{\v}_2$ | $\u=\v/\nrm{\v}_2$ |
+| $\nrm{\u}_1=\sum_j\abs{u_j}$ | $\nrm{\v}_\infty=\max_j\abs{v_j}$ | todo en la entrada más grande |
+| $\nrm{\u}_\infty$ | $\nrm{\v}_1$ | $\u=\sign(\v)$ |
+| $\nrm{\u}_p$ | $\nrm{\v}_q$, con $\frac1p+\frac1q=1$ | $u_j\propto\sign(v_j)\abs{v_j}^{q-1}$ |
+> Por qué $\frac1p+\frac1q=1$
++ Dos números
+Para $a,b\ge0$ se cumple $ab\le\frac{a^p}p+\frac{b^q}q$. Es la desigualdad entre una función y su conjugada ([13.2](#legendre)) con $\frac{a^p}p$.
++ Se suma
+Si $\nrm{\u}_p=\nrm{\v}_q=1$, sumar sobre las entradas da $\ip{\u}{\v}\le\frac1p+\frac1q=1$.
++ Y se alcanza
+Con $u_j=\sign(v_j)\abs{v_j}^{q-1}$ se tiene $\nrm{\u}_p=1$, porque $(q-1)p=q$, y $\ip{\u}{\v}=\sum_j\abs{v_j}^q=1$.
+>/
+@ Conjugadas de las normas. | La norma dual aparece al conjugar:
+= f(\u)=\tfrac12\nrm{\u}^2\ \Longrightarrow\ f^*(\v)=\tfrac12\S{\nrm{\v}_*}^2
+= f(\u)=\nrm{\u}\ \Longrightarrow\ f^*(\v)=\begin{cases}0&\text{si }\S{\nrm{\v}_*}\le1\\+\infty&\text{si no}\end{cases}
+@/
+> Primero la dirección, después el largo
++ Se separa
+Todo $\u$ es un largo $r\ge0$ por un vector de norma 1. La mejor dirección da $r\,\nrm{\v}_*$.
++ Queda un número
+Para el cuadrado, $\max_{r\ge0}r\nrm{\v}_*-\frac12r^2=\frac12\nrm{\v}_*^2$. Para la norma, $\max_{r\ge0}r(\nrm{\v}_*-1)$ vale 0 si $\nrm{\v}_*\le1$, y crece sin límite si no.
+>/
+### ¿Hacia dónde se baja más rápido?
+Depende de con qué se mida el paso. La dirección que más baja entre las que miden 1 es la que alcanza $-\nrm{\grad L(\w)}_*$.
+* Con la norma 2 es el gradiente de siempre.
+* Con la norma 1 se mueve **un solo parámetro**, el de mayor derivada.
+* Con la norma $\infty$ se mueven **todos lo mismo**, según el signo de su derivada.
+Por eso los gradientes se miden con la norma dual de la que mide los parámetros. Si los parámetros están en metros y el error en pesos, el gradiente está en pesos por metro.
+? ¿Cuánto vale la norma dual de $\nrm{\cdot}_1$ en $\v=(3,-5,2)$? | 5 | 10 | $\sqrt{38}$ | 0 | Es la norma $\infty$: el mayor valor absoluto. | La dual de la norma 1 es la norma $\infty$.
+
+## fenchel | Uno baja, el otro sube | Dualidad de Fenchel | 18.2 | normas, legendre, proximal
+Al buscar un mínimo, cada punto que probamos da una cota: el mínimo vale eso o menos. ¿Y cómo saber que no puede bajar más? Haría falta alguien que diga **el mínimo vale al menos esto**. Ese es el trabajo del problema dual.
+% dosproblemas | La altura entre dos curvas | Bajar $\ell+R$ es buscar dónde están más cerca la curva $\ell$ y la curva $-R$. | ¿Cómo saber que ya no se puede bajar más?
+- La altura entre las curvas | En cada $w$, la distancia vertical es el valor del problema. | Tenemos una curva arriba y otra abajo. Queremos el lugar en el que están más cerca. Cada punto que probamos da una altura.
+- Dos rectas paralelas | Una toca a la de arriba y otra a la de abajo. La franja entre ellas cabe en cualquier lugar. | Ahora ponemos dos rectas paralelas, una pegada a cada curva. La franja que queda entre ellas nunca es más alta que la distancia entre las curvas.
+- Girar para abrir la franja | Se busca la pendiente con la franja más alta. | Podemos girar las dos rectas para que la franja sea lo más alta posible. Ese es el otro problema: en vez de bajar, sube.
+- Se encuentran | Si las dos funciones son convexas, no queda hueco. | Al mover también el punto, los dos valores se encuentran. Ahí tenemos la prueba de que ya es el mínimo.
+- Con otra curva | Si no es convexa, la franja sigue sirviendo como cota, pero puede quedar un hueco. | Si la curva de arriba no es convexa, la franja sigue siendo una cota. Pero puede quedar un hueco que no se cierra nunca.
++ Con la función convexa, deja el hueco en menos de 0.01. | Primero abre la franja lo más que puedas. Luego lleva el punto a donde se toca.
+@ El par de problemas. | Sean $\A$ una transformación lineal, $\ell$ una pérdida y $R$ una regularización:
+= \underbrace{\P{\min_{\w}\ \ell(\A\w)+R(\w)}}_{\text{primal}}\ \ge\ \underbrace{\S{\max_{\balpha}\ -R^*(\A^*\balpha)-\ell^*(-\balpha)}}_{\text{dual}}
+Esto siempre se cumple, y se llama **dualidad débil**.
+@/
+> Dos veces la misma desigualdad
++ Cada función con su conjugada
+Por la definición de conjugada, $\ell(\A\w)+\ell^*(-\balpha)\ge-\ip{\balpha}{\A\w}$ y $R(\w)+R^*(\A^*\balpha)\ge\ip{\A^*\balpha}{\w}$.
++ Se suman
+Los productos se cancelan, porque $\ip{\A^*\balpha}{\w}=\ip{\balpha}{\A\w}$. Queda $\ell(\A\w)+R(\w)\ge-R^*(\A^*\balpha)-\ell^*(-\balpha)$ para **cualquier** $\w$ y **cualquier** $\balpha$.
+>/
+La misma prueba sirve si en lugar de $\A\w$ hay una función $f(\w)$ no lineal. Solo cambia $R^*(\A^*\balpha)$ por $\max_{\w}\ip{\balpha}{f(\w)}-R(\w)$, que casi nunca se sabe calcular.
+@ Dualidad fuerte. | Si $\ell$ y $R$ son convexas y $\ell$ es finita en todas partes, los dos valores **son iguales** y el dual tiene solución, siempre que el primal no baje sin límite. Si $R$ es estrictamente convexa, la solución del primal se recupera con
+= \w^\star=\grad R^*(\A^*\balpha^\star)
+@/
+> Por qué se cierra el hueco, si el primal alcanza su mínimo
++ Lo que cumple el mínimo
+En $\w^\star$ los empujes se equilibran: hay un subgradiente de $\ell$ en $\A\w^\star$, al que llamamos $-\balpha^\star$, tal que $\A^*\balpha^\star$ es un subgradiente de $R$ en $\w^\star$.
++ Las dos desigualdades se vuelven igualdades
+Una función más su conjugada alcanza el producto justo cuando un punto es subgradiente en el otro. Eso pasa en las dos, así que la suma da cero hueco.
++ Y el camino de regreso
+Que $\A^*\balpha^\star$ sea subgradiente de $R$ en $\w^\star$ equivale a que $\w^\star$ lo sea de $R^*$ en $\A^*\balpha^\star$. Si $R$ es estrictamente convexa, ahí hay uno solo: el gradiente.
+>/
+### Para qué sirve
+* **Para saber cuándo parar.** La resta entre el primal y el dual es un certificado: el error verdadero nunca es mayor, y no hace falta conocer el mínimo.
+* **Para cambiar de tamaño.** El primal tiene una incógnita por parámetro. El dual, una por ejemplo. Con pocos ejemplos y muchas características, el dual es mucho más chico.
+* **Para no ver las características.** Con $R=\frac\lambda2\nrm{\cdot}^2$, el dual solo usa los productos $\ip{\x_i}{\x_j}$. Se pueden cambiar por otra medida de parecido, y de ahí salen los métodos de núcleo.
+| Pérdida $\ell(\btheta)$ | $\ell^*(-\balpha)$, con $\bmu=\t-\balpha$ |
+| $\frac12\nrm{\btheta-\t}^2$ | $\frac12\nrm{\balpha}^2-\ip{\t}{\balpha}$ |
+| $\nrm{\btheta-\t}_1$ | $-\ip{\t}{\balpha}$, si $\nrm{\balpha}_\infty\le1$ |
+| $\LSE(\btheta)-\ip{\btheta}{\t}$ | $\ip{\bmu}{\log\bmu}$, si $\bmu\in\splx$ |
+| $\max_j\theta_j-\theta_y$ | $0$, si $\bmu\in\splx$ |
+| $\max_j\,[j\ne y]+\theta_j-\theta_y$ | $-\ip{\one-\t}{\bmu}$, si $\bmu\in\splx$ |
+Las tres últimas son para clasificar. La verdad $\t$ es el vector con un 1 en la clase correcta $y$. En todas, las probabilidades $\bmu$ aparecen solas en el dual, aunque el primal no las mencione.
+$ dual | Cinco mil incógnitas o sesenta | Se resuelve el dual y se vigila el hueco. Completa cómo se corrige el punto primal.
+El dual sube en cada vuelta. El primal no siempre baja, pero el hueco dice en todo momento cuánto puede faltar.
+? En una vuelta, el primal vale 3.20 y el dual 3.15. ¿Qué se sabe del mínimo? | Está entre 3.15 y 3.20 | Vale 3.175 | Falta mucho por bajar | 0 | El dual es una cota por abajo y el primal, por arriba. | Usa la dualidad débil.
+
+## bregman | Lo que la tangente no alcanza | Bregman | 18.3 | fenchel, exponencial, proyectar
+Entre una función convexa y su tangente siempre queda una tajada. Su grosor dice qué tan lejos está un punto de otro, **medido con esa función**. Con la parábola sale la distancia de siempre. Con otras salen medidas mejores para probabilidades, tiempos o espectros.
+% tajada | Una distancia para cada función convexa | A la izquierda, la tajada en una dimensión. A la derecha, los puntos igual de lejos de $\v$. | ¿Qué cambia si se mide con la entropía?
+- La tajada | Se traza la tangente en $v$ y se mide cuánto le falta para llegar a la función en $u$. | Trazamos la tangente en un punto. Cuando nos alejamos, la función se separa de ella. Esa tajada mide qué tan lejos estamos.
+- Con la entropía | Ir de $v$ a $u$ ya no mide lo mismo que regresar. | Si usamos la entropía en lugar de la parábola, la tajada de ida no mide lo mismo que la de regreso.
+- Círculos | Con la parábola, los puntos igual de lejos forman círculos. | En el plano, con la parábola, los puntos que están igual de lejos forman círculos.
+- El punto permitido más cercano | Los círculos crecen hasta tocar el segmento de las probabilidades. | Si buscamos la probabilidad más cercana, el círculo crece hasta tocar el segmento. Ahí está la proyección.
+- Otras curvas, otro punto | Con la entropía, las curvas se pegan a las orillas sin tocarlas. La proyección es la softargmax. | Con la entropía las curvas cambian de forma, y tocan el segmento en otro punto. Esa proyección es la softargmax, y nunca llega a cero.
++ Con el cuadrado, arrastra $\v$ hasta que una de las dos probabilidades quede en cero exacto. | Los círculos tocan primero la punta del segmento.
+@ Divergencia de Bregman. | Sea $f$ convexa y diferenciable. Entonces
+= \S{B_f(\u,\v)}=f(\u)-\underbrace{\big[f(\v)+\ip{\grad f(\v)}{\u-\v}\big]}_{\text{la tangente en }\v}
+@/
+| $f(\u)$ | $B_f(\u,\v)$ | Nombre |
+| $\frac12\nrm{\u}^2$ | $\frac12\nrm{\u-\v}^2$ | distancia al cuadrado |
+| $\frac12\ip{\u}{\bQ\u}$ | $\frac12\ip{\u-\v}{\bQ(\u-\v)}$ | de Mahalanobis |
+| $\sum_ju_j\log u_j$ | $\sum_ju_j\log\frac{u_j}{v_j}-u_j+v_j$ | divergencia KL |
+| $-\sum_j\log u_j$ | $\sum_j\frac{u_j}{v_j}-\log\frac{u_j}{v_j}-1$ | de Itakura y Saito |
+@ Qué se conserva de una distancia. | Para toda $f$ convexa y diferenciable:
+* $B_f(\u,\v)\ge0$. Si $f$ es estrictamente convexa, solo vale cero cuando $\u=\v$;
+* es convexa en $\u$, aunque no siempre en $\v$;
+* se puede calcular del otro lado, si $f$ es estrictamente convexa: $\ B_f(\u,\v)=B_{f^*}\big(\grad f(\v),\,\grad f(\u)\big)$.
+Lo que se pierde es la simetría y la desigualdad del triángulo.
+@/
+> El otro lado
++ Se usa la conjugada
+Sea $\s=\grad f(\v)$. Entonces $f(\v)=\ip{\s}{\v}-f^*(\s)$, y al sustituir queda $B_f(\u,\v)=f(\u)+f^*(\s)-\ip{\s}{\u}$.
++ Es simétrica en los papeles
+Con $\r=\grad f(\u)$ se tiene $\u=\grad f^*(\r)$. Si se escribe $B_{f^*}(\s,\r)$ de la misma manera, sale exactamente la misma expresión.
+>/
+### El promedio siempre gana
+Tenemos muchos puntos y buscamos uno que esté cerca de todos. Con la distancia al cuadrado es el promedio. Lo sorprendente es que **con cualquier divergencia de Bregman también**.
+@ El centro es el promedio. | Si $\bar{\u}$ es el promedio de $\u_1,\dots,\u_N$, entonces para todo $\v$
+= \tfrac1N\sum_{i=1}^NB_f(\u_i,\v)=\tfrac1N\sum_{i=1}^NB_f(\u_i,\bar{\u})+B_f(\bar{\u},\v)
+El primer término no depende de $\v$ y el segundo no es negativo. El mínimo está en $\v=\bar{\u}$.
+@/
+> Se resta y casi todo se cancela
++ Los términos lineales
+$B_f(\u_i,\v)-B_f(\u_i,\bar{\u})=f(\bar{\u})-f(\v)-\ip{\grad f(\v)}{\u_i-\v}+\ip{\grad f(\bar{\u})}{\u_i-\bar{\u}}$.
++ Al promediar
+El último término desaparece, porque $\u_i-\bar{\u}$ promedia cero. Lo que queda es $B_f(\bar{\u},\v)$.
+>/
+$ bregman | Una divergencia para cualquier función | La biblioteca del capítulo 8 calcula la tangente. Completa la resta.
+### Proyectar y bajar con otra medida
+Si en la proyección o en el operador proximal se cambia la distancia por $B_f$, aparecen versiones nuevas de todo el capítulo 16. Y se conectan con el capítulo 13: si $\Omega=f+g$, con $f$ estrictamente convexa,
+= \grad\Omega^*(\btheta)=\argmin_{\u}\ B_f\big(\u,\grad f^*(\btheta)\big)+g(\u)
+Con $g$ igual a cero dentro del simplex e infinita afuera, eso es una proyección. **La softargmax proyecta $e^{\btheta}$ con la entropía, y la sparsemax proyecta $\btheta$ con el cuadrado.**
+@ Descenso espejo. | Es descenso de gradiente con $B_f$ como distancia:
+= \w^{t+1}=\argmin_{\w\in\cC}\ \ip{\grad L(\w^t)}{\w}+\tfrac1\gamma\,B_f(\w,\w^t)
+En el simplex y con la entropía, la solución se escribe en un renglón: $\ w_j^{t+1}\propto w_j^t\,e^{-\gamma\,[\grad L(\w^t)]_j}$. Se multiplica en lugar de restar, y nunca se sale de las probabilidades.
+@/
+? ¿Qué divergencia sale de $f(u)=u^2$ en una dimensión? | $(u-v)^2$ | $u^2-v^2$ | $2v(u-v)$ | 0 | $u^2-v^2-2v(u-v)=u^2-2uv+v^2$. | Resta la tangente en $v$ y simplifica.
+
+## fenchel-young | Una fábrica de pérdidas | Pérdidas | 18.4 | bregman, maximos, argmax
+¿De dónde sale la pérdida logística? ¿Y la bisagra? Parecen fórmulas sueltas, pero todas vienen de la misma receta. Se escoge una función convexa $\R{\Omega}$ para las predicciones, **y la pérdida sale sola**, con su gradiente incluido.
+% pierde | La rendija entre una función y una recta | La recta tiene pendiente $s$, el puntaje. La verdad está en $t$. | ¿Cuándo es cero la pérdida?
+- La rendija | Se empuja una recta de pendiente $s$ hasta tocar $\Omega$. La pérdida es lo que falta en $t$. | El puntaje es la pendiente de una recta, pegada por abajo a la función. La pérdida es la rendija que queda en el lugar de la verdad.
+- Donde toca, la predicción | Si la recta toca justo en la verdad, no hay rendija. | El punto en el que la recta toca es la predicción. Si toca justo en la verdad, la rendija desaparece.
+- La pérdida completa | Al mover el puntaje se dibuja la pérdida logística. | Si movemos el puntaje de un lado a otro, el tamaño de la rendija dibuja una curva conocida: la pérdida logística.
+- Su pendiente | Es la predicción menos la verdad. No hay que derivar nada más. | La pendiente de esa curva es la predicción menos la verdad. Es todo lo que se necesita para entrenar.
+- Otra función, otra pérdida | Con el cuadrado, la predicción sí llega a 1 y la pérdida llega a cero exacto. | Si cambiamos la función, sale otra pérdida. Con el cuadrado, la predicción sí llega al extremo, y la pérdida vale cero exacto.
++ Con el cuadrado, pon la verdad entre 0.4 y 0.6 y encuentra un puntaje con pérdida cero. | La recta tiene que tocar justo en la verdad.
+@ Pérdida de Fenchel y Young. | Dada una función convexa $\R{\Omega}$ para las predicciones,
+= \Y{\ell_\Omega(\btheta,\t)}=\R{\Omega^*}(\btheta)+\R{\Omega}(\t)-\ip{\btheta}{\t}
+donde $\btheta$ son los puntajes que da el modelo y $\t$ es la verdad. La **predicción** es $\widehat{\p}(\btheta)=\grad\Omega^*(\btheta)$.
+@/
+@ Lo que trae incluido. | 
+* $\ell_\Omega\ge0$: es la desigualdad entre una función y su conjugada;
+* si $\Omega$ es estrictamente convexa, vale cero solo cuando $\widehat{\p}(\btheta)=\t$;
+* es convexa en $\btheta$, sin importar cómo sea $\Omega$;
+* su gradiente es $\ \grad_{\btheta}\ell_\Omega(\btheta,\t)=\T{\widehat{\p}(\btheta)}-\S{\t}$.
+@/
+> El gradiente, sin derivar el máximo
++ La envolvente
+$\Omega^*(\btheta)=\max_{\p}\ip{\btheta}{\p}-\Omega(\p)$. Por el teorema de la envolvente ([11.2](#envolvente)), su gradiente es el $\p$ que alcanza el máximo. Los otros dos términos aportan $\zero$ y $-\t$.
+>/
+| $\Omega$ en el simplex | Predicción | Pérdida |
+| $\ip{\p}{\log\p}$ | softargmax | logística |
+| $\frac12\nrm{\p}^2$ | sparsemax | de la sparsemax |
+| $0$ | la clase ganadora | del perceptrón |
+| $-\ip{\one-\t}{\p}$ | la que más viola el margen | bisagra |
+| $\frac12\nrm{\p}^2$ en todo el espacio | $\btheta$ | cuadrática |
+La bisagra es un caso especial, porque ahí $\Omega$ depende de la verdad.
+> Es una divergencia de Bregman disfrazada
++ Si el puntaje viene de un punto
+Con $\btheta=\grad\Omega(\v)$ se cumple $\Omega^*(\btheta)=\ip{\btheta}{\v}-\Omega(\v)$. Al sustituir, $\ell_\Omega(\btheta,\t)=\Omega(\t)-\Omega(\v)-\ip{\grad\Omega(\v)}{\t-\v}=B_\Omega(\t,\v)$.
++ La ventaja de escribirla así
+$B_\Omega(\t,\widehat{\p}(\btheta))$ puede no ser convexa en $\btheta$. La pérdida $\ell_\Omega$ siempre lo es, y nunca vale menos que ella.
+>/
+$ perdidas | Dos pérdidas de la misma fábrica | Solo cambia $\Omega$. Completa el gradiente.
+Con la entropía, ninguna pérdida es cero: siempre se puede ganar un poco más. Con el cuadrado, los ejemplos fáciles quedan resueltos del todo, dejan de empujar, y las probabilidades tienen ceros exactos.
+### El final del camino
+Con esto se cierra el curso. Mira cuántos hilos se juntan en un solo renglón de entrenamiento:
+= \w\leftarrow\w-\gamma\,\d f(\w)^*\big[\widehat{\p}(f(\w))-\t\big]
+* $f$ es un **programa** cualquiera, con ramas, ciclos, atención o un solucionador adentro: capítulos 4 a 6, y 11 a 14.
+* $\d f(\w)^*$ es el **modo hacia atrás**, que cuesta unas cuantas corridas sin importar cuántos parámetros haya: capítulos 2, 8 y 9.
+* $\widehat{\p}(\cdot)-\t$ es el gradiente de una **pérdida** que se escogió junto con la predicción: capítulos 3, 13 y 18.
+* El paso es un **modelo más una distancia**: capítulos 15 a 17.
+Eso es la programación diferenciable: escribir programas con perillas, medir qué tan bien salen y dejar que las derivadas digan hacia dónde moverlas.
+? Con la pérdida logística, la predicción es $(0.7,\,0.2,\,0.1)$ y la verdad es la segunda clase. ¿Cuál es el gradiente respecto a los puntajes? | $(0.7,\,-0.8,\,0.1)$ | $(-0.7,\,0.8,\,-0.1)$ | $(0,\,-0.8,\,0)$ | 0 | Predicción menos verdad: $(0.7,0.2,0.1)-(0,1,0)$. | La verdad es $(0,1,0)$.
+& Norma dual | \nrm{\v}_*=\max_{\nrm{\u}\le1}\ip{\u}{\v} | La de $p$ es la de $q$, con $\frac1p+\frac1q=1$.
+& Dualidad | \min_{\w}\ell(\A\w)+R(\w)\ge\max_{\balpha}-R^*(\A^*\balpha)-\ell^*(-\balpha) | Con igualdad si todo es convexo.
+& Bregman | B_f(\u,\v)=f(\u)-f(\v)-\ip{\grad f(\v)}{\u-\v}
+& Fenchel y Young | \ell_\Omega(\btheta,\t)=\Omega^*(\btheta)+\Omega(\t)-\ip{\btheta}{\t}
+& Su gradiente | \grad_{\btheta}\ell_\Omega=\grad\Omega^*(\btheta)-\t | Predicción menos verdad.

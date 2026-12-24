@@ -1,0 +1,8 @@
+logística gradiente correcto: True
+   pérdida 0.038, aciertos 98%
+   ejemplos con pérdida cero: 0
+   probabilidades en cero: 0%
+sparsemax gradiente correcto: True
+   pérdida 0.011, aciertos 99%
+   ejemplos con pérdida cero: 275
+   probabilidades en cero: 64%
