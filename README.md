@@ -33,6 +33,8 @@ Son 97 lecciones en 18 capítulos. Cada lección trae
 
 Hay también 38 programas en Python que corren dentro de la página, sin instalar nada. En cada uno falta un renglón, que es el que importa.
 
+Cada sección del libro tiene su lección, y arriba de cada lección hay un enlace a la página exacta del libro. Solo quedan fuera la introducción editorial y los resúmenes.
+
 | Parte | Capítulos | De qué trata |
 | --- | --- | --- |
 | Los cimientos | 1 a 3 | La derivada como transformación lineal, JVP y VJP, Taylor, subgradientes, verosimilitud y familias exponenciales |

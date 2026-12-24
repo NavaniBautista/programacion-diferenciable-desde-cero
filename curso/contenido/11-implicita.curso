@@ -58,7 +58,7 @@ Ya lo viste dos veces. El gradiente del máximo suave es el softargmax, y el gra
 !! Solo para el valor. | El teorema no dice nada de $\d\w^\star(\blambda)$. En el problema de dos niveles la función de afuera, $g$, es distinta de la de adentro, y ahí sí hace falta derivar la solución.
 ? Sea $h(\lambda)=\min_w\frac\lambda2w^2+bw+c$ con $\lambda>0$. ¿Cuánto vale $h'(\lambda)$? | $\dfrac{b^2}{2\lambda^2}$ | $-\dfrac b\lambda$ | $0$ | 0 | $w^\star=-\frac b\lambda$ y la derivada respecto a $\lambda$ con $w$ fija es $\frac12w^2$. | Deriva respecto a $\lambda$ como si $w$ fuera constante, y al final pon $w^\star$.
 
-## funcion-implicita | Una curva escondida en una ecuación | Teorema | 11.3.1, 11.3.2, 11.5 | implicitas, jacobiana
+## funcion-implicita | Una curva escondida en una ecuación | Teorema | 11.3.1, 11.3.2, 11.3.4, 11.5 | implicitas, jacobiana
 La ecuación $x^2+y^2=1$ no da a $x$ como función de $y$: hay dos respuestas. Pero si nos paramos en un punto del círculo y solo miramos cerca, casi siempre hay una sola, y tiene derivada. **La pendiente se lee de la ecuación**, sin despejar nada.
 % nivelcero | Donde F vale cero | La curva verde son los pares $(\lambda,w)$ que cumplen la ecuación. | ¿Cómo se deriva algo que no se puede despejar?
 - Una solución | Para cada $\P{\lambda}$ se busca una $\S{w}$ sobre la curva. | Esta curva junta todas las soluciones de la ecuación. Al mover la perilla dorada, la solución camina por la curva.
