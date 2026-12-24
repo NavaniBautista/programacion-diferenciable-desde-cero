@@ -122,7 +122,7 @@ Dos gradientes en dos puntos distintos ya dicen algo de la curvatura: si la pend
 @ La condición de la secante. | Sean $\X{\s^t}=\w^{t+1}-\w^t$ lo que se movió y $\Y{\y^t}=\grad L(\w^{t+1})-\grad L(\w^t)$ lo que cambió la pendiente. A la matriz que hace de inversa de la hessiana se le pide que explique ese dato:
 = \R{\B_{t+1}}\,\Y{\y^t}=\X{\s^t}
 @/
-En una dimensión eso ya la determina: $B=\frac{\Delta w}{\Delta L'}$, el inverso de la pendiente de la secante. En $P$ dimensiones sobran muchas matrices. BFGS toma la que menos cambia lo que ya se sabía, siempre que siga siendo simétrica.
+En una dimensión eso ya la determina: $B=\frac{\Delta w}{\Delta L'}$, el inverso de la pendiente de la secante. En $P$ dimensiones sobran muchas matrices. BFGS toma la que menos cambia lo que ya se sabía, siempre que siga siendo simétrica. A los métodos que aprenden así la curvatura se les llama **cuasi-Newton**.
 @ BFGS. | Con $\rho_t=1/\ip{\s^t}{\y^t}$,
 = \B_{t+1}=\big(\I-\rho_t\,\s^t(\y^t)\tp\big)\,\B_t\,\big(\I-\rho_t\,\y^t(\s^t)\tp\big)+\rho_t\,\s^t(\s^t)\tp
 @/

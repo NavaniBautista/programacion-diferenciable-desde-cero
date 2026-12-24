@@ -1,0 +1,50 @@
+~ Casi todo lo que se escribe sobre este tema está en inglés. Aquí están las palabras que usa el curso junto a las del inglés, para que puedas leer el libro, los artículos y la documentación de las bibliotecas. Cuando una palabra se dice de varias maneras en México, también se anota.
+# palabras | Palabras
+Los números llevan a la fuente en la que aparece esa manera de decirlo. Las palabras sin número son traducciones usuales o escogidas para este curso.
+<glosario>
+# fuentes | Fuentes
+<fuentes>
+La voz de las figuras es sintética. Se genera con Supertonic 3 y se revisa transcribiéndola con Parakeet, los dos por medio de sherpa-onnx. Los programas corren con Pyodide y NumPy, y las fórmulas se componen con KaTeX.
+# erratas | Erratas del libro
+Al preparar el curso se rehicieron las cuentas del libro. Estas son las diferencias que se encontraron en la **versión 4** del [texto en arXiv](https://arxiv.org/abs/2403.14606), con el número de página impreso. Cada una se revisó en la página, pero también nosotros nos podemos equivocar. Ninguna cambia las ideas del libro, y el curso ya usa las versiones corregidas.
+### Fórmulas y algoritmos
+| Página | Dice | Debe decir |
+| 78, ejemplo 3.2 | $\logit(\pi)=\log\frac{\pi}{1+\pi}$ | $\log\frac{\pi}{1-\pi}$ |
+| 108, atención con máscara | $(\bQ\K\tp)\circ\M$, con entradas $-\infty$ | $\bQ\K\tp+\M$. Con el producto, un número negativo por $-\infty$ da $+\infty$. |
+| 153, burbuja | $j=1,\dots,N-i-1$ | $j=1,\dots,N-i$. Con índices desde 1, el último elemento nunca se compara. |
+| 155 y 156, ciclo con condición | el algoritmo 5.4 y la fórmula con ifelse paran si $\pi=0$ | paran si $\pi=1$, como el algoritmo 5.3 y el ciclo desenrollado de la misma página |
+| 170, diccionario como vecino más cercano | $\argmax_j\nrm{\k-\k_j}$ | $\argmin_j\nrm{\k-\k_j}$ |
+| 178, precisión de la máquina | es el número más chico, distinto de cero, que se puede guardar | es la separación relativa entre números vecinos, unos $2.2\cdot10^{-16}$. El número más chico es muchísimo menor. |
+| 182, segunda derivada hacia adelante | coeficientes $-\frac32,\,2,\,-\frac12$, entre $\delta^2$ | $1,\,-2,\,1$. Los otros son los de la primera derivada, entre $\delta$. |
+| 290, función inversa | $\w_{k+1}=\w_k-f(\w_k)-\omega$, y $l^{-1}(f(\w))-f(\w_0)$ | $\w_k-f(\w_k)+\omega$, y $l^{-1}\big(f(\w)-f(\w_0)\big)$ |
+| 305, ecuación 12.3 | $\mathrm{cov}[\log p_{\btheta}(Y)]$ | $\mathrm{cov}[\grad_{\btheta}\log p_{\btheta}(Y)]$ |
+| 324, método de Euler | $\s(t_{k-1})-\s(t_k)=\int_{t_{k-1}}^{t_k}h\,dt$ | $\s(t_k)-\s(t_{k-1})$ |
+| 327, adjunto continuo | $\gamma(t)=\int_t^T\cdots$ | $\gamma(t)=\int_{T-t}^T\cdots$, para que $\gamma(0)=0$ y $\gamma(T)$ sea la integral completa |
+| 330, discretizar y luego optimizar | $\s_0=\zero$ | $\s_0=\x$, la condición inicial |
+| 332, método de salto de rana | $\s_k=\bar{\s}_{k-1}+\frac\delta2\bar{\c}_{k-1}$ | $\s_k=\bar{\s}_{k-1}+\frac\delta2\c_k$. Si no, no se puede deshacer. |
+| 368, proposición 13.12 | $\min_\tau\ \tau+\frac12\sum_i[u_i-\tau]_+^2$ | falta sumar $\frac12$, o usar $\Omega(\bpi)=\frac12\nrm{\bpi}^2$ |
+| 386, tabla 14.1, traslación | $f^*(s)=g^*(s)+t_0$ | $f^*(s)=g^*(s)+t_0\,s$ |
+| 388, conjugada suave en una malla | $\exp\big(\frac1\varepsilon(\frac12\nrm{\v}^2-f(\u))\big)$ | $\frac12\nrm{\u}^2$ en lugar de $\frac12\nrm{\v}^2$ |
+| 398, ruido de Gumbel | $\VV[U]=\sigma^2$ | $\VV[U]=\frac{\pi^2}6\sigma^2$ |
+| 398, comentario 14.4 | $\exp(\exp(-(\gamma+t)))$ | $\exp(-\exp(-(\gamma+t)))$ |
+| 402, demostración del truco de Gumbel | $e^{-(\mu_i/\sigma-Z_i)}$ | $e^{-(\mu_i/\sigma+Z_i)}$, con parámetro $\exp(\mu_i/\sigma-\gamma)$ |
+| 413, proposición 15.1 | $\abs{L(\w)-L(\v)+\ip{\grad L(\v)}{\w-\v}}$ | $\abs{L(\w)-L(\v)-\ip{\grad L(\v)}{\w-\v}}$ |
+| 413, definición 15.4 | $\nrm{\grad L(\w)-\grad L(\v)}_*\le\frac\beta2\nrm{\w-\v}$ | $\le\beta\nrm{\w-\v}$, como en la definición 15.3 |
+| 416, proposición 15.4 | estrictamente convexa si y solo si $\hess L(\w)\succ0$ | solo en un sentido: $w^4$ es estrictamente convexa y su segunda derivada en 0 vale 0 |
+| 416, definición 15.7 | $\ip{\grad L(\w)}{\w-\v}$ | $\ip{\grad L(\w)}{\v-\w}$ |
+| 449, BFGS | $(\I-\rho\,\s\y\tp)\,\B\,(\I-\rho\,\s\y\tp)+\rho\,\s\s\tp$ | el segundo factor es $(\I-\rho\,\y\s\tp)$. Si no, no se cumple la condición de la secante. |
+| 455, proposición 18.3 | $\w^\star\in\argmax_{\w}\ip{\A\balpha^\star}{\w}-R(\w)$ | $\ip{\A^*\balpha^\star}{\w}$ |
+| 456, tabla 18.1 | $\bmu_i=y_i-\balpha_i$ | $\bmu_i=\t_i-\balpha_i$ |
+| 456, ejemplo 18.2 | $\A^*\balpha=(\A_1^*\balpha_1,\dots,\A_N^*\balpha_N)$ | $\A^*\balpha=\sum_i\A_i^*\balpha_i$, que sí vive en $\cW$ |
+### Detalles menores
+* Página 191: donde dice algoritmo 8.3 debe decir 8.2.
+* Página 248: los vértices de la envolvente convexa son los $\phi(\s)$, no los $\s$.
+* Página 269, renglón 8 del algoritmo 10.3: es para todo $j\in[M]$, no $[K]$.
+* Páginas 287 y 288: a $\u$ le falta el signo menos en el sistema, y a $\d_2c^*\r$ también. Los dos se cancelan y el resultado es correcto.
+* Página 304: donde dice $\log p_{\btheta}(\btheta)$ debe decir $\log p_{\btheta}(\y)$.
+* Página 331: el paso hacia atrás recupera $\c_{k-1}$, no $\c_k$. En la 332, $\mathcal M(t_k,\s_k,\c_k;h,-\delta)=(t_{k-1},\s_{k-1},\c_{k-1})$.
+* Página 392: $\nu(\z)$ es menos el logaritmo de la densidad, sin la constante.
+* Página 435: los esquemas de diferenciación implícita están en el capítulo 11, no en el 8.
+* Página 441: a la segunda fórmula de $\boldsymbol d^t$ le sobra el signo menos.
+* Página 448: la distribución del modelo es $\rho_{\cX}(\x)\,p_{\btheta}(\y)$.
+* Página 453: la indicadora es la de la bola de la norma dual.

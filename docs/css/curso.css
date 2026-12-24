@@ -197,6 +197,7 @@ p strong,li strong{font-weight:700}
 .fuentes{padding-left:2.2rem;font-size:1.02rem;line-height:1.5;display:grid;gap:.7rem;margin:1.2rem 0}
 .fuentes li:target{background:var(--Ps);outline:.35rem solid var(--Ps);border-radius:3px}
 .glosario td:nth-child(2){font-weight:620}
+.apartado{position:relative;font-size:clamp(1.75rem,2.9vw,2.3rem);line-height:1.2;margin:4.2rem 0 1.2rem;letter-spacing:-.015em}
 .glosario .cita{vertical-align:baseline;font-size:.82rem}
 .junto{white-space:nowrap}
 .fm{white-space:nowrap}.fm sub,.fm sup{font-size:.72em;line-height:0}

@@ -118,6 +118,7 @@ function lector(cap){
     apunta(`${cap.archivo}.html#${id}`,lec.numero+'. '+titulo,'Lección','lecciones',lec.corto+' '+texto+' '+glosario.filter(g=>g.lec===id).map(g=>g.ingles+' '+g.espanol+' '+g.tambien).join(' '));
     html+=`<section class="leccion" id="${id}"><h3><span class="num">${lec.numero}</span> ${F(titulo)}${permalink(id,titulo)}</h3>${libro&&libro!=='-'?enLibro(libro):''}`;
    }else if(f.startsWith('### '))html+=`<h4>${F(s)}</h4>`;
+   else if(f.startsWith('# ')){const [id,titulo]=campos(s);html+=`<h2 class="apartado" id="${unico(id)}">${F(titulo)}${permalink(id,titulo)}</h2>`}
    else if(f.startsWith('~ '))html+=`<p class="entrada">${F(s)}</p>`;
    else if(f.startsWith('* '))html+=`<ul class="puntos">${hasta(/^\* /).map(x=>`<li>${F(x.slice(2))}</li>`).join('')}</ul>`;
    else if(f.startsWith('% '))html+=figura(hasta(/^(?:-|\+) /));

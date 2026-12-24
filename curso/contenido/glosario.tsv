@@ -1,0 +1,160 @@
+// lección	inglés	español de este curso	también se dice	fuentes en las que aparece
+perillas	differentiable programming	programación diferenciable	-	-
+perillas	parameter	parámetro	perilla, peso	-
+perillas	loss function	función de pérdida	función de costo, función de error	-
+perillas	to train	entrenar	ajustar	-
+descenso	gradient descent	descenso de gradiente	gradiente descendente, método del gradiente	2,3
+ciegas	curse of dimensionality	maldición de la dimensión	maldición de la dimensionalidad	-
+ciegas	zero-order optimization	optimización de orden cero	optimización sin derivadas	-
+derivada	derivative	derivada	-	-
+derivada	differentiable	derivable	diferenciable	-
+reglas	chain rule	regla de la cadena	-	5
+gradiente	gradient	gradiente	vector gradiente	5
+gradiente	partial derivative	derivada parcial	-	5
+gradiente	directional derivative	derivada direccional	-	-
+gradiente	level set	curva de nivel	conjunto de nivel	-
+gradiente	stationary point	punto estacionario	punto crítico	-
+jacobiana	Jacobian matrix	matriz jacobiana	jacobiano	5
+jacobiana	linear map	transformación lineal	aplicación lineal	-
+jacobiana	adjoint	adjunta	operador adjunto	-
+jvp-vjp	Jacobian-vector product (JVP)	producto jacobiana por vector	-	-
+jvp-vjp	vector-Jacobian product (VJP)	producto vector por jacobiana	-	-
+jvp-vjp	tangent, cotangent	tangente, cotangente	-	-
+hessiana	Hessian	hessiana	matriz hessiana	-
+taylor	Taylor expansion	polinomio de Taylor	desarrollo de Taylor	-
+variedades	manifold	variedad	-	-
+variedades	pushforward	empuje	imagen directa	-
+variedades	pullback	jalón	retroceso	-
+esquinas	subgradient	subgradiente	-	7
+esquinas	subdifferential	subdiferencial	-	7,8
+esquinas	almost everywhere	en casi todo punto	casi en todas partes	-
+verosimilitud	likelihood	verosimilitud	-	9,14
+verosimilitud	maximum likelihood estimation	máxima verosimilitud	-	15
+predecir	logistic regression	regresión logística	-	-
+predecir	cross-entropy	entropía cruzada	-	4
+exponencial	exponential family	familia exponencial	-	14,15
+exponencial	sufficient statistic	estadístico suficiente	estadística suficiente	-
+exponencial	natural parameters	parámetros naturales	parámetros canónicos	-
+exponencial	log-partition function	función log-partición	logaritmo de la función de partición	10
+entropia	entropy	entropía	-	-
+entropia	maximum entropy principle	principio de máxima entropía	-	-
+graficas	computation graph	gráfica de cómputo	gráfica computacional, grafo computacional	4,5
+graficas	directed acyclic graph (DAG)	gráfica dirigida sin ciclos	grafo dirigido acíclico	-
+graficas	topological order	orden topológico	-	-
+capas	neural network	red neuronal	-	2,3
+capas	layer	capa	-	3,4
+capas	activation function	activación	función de activación, función de transferencia	2,3,4
+capas	multilayer perceptron (MLP)	perceptrón multicapa	-	-
+softargmax	softargmax	softargmax	softmax	4
+softargmax	temperature	temperatura	-	-
+softargmax	probability simplex	simplejo	símplex	-
+normalizar	residual block	bloque residual	conexión residual	-
+normalizar	vanishing gradient	gradiente que se desvanece	desvanecimiento del gradiente	-
+normalizar	batch, layer normalization	normalización por lote, por capa	-	-
+recurrentes	recurrent neural network (RNN)	red recurrente	red neuronal recurrente	6
+atencion	attention	atención	mecanismo de atención	6,18
+atencion	self-attention	autoatención	-	-
+atencion	query, key, value	pregunta, llave, valor	consulta, clave, valor	-
+atencion	causal mask	máscara causal	máscara de atención	-
+posicion	positional encoding	posición con senos y cosenos	codificación posicional	-
+transformer	transformer	transformer	transformador	6,18
+transformer	language model	modelo de lenguaje	-	-
+transformer	token	palabra, como unidad del texto	token	-
+comparar	step function	función escalón	función de Heaviside	-
+comparar	sigmoid	sigmoide	-	-
+iguales	kernel	núcleo	kernel	-
+logica	t-norm, t-conorm	t-norma, t-conorma	norma triangular	-
+si-no	branch	rama	-	-
+for	unrolling	desenrollar	-	-
+while	stopping time	tiempo de paro	-	-
+listas	hard, soft indexing	leer con un índice, leer con pesos	-	-
+diccionarios	soft dictionary	diccionario suave	-	-
+adelante	finite differences	diferencias finitas	-	-
+adelante	forward difference	diferencia hacia adelante	-	17
+adelante	backward difference	diferencia hacia atrás	-	17
+error	round-off error	error de redondeo	-	16
+error	truncation error	error de truncamiento	error por truncamiento	16
+error	machine epsilon	épsilon de máquina	precisión de máquina	-
+complejo	complex-step derivative	paso complejo	derivada con paso complejo	-
+modo-adelante	automatic differentiation (autodiff)	diferenciación automática	derivación automática	4,5
+modo-adelante	forward mode	modo hacia adelante	modo directo	-
+modo-atras	reverse mode	modo hacia atrás	modo inverso	-
+retropropagacion	backpropagation	retropropagación	propagación hacia atrás	2,3
+biblioteca	tape	cinta	-	-
+biblioteca	primitive	primitiva	operación primitiva	-
+recordar	checkpointing	guardar unos cuantos valores y recalcular los demás	puntos de control	-
+reversibles	reversible residual block	bloque residual reversible	-	-
+hvp	Hessian-vector product (HVP)	hessiana por vector	producto de la hessiana por un vector	-
+gauss-newton	Gauss-Newton matrix	matriz de Gauss–Newton	-	-
+fisher	Fisher information matrix	matriz de información de Fisher	información de Fisher	14,15
+inversa	conjugate gradient	gradiente conjugado	-	13
+bloques	Kronecker product	producto de Kronecker	-	-
+sondas	Girard-Hutchinson trace estimator	estimador de Girard y Hutchinson	estimador de Hutchinson	-
+depende	Bayesian network	red bayesiana	-	-
+depende	conditional independence	independencia condicional	-	-
+depende	ancestral sampling	muestreo ancestral	-	-
+depende	Markov chain	cadena de Markov	-	9
+preguntas	marginal polytope	politopo marginal	-	-
+campos	Markov random field	campo aleatorio de Markov	-	10,11
+campos	clique	grupo completo	clique, conjunto completo	10,11
+campos	partition function	constante Z	función de partición, constante de normalización	10,11
+campos	conditional random field (CRF)	campo aleatorio condicional	-	-
+adelante-atras	forward-backward algorithm	algoritmo hacia adelante y hacia atrás	algoritmo forward y backward	9
+viterbi	Viterbi algorithm	algoritmo de Viterbi	-	9
+viterbi	belief propagation	propagación de creencias	-	-
+semianillos	semiring	semianillo	-	-
+marginales	marginal probabilities	marginales	probabilidades marginales	-
+implicitas	implicit function	función implícita	-	-
+implicitas	bilevel optimization	optimización en dos niveles	optimización binivel	-
+envolvente	envelope theorem	teorema de la envolvente	teorema de Danskin	-
+funcion-implicita	implicit function theorem	teorema de la función implícita	-	-
+sin-desenrollar	fixed point	punto fijo	-	-
+adjunto	adjoint state method	método del estado adjunto	-	-
+bajo-integral	differentiation under the integral sign	derivar bajo la integral	regla de Leibniz	-
+puntaje	score function	puntaje	función score	-
+estocastico	unbiased estimator	estimador sin sesgo	estimador insesgado	-
+puntaje	baseline, control variate	línea base	variable de control	-
+trayectoria	reparametrization trick	reparametrización	truco de la reparametrización	-
+empujar	change of variables	cambio de variable	-	-
+empujar	normalizing flow	flujo normalizante	flujo normalizador	-
+estocasticas	stochastic computation graph	gráfica de cómputo estocástica	-	-
+ecuaciones	neural ordinary differential equation	ecuación diferencial neuronal	EDO neuronal	-
+adjunto-continuo	discretize-then-optimize	discretizar y luego optimizar	-	-
+moreau	proximal operator	operador proximal	operador próximo	8
+moreau	Moreau envelope	envolvente de Moreau	regularización de Moreau y Yosida	8
+moreau	infimal convolution	convolución ínfima	-	-
+legendre	convex conjugate	conjugada convexa	función conjugada, transformada de Fenchel	7,8
+dual	strongly convex	fuertemente convexa	-	-
+entropias	Tsallis entropy	entropía de Tsallis	-	-
+maximos	soft maximum	máximo suave	-	-
+argmax	sparsemax, sparseargmax	sparsemax, sparseargmax	-	-
+argmax	projection onto the simplex	proyección en el simplejo	-	8
+convolucion	convolution	convolución	-	-
+fourier	Fourier transform	transformada de Fourier	-	-
+caja-negra	evolution strategies	estrategias evolutivas	-	-
+gumbel	Gumbel trick	truco de Gumbel	-	-
+gumbel-softargmax	perturb-and-MAP	perturbar y optimizar	-	-
+oraculos	oracle	oráculo	-	-
+clases	convex	convexa	-	7,8
+clases	smooth	suave	con gradiente de Lipschitz	-
+garantias	convergence rate	rapidez de convergencia	tasa de convergencia	-
+descenso	step size, learning rate	tamaño del paso	longitud de paso, tasa de aprendizaje	12
+descenso	sufficient decrease	lema del descenso	-	-
+impulso	momentum, heavy ball	inercia, bola pesada	momento	-
+estocastico	stochastic gradient descent (SGD)	descenso estocástico	descenso de gradiente estocástico	-
+estocastico	minibatch, epoch	lote, época	minilote	-
+proyectar	projected gradient	gradiente proyectado	-	-
+proximal	proximal gradient	gradiente proximal	método de gradiente próximo	8
+proximal	soft-thresholding	umbral suave	-	-
+newton	Newton's method	método de Newton	-	12,13
+newton	line search	búsqueda en línea	búsqueda en la línea	12,13
+newton	damping	freno	amortiguamiento	-
+natural	natural gradient	gradiente natural	-	-
+bfgs	quasi-Newton method	método cuasi-Newton	-	12
+bfgs	secant condition	condición de la secante	-	-
+normas	dual norm	norma dual	-	-
+fenchel	weak, strong duality	dualidad débil, dualidad fuerte	-	-
+fenchel	duality gap	hueco	brecha de dualidad	-
+bregman	Bregman divergence	divergencia de Bregman	-	-
+bregman	mirror descent	descenso espejo	-	-
+fenchel-young	Fenchel-Young loss	pérdida de Fenchel y Young	-	-
