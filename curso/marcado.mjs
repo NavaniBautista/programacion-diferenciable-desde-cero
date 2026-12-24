@@ -16,7 +16,7 @@ const macros={
 delete macros['\\ip2'];
 for(const T of 'XYRTSPZQN')macros['\\'+T]=`\\htmlClass{t${T}}{#1}`;
 // Vectores en negrita cursiva: \w, \v, \u… Matrices: \A, \B, \H… Espacios en caligráfica: \cW, \cS…
-for(const c of 'abceghkmnopqrsuvwxyz')macros['\\'+c]=`\\boldsymbol{${c}}`;
+for(const c of 'abceghklmnopqrsuvwxyz')macros['\\'+c]=`\\boldsymbol{${c}}`;
 for(const c of 'ABCDEFGHIJKLMOUVW')macros['\\'+c]=`\\boldsymbol{${c}}`;
 for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')macros['\\c'+c]=`\\mathcal{${c}}`;
 for(const g of ['theta','lambda','mu','pi','sigma','phi','alpha','beta','delta','gamma','xi','zeta','psi','nu','omega','varepsilon','epsilon'])macros['\\b'+g]=`\\boldsymbol{\\${g}}`;

@@ -1,0 +1,70 @@
+# datos | 6 | Listas y diccionarios | Datos | S | Leer el tercer elemento de una lista o buscar una palabra en un diccionario son decisiones de todo o nada. Con pesos en lugar de decisiones, un programa puede aprender qué buscar.
+~ Un programa guarda cosas y luego las busca. Lo que guarda se puede derivar sin problema. Lo que no se puede derivar es **en dónde buscar**, porque un índice es un entero y una llave está o no está. Este capítulo es corto y termina en un lugar conocido: la atención.
+
+## listas | Un índice que se reparte | Listas | 6.1 | ramas
+Leer el elemento 3 de una lista es escoger una entre muchas ramas. El valor leído se puede derivar respecto a la lista. Respecto al 3, no: **no hay un índice 3.01**. A menos que lo inventemos.
+% indice | Leer entre dos lugares | Arriba, la lista. Abajo, cuánto pesa cada lugar al leer. | ¿Qué se lee en el lugar 2.5?
+- Un índice entero | Al mover el índice, lo que se lee cambia a brincos. | Arriba hay una lista de ocho números. La flecha naranja dice cuál se lee. Mientras se mueve, la lectura brinca de un número a otro.
+- Una escalera | Entre dos brincos la lectura es plana, y su derivada es 0. | Si dibujamos lo que se lee según el índice, sale una escalera. Plana en cada escalón. Su derivada es cero.
+- Repartir el índice | En lugar de escoger un lugar, se reparte un peso entre los cercanos. | Ahora repartimos el índice. En lugar de señalar un solo lugar, se le da un poco de peso a los que están cerca.
+- Leer entre lugares | El índice ya puede valer 2.5, y la lectura cambia poco a poco. | Así el índice se puede mover de manera continua. Entre dos lugares se lee un promedio, y la curva ya no tiene brincos.
+- Escribir con pesos | Al guardar $v$, cada lugar se acerca a él según su peso. | También se puede escribir. Cada lugar se acerca al valor nuevo, tanto como diga su peso. Los que no tienen peso se quedan como estaban.
++ Con $\sigma=0.7$, encuentra un índice en el que se lea 5. | Cerca de 5.5 o de 6.3. Con un índice entero, el 5 no aparece nunca en esta lista.
+@ Leer y escribir en una lista. | Para $\l=(\l_1,\dots,\l_K)$ con elementos en $\cV$,
+= \operatorname{get}(\l,i)=\l_i,\qquad\operatorname{set}(\l,i,\v)_j=\v\ \text{ si }j=i,\quad\l_j\ \text{ si no}
+Son diferenciables en $\l$ y en $\v$. No lo son en $i$, que es un entero.
+@/
+@ Leer y escribir con pesos. | Se cambia $i$ por una distribución $\bpi\in\splx^K$ sobre los lugares.
+= \operatorname{softGet}(\l,\bpi)=\sum_{j=1}^K\pi_j\,\l_j=\EE_{I\sim\Cat(\bpi)}[\l_I]
+= \operatorname{softSet}(\l,\bpi,\v)_j=\pi_j\,\v+(1-\pi_j)\,\l_j=\EE\big[\operatorname{set}(\l,I,\v)\big]_j
+Cuando $\bpi=\e_i$ se recuperan las operaciones de siempre.
+@/
+Si los pesos dependen solo de la distancia al lugar que se quiere leer, $\pi_j\propto\kappa(j-i)$, leer con pesos es hacer una **convolución**: pasar una ventana sobre la lista y promediar. Es lo mismo que desenfocar una imagen.
+| Operación | Respecto a la lista | Respecto al lugar |
+| leer, escribir, insertar | se deriva | necesita pesos |
+| agregar o quitar en una orilla | se deriva | no hay lugar que escoger |
+### Insertar
+Insertar $\v$ en el lugar $i$ recorre todo lo que sigue. Con un lugar al azar $I\sim\Cat(\bpi)$, el elemento $j$ de la lista nueva es, en promedio,
+= \PP(I>j)\,\l_j+\PP(I=j)\,\v+\PP(I<j)\,\l_{j-1}
+El primer término es el caso en que se insertó después de $j$ y no se recorrió. El último, el caso en que se insertó antes.
+?? ¿Leer con pesos y luego escribir con los mismos pesos lo leído deja la lista igual? | No, salvo que $\bpi=\e_i$. Al escribir un promedio, los lugares con peso se acercan entre sí y se pierde detalle. Si se repite muchas veces, la zona termina uniforme. Por eso las redes que usan una memoria de este tipo procuran que sus pesos estén bien concentrados.
+? Una lista guarda $(10,20,30)$ y se lee con pesos $(\frac14,\frac12,\frac14)$. ¿Qué se obtiene? | 20 | 30 | 60 | 0 | $\frac{10}4+\frac{20}2+\frac{30}4=2.5+10+7.5=20$. | Es un promedio con pesos.
+
+## diccionarios | Un diccionario que siempre contesta | Diccionarios | 6.2 | listas, iguales, atencion
+Un diccionario guarda parejas de llave y valor. Si la llave que buscas no está, no contesta. Un diccionario **suave** siempre contesta algo: mira qué llaves se parecen a la tuya y promedia sus valores.
+% diccionario | Preguntar por una llave que no está | Cinco parejas de llave y valor. La raya naranja es la llave que se busca. | ¿Qué debe contestar un diccionario si le preguntan por una llave parecida, pero no igual?
+- Una llave que falta | Solo hay respuesta en cinco puntos. Entre ellos no hay nada. | Este diccionario tiene cinco llaves, con su valor. Si preguntas por una que sí está, contesta. Si preguntas un poco al lado, no hay nada.
+- Medir la cercanía | Cada llave recibe un peso según qué tan cerca esté de la que se busca. | En lugar de rendirnos, medimos qué tan cerca está cada llave. Las cercanas reciben más peso. La respuesta es el promedio de sus valores.
+- Una curva completa | Al buscar en todos lados, el diccionario se vuelve una función continua. | Si preguntamos por todas las llaves posibles, sale una curva. El diccionario se convirtió en una función.
+- Muy exigente | Con $\sigma$ muy chica contesta la llave más cercana. | Si solo cuentan las muy cercanas, contesta la llave más próxima, y la curva se vuelve una escalera.
+- Muy tolerante | Con $\sigma$ grande todas cuentan, y contesta casi lo mismo siempre. | Si cuentan todas por igual, contesta casi lo mismo a todo.
++ Con $\sigma$ alrededor de 0.08, encuentra una llave para la que $k_3$ y $k_4$ pesen casi lo mismo. | A la mitad entre las dos, cerca de 0.56.
+@ Diccionario suave. | Con parejas $(\k_1,\v_1),\dots,(\k_L,\v_L)$ y un núcleo $\kappa_\sigma$,
+= \operatorname{softGet}(d,\k)=\sum_{i=1}^L\pi_i\,\v_i,\qquad\pi_i=\frac{\kappa_\sigma(\k-\k_i)}{\sum_{j=1}^L\kappa_\sigma(\k-\k_j)}
+Es diferenciable en las llaves, en los valores **y en la llave que se busca**.
+@/
+En estadística esta fórmula se conoce como el estimador de **Nadaraya–Watson**. Se obtiene al pensar que llaves y valores son dos variables aleatorias y estimar $\EE[V\mid K=\k]$, que es la mejor predicción de $V$ en el sentido de los cuadrados mínimos.
+> De dónde sale el promedio
++ Se estima la densidad conjunta
+Se pone una campanita en cada pareja guardada: $\widehat f(\k,\v)=\frac1L\sum_i\kappa_\sigma(\k-\k_i)\,\rho_\sigma(\v-\v_i)$, donde $\rho_\sigma$ es una densidad con media cero.
++ Se calcula la esperanza condicional
+= \widehat\EE[V\mid K=\k]=\frac{\int\v\,\widehat f(\k,\v)\,\dd\v}{\int\widehat f(\k,\v)\,\dd\v}=\frac{\sum_i\kappa_\sigma(\k-\k_i)\int\v\,\rho_\sigma(\v-\v_i)\,\dd\v}{\sum_i\kappa_\sigma(\k-\k_i)}
++ Cada campanita está centrada en su valor
+$\int\v\,\rho_\sigma(\v-\v_i)\,\dd\v=\v_i$. Al sustituir queda la fórmula.
+>/
+@ La atención es un diccionario suave. | Si todas las llaves tienen norma 1, la que se busca también, y $\kappa_\sigma$ es el núcleo gaussiano, entonces
+= \pi_i=\frac{\exp(\ip{\k}{\k_i}/\sigma^2)}{\sum_j\exp(\ip{\k}{\k_j}/\sigma^2)}=\sam\big(\tfrac1{\sigma^2}\,\K\k\big)_i
+donde los renglones de $\K$ son las llaves.
+@/
+> En una línea
++ Desarrollar el cuadrado
+$\nrm{\k-\k_i}^2=\nrm{\k}^2+\nrm{\k_i}^2-2\ip{\k}{\k_i}=2-2\ip{\k}{\k_i}$. Entonces $\kappa_\sigma(\k-\k_i)=e^{-1/\sigma^2}\,e^{\ip{\k}{\k_i}/\sigma^2}$, y el primer factor es el mismo para todas las llaves, así que se cancela al dividir.
+>/
+Un transformer, visto así, es un programa que consulta diccionarios. Aprende **qué guardar, con qué llave guardarlo y qué preguntar**. Todo eso se puede ajustar con el gradiente porque ninguna búsqueda es de todo o nada.
+$ diccionario | Diccionario suave y atención | Completa los pesos. El programa comprueba que el diccionario suave y la fórmula de la atención dan lo mismo.
+?? ¿Por qué no se usan diccionarios suaves para todo? | Porque hay que mirar **todas** las llaves en cada consulta. Un diccionario normal encuentra la suya en un tiempo casi constante, sin importar cuántas haya. Con un millón de llaves la diferencia es enorme. Por eso hay tanta investigación para que la atención mire solo las llaves que importan.
+? ¿Qué contesta un diccionario suave cuando $\sigma\to\infty$? | El valor de la llave más cercana | El promedio de todos los valores | Cero | 1 | Todos los núcleos tienden a 1, así que todos los pesos tienden a $\frac1L$. | ¿Qué pasa con $e^{-d^2/2\sigma^2}$ cuando $\sigma$ es enorme?
+& Leer con pesos | \operatorname{softGet}(\l,\bpi)=\sum_j\pi_j\,\l_j
+& Escribir con pesos | \operatorname{softSet}(\l,\bpi,\v)_j=\pi_j\v+(1-\pi_j)\l_j
+& Diccionario suave | \sum_i\frac{\kappa_\sigma(\k-\k_i)}{\sum_j\kappa_\sigma(\k-\k_j)}\,\v_i
+& Con llaves de norma 1 | \sam(\K\k/\sigma^2)\tp\V | Es la atención.

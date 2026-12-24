@@ -1,0 +1,194 @@
+# control | 5 | Decisiones y ciclos | Decisiones | T | Un programa compara, escoge y repite. Las comparaciones contestan sí o no, y un sí o no tiene derivada cero. Aquí se aprende a escribirlas de manera que digan hacia dónde ir.
+~ Hasta ahora los programas eran una lista fija de operaciones. Los de verdad tienen `if`, `for` y `while`. Algunos se derivan sin ningún problema. Otros contestan que la derivada es **cero**, que es una respuesta correcta y completamente inútil.
+
+## comparar | ¿Es mayor? | Comparar | 5.1, 5.2 | esquinas, verosimilitud
+Comparar dos números contesta 1 o 0. Si uno se mueve un poquito, la respuesta casi siempre sigue igual. Entonces la derivada es cero, y el programa **no sabe si está cerca o lejos de cambiar de opinión**. El remedio es agregar un poco de duda.
+% escalon | Comparar con ruido | En la zona verde $u_1\ge u_2$. La nube son los mismos dos números con un poco de ruido. | ¿Cómo se entera un programa de que le falta poco para cambiar de respuesta?
+- Un brinco | Al cruzar la diagonal, la respuesta pasa de 0 a 1. | Comparamos dos números. El punto azul se mueve, y no pasa nada, hasta que cruza la diagonal. Ahí la respuesta brinca de cero a uno.
+- Derivada cero | A un lado y al otro, la respuesta es plana. | Fuera del brinco, la respuesta es completamente plana. Su derivada es cero. No dice hacia dónde moverse para cambiarla.
+- Un poco de ruido | Si los números tiemblan, la pregunta cambia: ¿qué tan probable es que el primero sea mayor? | Ahora dejamos que los dos números tiemblen un poco. Ya no preguntamos si uno es mayor. Preguntamos qué tan probable es que lo sea. Es la parte de la nube que cae en la zona verde.
+- Una curva suave | Esa probabilidad cambia poco a poco, y su derivada ya no es cero. | Al mover el punto, esa parte crece o disminuye poco a poco. Sale una curva suave, con una pendiente que sí dice algo.
+- Menos ruido | Con $\sigma$ chica se parece al escalón, y la pendiente se concentra en el brinco. | Con menos ruido la curva se pega al escalón. La respuesta es más exacta, pero la pendiente vuelve a desaparecer lejos del brinco. Siempre hay que escoger entre las dos cosas.
++ Con ruido $\sigma=1$, mueve $u_1$ hasta que la comparación valga 0.9. | Hace falta una ventaja de $1.28\,\sigma$.
+@ Comparaciones. | Todas se escriben con el escalón $\step(u)=1$ si $u\ge0$ y 0 si no.
+= \operatorname{gt}(u_1,u_2)=\step(u_1-u_2),\qquad\operatorname{lt}(u_1,u_2)=\step(u_2-u_1)
+= \operatorname{eq}(u_1,u_2)=\operatorname{gt}(u_1,u_2)\,\operatorname{lt}(u_1,u_2)
+Son derivables en casi todo punto, con derivada 0.
+@/
+@ Comparación suave. | Se cambia el escalón por una **sigmoide**: una función creciente que va de 0 a 1, con $\operatorname{sig}_\sigma(-u)=1-\operatorname{sig}_\sigma(u)$.
+= \operatorname{gt}_\sigma(u_1,u_2)=\operatorname{sig}_\sigma(u_1-u_2),\qquad\operatorname{sig}_\sigma(u)=\logistic(u/\sigma)\ \text{ o }\ \Phi(u/\sigma)
+donde $\Phi$ es la distribución acumulada de la normal estándar.
+@/
+No es un truco. Es lo que se obtiene al promediar la comparación dura cuando los números tienen ruido.
+> El ruido normal da $\Phi$, y el ruido de Gumbel da la logística
++ Promediar un sí o no es una probabilidad
+Si $U_1$ y $U_2$ son $u_1$ y $u_2$ con ruido, $\EE[\step(U_1-U_2)]=\PP(U_1-U_2\ge0)$.
++ Con ruido normal
+Si las varianzas son $\sigma_1^2$ y $\sigma_2^2$, la diferencia $U_1-U_2$ es normal con media $u_1-u_2$ y varianza $\sigma^2=\sigma_1^2+\sigma_2^2$. Entonces $\PP(U_1-U_2\ge0)=\Phi\big(\frac{u_1-u_2}\sigma\big)$.
++ Con ruido de Gumbel
+La diferencia de dos variables de Gumbel con la misma escala tiene distribución logística, y sale $\logistic\big(\frac{u_1-u_2}\sigma\big)$. La razón se ve en la lección [14.4](#gumbel).
+>/
+!! Suave no quiere decir gratis. | Con $\sigma$ grande la derivada llega lejos, pero la respuesta se aparta de la original. Con $\sigma$ chica pasa lo contrario. Muchos métodos empiezan con $\sigma$ grande y la van bajando.
+?? ¿Por qué no usar una recta en lugar de una curva en forma de S? | Se puede: $\min(\max(\frac u{2\sigma}+\frac12,0),1)$ también es una sigmoide. Vale exactamente 0 o 1 lejos del brinco, y eso es útil para no calcular ramas que no cuentan. A cambio, ahí su derivada vuelve a ser cero. Se estudia en el capítulo 13.
+? ¿Cuánto vale la derivada de $\operatorname{gt}(u_1,u_2)$ respecto a $u_1$ en $u_1=3$, $u_2=2$? | 1 | 0 | No existe | 1 | Cerca de ese punto la respuesta es siempre 1. Solo falla la derivada cuando $u_1=u_2$. | ¿Cambia la respuesta si $u_1$ pasa de 3 a 3.01?
+
+## iguales | Iguales, más o menos | Igualdad | 5.3 | comparar
+Preguntar si dos números son iguales es todavía más delicado. Con ruido, la probabilidad de que coincidan exactamente **es cero**. Hay que preguntar otra cosa: qué tan cerca están.
+% iguales | De una aguja a una campana | A la izquierda, la diferencia de los dos números. A la derecha, la respuesta. | ¿Qué queda de la igualdad cuando hay ruido?
+- Una aguja | Solo vale 1 en un punto. En todos los demás vale 0. | La igualdad exacta es una aguja. Vale uno en un solo punto. Si te equivocas por una millonésima, vale cero.
+- Con ruido | La diferencia se vuelve una campana. Se mide qué parte cae cerca de cero. | Con ruido, la diferencia puede caer en muchos lugares. La zona verde mide la probabilidad de que caiga cerca de cero.
+- Una franja más angosta | La probabilidad se va a cero, pero dividida entre el ancho se acerca a la altura de la campana. | Si la franja se hace angosta, la probabilidad se va a cero. Pero si la dividimos entre su ancho, se acerca a un número. Es la altura de la campana en el cero.
+- La igualdad suave | Esa altura, dividida entre su valor máximo, va de 0 a 1. | Esa altura, comparada con la más grande posible, es nuestra igualdad suave. Vale uno cuando coinciden y baja poco a poco.
+- Otra forma de ruido | Con ruido de Gumbel sale otra campana, con las orillas más pesadas. | Con otro tipo de ruido sale otra campana. La idea es la misma.
++ Con ruido normal y $\sigma=1$, ¿a qué diferencia la igualdad suave vale la mitad? | A $\sqrt{2\ln2}\approx1.18$.
+@ Igualdad suave. | Sea $f_{U_1-U_2}$ la densidad de la diferencia cuando los números tienen ruido. Se evalúa en 0 y se divide entre lo que valdría si fueran iguales.
+= \operatorname{eq}_\sigma(u_1,u_2)=\frac{\kappa_\sigma(u_1-u_2)}{\kappa_\sigma(0)}\in[0,1]
+Con ruido normal, $\kappa_\sigma(t)=e^{-t^2/2\sigma^2}$. Con ruido de Gumbel, $\kappa_\sigma(t)=\operatorname{sech}^2\big(\frac t{2\sigma}\big)$, donde $\operatorname{sech}(t)=\frac2{e^t+e^{-t}}$.
+@/
+A una función como $\kappa_\sigma$, que mide parecido y solo depende de la diferencia, se le llama **núcleo**. Los núcleos tienen otra lectura.
+> Un núcleo es un producto interno escondido
++ La densidad de una diferencia
+Si $U_1$ y $U_2$ son independientes, $f_{U_1-U_2}(0)=\int f_{U_1}(\tau)\,f_{U_2}(\tau)\,\dd\tau$.
++ Es un producto interno
+Esa integral es el producto interno de dos funciones. A cada número $u$ se le asocia la función $\phi(u)=f_{U}$, su campana, y el parecido entre dos números es $\ip{\phi(u_1)}{\phi(u_2)}$.
++ Dividir normaliza
+Como las dos campanas tienen la misma forma, dividir entre $\ip{\phi(u)}{\phi(u)}$ da el **coseno del ángulo** entre las dos funciones.
+>/
+?? ¿Y si se usa la probabilidad de caer a menos de $\varepsilon$ en lugar de la densidad? | También sirve. Con ruido normal es $\Phi\big(\frac{\varepsilon-d}\sigma\big)-\Phi\big(\frac{-\varepsilon-d}\sigma\big)$, con $d=u_1-u_2$. Tiene la ventaja de ser una probabilidad de verdad y la desventaja de pedir un número más, $\varepsilon$.
+? Dos números con ruido continuo e independiente. ¿Cuál es la probabilidad de que sean exactamente iguales? | 0 | $\frac12$ | Depende de $\sigma$ | 0 | La diferencia tiene densidad, y la probabilidad de un solo punto es una integral sobre un intervalo de ancho cero. | ¿Cuál es el área de una franja de ancho cero?
+
+## logica | Y, o, no | Lógica | 5.4, 5.5 | comparar
+«Si tiene boleto **y** llegó a tiempo, pasa». Para combinar condiciones hacen falta operadores lógicos. Con ceros y unos se conocen de memoria. ¿Qué contestan con un 0.6 y un 0.75?
+% compuertas | Rellenar la tabla de verdad | En las esquinas del cuadrado está la tabla de verdad. Adentro, los valores intermedios. | ¿Cuánto vale «0.6 y 0.75»?
+- Las esquinas | Con ceros y unos, «y» solo vale 1 si los dos valen 1. | Estas cuatro esquinas son la tabla de verdad. El operador y vale uno solo cuando las dos condiciones se cumplen.
+- El interior | El producto $\pi\cdot\pi'$ coincide con la tabla y rellena lo de en medio. | La multiplicación da lo mismo en las esquinas. Y además se puede usar con números intermedios. El cuadrado se llena de valores que cambian poco a poco.
+- Es una probabilidad | El área del rectángulo es la probabilidad de que ocurran dos sucesos independientes. | Tiene una explicación. Si las condiciones son dos sucesos independientes, el área de este rectángulo es la probabilidad de que ocurran los dos.
+- El operador «o» | Es el área que cubre cualquiera de los dos: $\pi+\pi'-\pi\pi'$. | El operador o es el área que cubre al menos uno de los dos. Se suman y se quita lo que se contó dos veces.
+- Otras maneras | El mínimo, o la suma menos uno. También coinciden en las esquinas. | Hay otras maneras de rellenar el cuadrado. Una toma el menor de los dos. Otra suma y resta uno. Todas dan la misma tabla en las esquinas.
++ Con el producto, encuentra dos valores iguales para los que «y» valga 0.5. | $\sqrt{0.5}\approx0.71$. Dos condiciones bastante probables, juntas, ya son un volado.
+@ Normas triangulares. | Una **t-norma** es una función $t\colon[0,1]^2\to[0,1]$ conmutativa, asociativa, creciente en cada entrada y con $t(\pi,1)=\pi$. Generaliza al «y». Una **t-conorma** cumple lo mismo pero con neutro 0, y generaliza al «o».
+@/
+| | y | o |
+| Producto | $\pi\,\pi'$ | $\pi+\pi'-\pi\,\pi'$ |
+| Extremos | $\min(\pi,\pi')$ | $\max(\pi,\pi')$ |
+| Łukasiewicz | $\max(\pi+\pi'-1,0)$ | $\min(\pi+\pi',1)$ |
+La negación siempre es $1-\pi$. Con ella, cada «o» de la tabla sale de su «y» por la ley de De Morgan: $\operatorname{o}(\pi,\pi')=1-\operatorname{y}(1-\pi,1-\pi')$.
+Como son asociativas, se extienden a muchas condiciones. Con el producto, «todas» es $\prod_i\pi_i$ y «alguna» es $1-\prod_i(1-\pi_i)$.
+!! No se conserva todo. | Con ceros y unos, $\pi$ **y** $\pi$ es $\pi$. Con el producto es $\pi^2$, que es menor. También falla la distributividad: $\operatorname{y}(\pi,\operatorname{o}(\pi',\pi''))$ y $\operatorname{o}(\operatorname{y}(\pi,\pi'),\operatorname{y}(\pi,\pi''))$ son distintos, porque en la segunda la misma condición aparece dos veces y se trata como si fueran dos sucesos independientes. Las versiones con mínimo y máximo sí conservan las dos leyes.
+?? ¿Cuál versión reparte mejor el gradiente? | Con el producto, la derivada respecto a $\pi$ es $\pi'$: las dos condiciones reciben señal, salvo que la otra valga cero. Con el mínimo, solo la menor recibe señal. Con Łukasiewicz, ninguna recibe nada si $\pi+\pi'<1$. Con muchas condiciones, el producto de números menores que 1 se hace muy chico, y conviene trabajar con logaritmos.
+? Con el producto, ¿cuánto vale «0.5 o 0.5»? | 1 | 0.75 | 0.25 | 1 | $0.5+0.5-0.25=0.75$. Es la probabilidad de que salga al menos un águila en dos volados. | Suma las dos y resta lo que se contó dos veces.
+
+## si-no | Escoger un camino | Si, si no | 5.6 | comparar, jvp-vjp
+Una condición escoge entre dos ramas. Hay tres cosas respecto a las que se puede derivar: lo que entra a una rama, lo que entra a la otra y **lo que decide**. Con las dos primeras no hay problema.
+% bifurca | Dos ramas y una condición | La condición revisa si $p\ge0$. Lo rosa es el gradiente que regresa. | ¿Hasta dónde llega el gradiente?
+- Una rama a la vez | Al cruzar $p=0$, el programa cambia de rama y la salida brinca. | Si p es negativo, el programa usa una rama. Al volverse positivo usa la otra, y la salida brinca.
+- El gradiente de las ramas | Regresa completo por la rama que se usó. Por la otra no pasa nada. | De regreso, el gradiente pasa completo por la rama que se usó. La otra no participó, así que no recibe nada. Hasta aquí todo está bien.
+- El de la condición | A $p$ no le llega nada, porque el escalón tiene derivada 0. | El problema es la condición. El escalón es plano, así que a p nunca le llega ninguna señal. El programa no puede aprender cuándo cambiar de rama.
+- Una condición suave | Se calculan las dos ramas y se mezclan. Ahora sí llega gradiente a $p$. | Si cambiamos el escalón por una sigmoide, se calculan las dos ramas y se mezclan. La salida cambia poco a poco, y a p le llega una señal.
+- Casi dura | Con $\sigma$ muy chica, el gradiente vuelve a desaparecer salvo cerca de 0. | Pero si la suavizamos muy poco, la señal queda concentrada cerca del cero. Lejos de ahí vuelve a desaparecer.
++ Deja $p=-1$ y encuentra la $\sigma$ que le hace llegar más gradiente. | Cerca de 0.65. Ni muy suave ni muy dura. La mejor depende de qué tan lejos estás del cambio.
+@ Condición. | Con $\pi\in\{0,1\}$,
+= \operatorname{ifelse}(\pi,\v_1,\v_0)=\pi\,\v_1+(1-\pi)\,\v_0
+Es lineal en $\v_1$ y en $\v_0$. Sus derivadas respecto a las ramas son $\pi\,\I$ y $(1-\pi)\,\I$.
+@/
+La fórmula de la derecha tiene sentido para cualquier $\pi\in[0,1]$. Eso es todo lo que hace falta.
+@ Condición suave. | Si $\pi=\operatorname{sig}_\sigma(p)$ y las ramas son $g_1(\u_1)$ y $g_0(\u_0)$,
+= f_\sigma(p,\u_1,\u_0)=\operatorname{sig}_\sigma(p)\,g_1(\u_1)+(1-\operatorname{sig}_\sigma(p))\,g_0(\u_0)
+= \phantom{f_\sigma(p,\u_1,\u_0)}=\EE_{I\sim\Bern(\operatorname{sig}_\sigma(p))}[g_I(\u_I)]
+= \Y{\d_pf_\sigma}=\operatorname{sig}_\sigma'(p)\,\big(g_1(\u_1)-g_0(\u_0)\big)
+@/
+La derivada dice algo muy razonable: conviene acercarse a la rama que da el valor más grande, y con más fuerza mientras más distintas sean.
+| | Condición dura | Condición suave |
+| ramas que se calculan | una | las dos |
+| gradiente respecto a las ramas | correcto | correcto, con pesos |
+| gradiente respecto a la condición | 0 | $\operatorname{sig}'_\sigma(p)\,(g_1-g_0)$ |
+### Suavizar por partes o de una vez
+Un programa con dos condiciones, como «1 si $a\le x\le b$», se puede suavizar de dos maneras. Con $\pi_a=\operatorname{sig}_\sigma(x-a)$ y $\pi_b=\operatorname{sig}_\sigma(b-x)$:
+* **Por partes.** Se suaviza cada comparación y se juntan con un «y» suave: $\pi_a\,\pi_b$.
+* **De una vez.** Se le pone ruido a $x$ y se promedia el programa completo: $\PP(a\le x+\sigma Z\le b)=\pi_a+\pi_b-1$.
+No dan lo mismo, porque en la primera las dos comparaciones usan ruidos independientes, y en la segunda es **el mismo ruido**. Con $\sigma$ chica casi no hay diferencia.
+?? Si una rama tarda una hora en calcularse, ¿conviene la condición suave? | Es su costo principal: hay que correr las dos ramas siempre. Si las ramas llaman a otras condiciones, el trabajo se multiplica. Una salida es usar una sigmoide que valga exactamente 0 o 1 lejos del brinco, y no calcular las ramas con peso cero. Otra es escoger una rama al azar con probabilidad $\pi$ y usar los estimadores del capítulo 12.
+? En una condición dura con $\pi=1$, ¿cuánto vale la derivada respecto a $\v_0$? | $\I$ | 0 | No existe | 1 | Con $\pi=1$ la salida es $\v_1$, que no depende de $\v_0$. | ¿Se usó esa rama?
+
+## ramas | Muchas ramas | Varias ramas | 5.7 | si-no, softargmax
+Con tres o más ramas ya no alcanza un sí o no. Una manera cómoda es que **cada rama tenga un puntaje** y gane la del puntaje más alto. Así, escoger una rama es calcular un argmax.
+% umbral | Una función con tres ramas | Vale $u-1$ si $u\ge1$, $u+1$ si $u\le-1$, y 0 en medio. | ¿Cómo se escoge una rama de manera suave?
+- Tres tramos | En cada zona manda una rama distinta. | Esta función tiene tres ramas. A la izquierda manda una, en medio la salida es cero, y a la derecha manda otra.
+- Gana el mayor puntaje | Los puntajes son $1-\abs u$, $u-1$ y $-u-1$. | Escoger la rama es ver cuál de estas líneas está más arriba. Donde dos se cruzan, cambia la ganadora.
+- Un peso para cada rama | Softargmax convierte los puntajes en pesos que suman 1. | Con softargmax, cada puntaje se vuelve un peso. Cerca de un cruce, dos ramas pesan casi lo mismo.
+- El promedio | La salida mezcla las tres ramas con esos pesos. | La salida es el promedio de las tres ramas con esos pesos. Las esquinas se redondearon.
+- La duda | La franja mide la desviación: qué tan en desacuerdo están las ramas que pesan. | Y como los pesos son probabilidades, también se puede medir la duda. La franja se hace ancha donde el programa está indeciso.
++ Con temperatura 1, encuentra una $u$ donde las ramas 0 y $u-1$ pesen lo mismo. | En $u=1$, justo donde se cruzan sus puntajes.
+@ Condición con $K$ ramas. | Con $\bpi\in\{\e_1,\dots,\e_K\}$,
+= \operatorname{cond}(\bpi,\v_1,\dots,\v_K)=\sum_{i=1}^K\pi_i\,\v_i
+Si la rama se escoge con puntajes $\p\in\RR^K$, entonces $\bpi=\operatorname{argmax}(\p)$, y la derivada respecto a $\p$ es 0 en casi todo punto.
+@/
+@ La versión suave. | Se cambia el argmax por softargmax, y los pesos se vuelven una distribución sobre las ramas.
+= f(\p,\u_1,\dots,\u_K)=\sum_{i=1}^K\sam(\p)_i\,g_i(\u_i)
+= \phantom{f(\p,\u_1)}=\EE_{I\sim\Cat(\sam(\p))}[g_I(\u_I)]
+= \Y{\d_{p_j}f}=\pi_j\,\big(g_j(\u_j)-f\big)
+@/
+> De dónde sale la derivada, cuando la salida es un número
++ La derivada de softargmax
+Con $\bpi=\sam(\p)$ se tiene $\d_{p_j}\pi_i=\pi_i(\delta_{ij}-\pi_j)$, donde $\delta_{ij}$ es 1 si $i=j$ y 0 si no.
++ Se suma sobre las ramas
+$\d_{p_j}f=\sum_i\pi_i(\delta_{ij}-\pi_j)\,g_i=\pi_j\,g_j-\pi_j\sum_i\pi_i\,g_i=\pi_j(g_j-f)$.
+>/
+En palabras, el puntaje de una rama sube si esa rama da más que el promedio. La misma idea vuelve en el capítulo 12, cuando las ramas se escogen al azar.
+: La función del ejemplo | Se llama **umbral suave** y se usa para que muchos parámetros valgan exactamente cero. En la lección [16.5](#proximal) aparece sola, como solución de un problema de optimización.
+?? Dos ramas empatan con el mismo puntaje. ¿Qué hace la versión dura y qué hace la suave? | La dura escoge una por convención, por ejemplo la primera, y la salida puede cambiar por completo con un cambio mínimo. La suave les da el mismo peso y promedia. Si las dos ramas coinciden justo ahí, como en el umbral suave, la función dura también es continua y solo tiene una esquina.
+? ¿Cuánto suman las derivadas $\d_{p_j}f$ sobre todas las ramas? | 1 | 0 | $f$ | 1 | $\sum_j\pi_j(g_j-f)=f-f=0$. Tiene sentido: si se suma lo mismo a todos los puntajes, los pesos no cambian. | Usa que $\sum_j\pi_jg_j=f$.
+
+## for | Repetir un número fijo de veces | For | 5.8, 5.9 | graficas, si-no
+Un ciclo `for` se deriva sin ningún truco. Como se sabe de antemano cuántas vueltas da, **se desenrolla** y queda una cadena de cómputo. Lo interesante es lo que se puede meter adentro. Por ejemplo, un algoritmo para ordenar.
+% ordena | Ordenar es comparar muchas veces | Cada línea es un lugar de la lista y su altura es el número que guarda. | ¿Se puede derivar un ordenamiento?
+- Una comparación | Si el de la izquierda es mayor, los dos lugares intercambian sus números. | Este algoritmo compara dos lugares vecinos. Si están al revés, intercambian sus números.
+- Diez comparaciones | Al final, el lugar 1 tiene el menor y el 5 el mayor. | Se repite con todas las parejas, varias veces. Después de diez comparaciones, los números quedaron en orden.
+- Un intercambio suave | Los dos lugares se acercan en lugar de intercambiarse por completo. | Con comparaciones suaves, el intercambio no es completo. Los dos lugares se acercan. El resultado ya no es exacto.
+- Se puede derivar | El gradiente regresa por todas las comparaciones y llega a los cinco números. | A cambio, el ciclo completo se puede derivar. El gradiente regresa por las diez comparaciones y llega a los cinco números.
+- Más parecido al original | Con $\sigma$ chica el resultado casi es exacto. | Si suavizamos menos, el resultado vuelve a ser casi exacto.
++ Con el intercambio suave, consigue que el resultado difiera menos de 0.05 del orden exacto. | La suavidad tiene que ser mucho menor que la distancia entre los números que se comparan.
+@ Ciclo con un número fijo de vueltas. | Es la cadena $\s_k=f_k(\s_{k-1})$ para $k=1,\dots,K$. Si cada $f_k$ es diferenciable, el ciclo también, y su derivada sale de la regla de la cadena. Una red hacia adelante es un ciclo `for` en el que cada vuelta tiene sus propios parámetros.
+@/
+En la burbuja, cada vuelta es una condición. Con $\pi=\step(v_j-v_{j+1})$ el intercambio es
+= (v_j,\,v_{j+1})\ \leftarrow\ \big(v_j-\pi\,(v_j-v_{j+1}),\ \ v_{j+1}+\pi\,(v_j-v_{j+1})\big)
+y se suaviza al cambiar $\step$ por una sigmoide.
+$ burbuja | Un ordenamiento que se puede derivar | Completa el intercambio. Al final se pregunta de qué entradas depende el valor de en medio.
+### Llevar un estado y dejar un rastro
+Una variante muy útil es *scan*: en cada vuelta se lee un elemento de una lista, se actualiza un estado y se escribe una salida.
+= (\s_k,\v_k)=f(\s_{k-1},\u_k),\qquad k=1,\dots,K,\qquad\text{resultado }(\s_K,\v_1,\dots,\v_K)
+Las sumas acumuladas son un *scan* con $f(s,u)=(s+u,s+u)$. Una red recurrente es un *scan* con parámetros. También es una cadena de cómputo, así que se deriva igual.
+?? El mismo descenso de gradiente es un ciclo `for`. ¿Se puede derivar? | Sí. Cada vuelta es $\w_k=\w_{k-1}-\gamma_k\grad L(\w_{k-1},\lambda)$, que se puede derivar si $L$ es dos veces diferenciable. Sirve para ajustar automáticamente el tamaño de paso $\gamma_k$ o el parámetro $\lambda$. A eso se le llama desenrollar un optimizador. En el capítulo 11 veremos otra manera que no necesita guardar todas las vueltas.
+? La burbuja con $N$ elementos hace $\frac{N(N-1)}2$ comparaciones. ¿Cuántas condiciones suaves tiene la gráfica desenrollada con $N=5$? | 5 | 10 | 25 | 1 | $\frac{5\cdot4}2=10$, una por comparación, como en la figura. | Cuenta las parejas de la parte de abajo.
+
+## while | Repetir hasta que alcance | While | 5.10 | for, logica
+Un ciclo `while` no sabe cuántas vueltas dará. Se detiene cuando algo se cumple, y **esa decisión de parar** es una condición como las de antes: su derivada es cero.
+% mientras | ¿Cuándo parar? | El ciclo calcula $\sqrt x$ y se detiene cuando el error $(s^2-x)^2$ es menor que la tolerancia $\tau$. | ¿Cómo cambia la respuesta si cambia la condición para parar?
+- Desenrollar | Cada vuelta mejora la anterior. Se pone un máximo de vueltas. | Este ciclo calcula una raíz cuadrada. Cada vuelta mejora el resultado de la anterior. Para poder dibujarlo le ponemos un máximo de vueltas.
+- Se detiene una vez | La respuesta es la vuelta en la que el error fue suficientemente chico. | El ciclo se detiene en la primera vuelta que cumple la condición. Lo demás ya no se calcula.
+- La tolerancia | Con una tolerancia más grande se detiene antes. La respuesta cambia a brincos. | Si somos menos exigentes, se detiene antes. La respuesta cambia, pero a brincos. Entre un brinco y otro, la derivada es cero.
+- Parar con probabilidad | Cada vuelta tiene una probabilidad de ser la última. La salida es el promedio. | Con una condición suave, cada vuelta tiene cierta probabilidad de ser la última. La salida es el promedio de todas las vueltas, con esos pesos.
+- Una respuesta que se puede derivar | Ahora la salida cambia poco a poco con $\tau$. | Ahora, al mover la tolerancia, la respuesta cambia poco a poco. Ya se puede derivar.
++ Con $x=9$ y sin suavizar, escoge una tolerancia con la que el ciclo se detenga en la vuelta 2. | En la vuelta 2 el error es $(3.4^2-9)^2\approx6.6$, y en la 1 es 256. Cualquier $\tau$ entre los dos funciona.
+@ Ciclo con condición. | Sea $g$ lo que hace cada vuelta, $\s_i=g(\s_{i-1})$, y $\pi_i\in\{0,1\}$ la decisión de detenerse en $\s_i$. Con un máximo de $T$ vueltas, $\pi_T=1$ y
+= \r=\sum_{i=0}^{T}\widetilde\pi_i\,\s_i,\qquad\widetilde\pi_i=\pi_i\prod_{j<i}(1-\pi_j)
+@/
+> Los pesos siempre suman 1
++ Lo que falta por detenerse
+Sea $q_i=\prod_{j<i}(1-\pi_j)$, con $q_0=1$. Es la probabilidad de seguir en el ciclo al llegar a la vuelta $i$.
++ Cada peso es una diferencia
+$\widetilde\pi_i=\pi_iq_i=q_i-(1-\pi_i)q_i=q_i-q_{i+1}$.
++ La suma es telescópica
+$\sum_{i=0}^T\widetilde\pi_i=q_0-q_{T+1}=1$, porque $\pi_T=1$ hace que $q_{T+1}=0$.
+>/
+La fórmula sigue siendo válida con $\pi_i\in[0,1]$. Entonces $\widetilde\pi_i$ es la probabilidad de que la vuelta $i$ sea la última, y $\r$ es la esperanza de lo que contesta el ciclo. En el lenguaje de la probabilidad, es una **cadena de Markov** que avanza de $\s_i$ a $\s_{i+1}$ con probabilidad $1-\pi_i$, y la vuelta en la que se queda quieta es un **tiempo de paro**.
+$ ciclo_suave | Un while que se puede derivar | Completa el peso de cada vuelta. El programa compara la derivada respecto a $\tau$ con diferencias finitas.
+!! Por qué hace falta un máximo. | Con una condición dura solo se calcula lo que hace falta. Con una suave, ninguna vuelta tiene probabilidad exactamente cero, y habría que calcularlas todas. Sin un máximo, el ciclo no terminaría nunca.
+?? Se deriva respecto a $x$ un `while` duro que calcula $\sqrt x$. ¿Sale $\frac1{2\sqrt x}$? | Casi. El número de vueltas no cambia si $x$ se mueve un poco, así que se deriva una cadena fija de vueltas. Como $\s_i$ ya está muy cerca de $\sqrt x$, su derivada también está cerca de $\frac1{2\sqrt x}$. En el programa sale 0.16673 en lugar de 0.16667. El capítulo 11 explica cómo obtener la derivada exacta sin desenrollar.
+? Si $\pi_0=0.5$, $\pi_1=0.5$ y $\pi_2=1$, ¿cuánto vale $\widetilde\pi_1$? | 0.5 | 0.25 | 1 | 1 | Hay que no detenerse en la vuelta 0 y sí en la 1: $(1-0.5)\cdot0.5=0.25$. | Para llegar a la vuelta 1 primero hay que seguir en la 0.
+& Comparación suave | \operatorname{gt}_\sigma(u_1,u_2)=\operatorname{sig}_\sigma(u_1-u_2)=\PP(U_1\ge U_2)
+& Igualdad suave | \operatorname{eq}_\sigma(u_1,u_2)=\kappa_\sigma(u_1-u_2)/\kappa_\sigma(0)
+& Y, o, no | \pi\pi',\qquad\pi+\pi'-\pi\pi',\qquad1-\pi
+& Dos ramas | \operatorname{ifelse}(\pi,\v_1,\v_0)=\pi\v_1+(1-\pi)\v_0
+& Muchas ramas | \sum_i\sam(\p)_i\,g_i(\u_i),\qquad\d_{p_j}f=\pi_j(g_j-f)
+& Un ciclo que se detiene | \r=\sum_i\pi_i\prod_{j<i}(1-\pi_j)\,\s_i

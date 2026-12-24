@@ -53,6 +53,17 @@ const xml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const dado=s=>()=>(s=Math.imul(s^s>>>15,2246822519)^Math.imul(s^s>>>13,3266489917),((s^=s>>>16)>>>0)/4294967296);
 const normales=(n,semilla)=>{const r=dado(semilla);return veces(n,()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()))};
 
+// Separa etiquetas que quedarían encimadas: conserva su orden y las aparta lo menos posible.
+function separa(ys,d){
+ const g=[],r=[];
+ for(const [y,i] of ys.map((y,i)=>[y,i]).sort((a,b)=>a[0]-b[0])){
+  g.push({s:y,i:[i]});
+  while(g.length>1){const b=g.at(-1),a=g.at(-2);if(b.s/b.i.length-a.s/a.i.length>=d*(a.i.length+b.i.length)/2)break;g.pop();a.s+=b.s;a.i.push(...b.i)}
+ }
+ for(const c of g)c.i.forEach((i,k)=>{r[i]=c.s/c.i.length+(k-(c.i.length-1)/2)*d});
+ return r;
+}
+
 // ---------- Texto ----------
 // La letra chica crece en pantallas angostas: --l y --m valen 1, y en el teléfono un poco más.
 const talla=t=>t<18?`style="font-size:calc(${n2(t)}px*var(--${t<=15?'l':'m'},1))"`:`font-size="${n2(t)}"`;
@@ -215,7 +226,7 @@ const indiceDe=(p,v)=>entre(Math.round((v-p.min)/p.paso),0,p.cuenta);
 // Letras matemáticas en los textos que se leen junto a la figura.
 const v=s=>{let a='';for(const p of tramos(s)){const t=xml(p.t),k=p.niv===-1?`<sub>${t}</sub>`:p.niv===1?`<sup>${t}</sup>`:t;a+=`<span class="${p.cl}${p.color?' t'+p.color:''}">${k}</span>`}return `<span class="fm">${a}</span>`};
 
-return {C,pintar,TIPOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,cifra,fija,miles,veces,junta,uno,cual,pesa,xml,dado,normales,texto,fuerte,rotulo,codigo,ancho,mat,anchoMat,rect,punto,ovalo,trazo,linea,raya,op,mover,camino,sobre,tramo,punta,cable,flecha,vector,arco,ficha,valor,corriente,marca,caja,nodo,marco,si,no,llave,lamina,barra,elige,valorEn,indiceDe,v};
+return {C,pintar,TIPOS,n2,entre,mezcla,suave,sale,viaje,fase,pulso,cifra,fija,miles,veces,junta,uno,cual,pesa,xml,dado,normales,separa,texto,fuerte,rotulo,codigo,ancho,mat,anchoMat,rect,punto,ovalo,trazo,linea,raya,op,mover,camino,sobre,tramo,punta,cable,flecha,vector,arco,ficha,valor,corriente,marca,caja,nodo,marco,si,no,llave,lamina,barra,elige,valorEn,indiceDe,v};
 })();
 const m_planos_js=(()=>{
 // Planos, curvas de nivel, matrices, barras y gráficas de cómputo. Es la caja de herramientas de las figuras.

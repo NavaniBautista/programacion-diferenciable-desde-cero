@@ -183,6 +183,8 @@ for(const [i,l] of lecciones.entries()){
  const a=lecciones[i-1],b=lecciones[i+1],va=x=>x.cap===l.cap?'#'+x.id:x.cap.archivo+'.html'+(x.cap.lecciones[0]===x?'':'#'+x.id);
  l.cap.html=l.cap.html.replace(`<!--fin-${l.id}-->`,()=>`<nav class="sigue" aria-label="Continuar desde la lección ${l.numero}">${a?`<a href="${va(a)}">${icono('izq')}Anterior ${a.numero}</a>`:`<a href="index.html#mapa">${icono('izq')}Mapa</a>`}${l.figura?`<a href="#fig-${l.figura}">Volver a la figura</a>`:''}${b?`<a href="${va(b)}">Siguiente ${b.numero}${icono('der')}</a>`:`<a href="glosario.html">Glosario${icono('der')}</a>`}</nav>`);
 }
+// Un enlace que dice «4.3» tiene que llevar a la lección 4.3.
+const numeros=(h,archivo)=>{for(const [,id,n] of h.matchAll(/href="#([^"]+)"[^>]*>(\d+\.\d+)<\/a>/g)){const l=lecciones.find(x=>x.id===id);if(l&&l.numero!==n)throw Error(`En ${archivo} un enlace dice ${n} y lleva a la ${l.numero} (${id})`)}};
 const resuelve=(h,ids,archivo)=>h.replace(/href="#([^"]+)"/g,(m,id)=>ids.has(id)?m:`href="${(()=>{try{return enlaza('#'+id)}catch(e){throw Error(e.message+' (en '+archivo+')')}})()}"`);
 
 // ---------- Páginas ----------
@@ -246,7 +248,7 @@ for(const [i,c] of capitulos.entries()){
  const a=capitulos[i-1],b=capitulos[i+1];
  const cuerpo=`<div class="cabeza"><div class="cabeza-dentro"><div class="ventanita">${paisaje(c.numero-1,c.T,{lado:240,niveles:10,id:'g'})}</div><div><p class="capitulo-num">Capítulo ${c.numero}</p><h1>${F(c.titulo)}</h1><p class="resumen">${F(c.resumen)}</p></div></div></div>
 <article id="curso"><nav class="paradas-cap" aria-label="Lecciones del capítulo">${c.lecciones.map(l=>`<a href="#${l.id}" data-leccion="${l.id}"><span>${l.numero}</span>${F(l.corto)}${icono('check')}</a>`).join('')}</nav>
-${resuelve(c.html,c.ids,c.archivo)}</article>
+${numeros(c.html,c.archivo)||resuelve(c.html,c.ids,c.archivo)}</article>
 <nav class="vecinos" aria-label="Otros capítulos">${a?`<a href="${a.archivo}.html" ${color(a.T)}><span>${icono('izq')}Capítulo ${a.numero}</span><b>${F(a.titulo)}</b></a>`:'<span></span>'}${b?`<a href="${b.archivo}.html" ${color(b.T)}><span>Capítulo ${b.numero}${icono('der')}</span><b>${F(b.titulo)}</b></a>`:`<a href="glosario.html" ${color('N')}><span>Para consultar${icono('der')}</span><b>Glosario y fuentes</b></a>`}</nav>`;
  const t=marco({archivo:c.archivo,cap:c,titulo:`${plano(c.titulo)} · ${TITULO}`,descripcion:plano(c.resumen),cuerpo,guiones:[['motor.js',vMotor],c.guion?[c.guion,c.version]:['solo.js',vSolo]],
   extra:Object.keys(c.datos).length?`<script type="application/json" id="datos-talleres">${JSON.stringify(c.datos).replaceAll('<','\\u003c')}</script>\n`:''});

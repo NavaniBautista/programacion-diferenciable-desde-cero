@@ -1,0 +1,7 @@
+tau 1e-06: duro 3.00009  suave 3.01222
+tau 1: duro 3.02353  suave 3.01860
+tau 100: duro 3.40000  suave 3.40000
+derivada respecto a x, duro: 0.16673   exacta: 0.16667
+derivada respecto a tau, duro:  0.0
+derivada respecto a tau, suave: 0.006114
+con diferencias finitas:        0.006114
