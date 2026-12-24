@@ -1,0 +1,231 @@
+=== Cuarta parte. Suavizar programas | Qué hacer cuando la derivada no existe o no dice nada: cambiar la función por otra parecida, sin esquinas y sin saltos.
+# suavizar-optimizando | 13 | Suavizar optimizando | Optimizando | P | Una esquina se puede limar resolviendo un pequeño problema de optimización. De ahí salen, con una sola idea, el softplus, el softargmax y sus primos con ceros exactos.
+~ En el capítulo 5 cambiamos escalones por curvas suaves, y funcionó. Pero ¿de dónde salieron esas curvas? ¿Por qué esas y no otras? Aquí aparece la receta general. Tiene dos caminos que parecen distintos, **y los dos llegan al mismo lugar**.
+
+## moreau | Una parábola que empuja desde abajo | Moreau | 13.1 | esquinas, envolvente
+Imagina una parábola invertida que sube hasta tocar la gráfica de una función. Si la movemos de lado a lado, siempre tocando, **su punta dibuja otra función**. Se parece mucho a la original, pero no tiene esquinas.
+% rueda | La punta de la parábola | En azul la función, en dorado la parábola, en verde el camino de su punta. | ¿Cómo se lima una esquina sin tocar lo demás?
+- Sube hasta tocar | La punta está sobre $\P{\mu}$. La parábola sube hasta que toca la gráfica. | Ponemos la punta de la parábola sobre este punto y la subimos hasta que toca la gráfica. La altura de la punta es el valor de la nueva función.
+- Se mueve | La punta dibuja la curva verde. En la esquina, la parábola gira sin despegarse. | Ahora la movemos de un lado a otro, siempre tocando. La punta dibuja esta curva verde. No tiene ninguna esquina.
+- Dónde toca | El punto de contacto se llama $\T{\operatorname{prox}(\mu)}$. Con él se conoce la pendiente. | El lugar en el que toca se llama proximal. Con solo saber cuánto se separa de la punta, conocemos la pendiente de la curva verde.
+- Una parábola más ancha | Con $\varepsilon$ más grande la curva es más suave y se aleja más de la original. | Si la parábola es más ancha, el resultado es más suave. A cambio, se separa más de la función original.
+- También con saltos | La función escalón no es convexa ni continua. Su envolvente sí es continua. | Sirve incluso para un escalón. El salto se convierte en una subida gradual.
++ Con el valor absoluto y $\varepsilon\ge1$, encuentra el punto más alejado del cero en el que la parábola todavía toca la esquina. | En $\mu=\pm\varepsilon$. Todo lo que está entre esos dos puntos tiene proximal exactamente igual a cero.
+@ Envolvente de Moreau y operador proximal. | Para $f\colon\RR^M\to\RR\cup\{\infty\}$ y $\varepsilon>0$,
+= \S{\env_{\varepsilon f}(\bmu)}=\inf_{\u}\ f(\u)+\frac1{2\varepsilon}\nrm{\bmu-\u}^2
+= \T{\prox_{\varepsilon f}(\bmu)}=\argmin_{\u}\ f(\u)+\frac1{2\varepsilon}\nrm{\bmu-\u}^2
+@/
+La fórmula busca un equilibrio: una $\u$ en la que $f$ sea chica, sin irse lejos de $\bmu$. Es lo mismo que la parábola. Decir que $c-\frac1{2\varepsilon}(\mu-u)^2\le f(u)$ para toda $u$ es decir que $c$ no pasa del mínimo de $f(u)+\frac1{2\varepsilon}(\mu-u)^2$.
+@ Propiedades. | Si $f$ es convexa y cerrada,
+* $\env_{\varepsilon f}$ es convexa y diferenciable, y $\ \grad\env_{\varepsilon f}(\bmu)=\frac1\varepsilon\big(\bmu-\prox_{\varepsilon f}(\bmu)\big)$;
+* su gradiente es Lipschitz con constante $\frac1\varepsilon$;
+* $\env_{\varepsilon f}\le f$, y las dos tienen el mismo ínfimo.
+@/
+> El gradiente y el ínfimo
++ El gradiente
+Es el teorema de la envolvente, lección [11.2](#envolvente): se deriva $\frac1{2\varepsilon}\nrm{\bmu-\u}^2$ respecto a $\bmu$, con $\u$ fija en el ganador.
++ Abajo de $f$
+Con $\u=\bmu$ se obtiene $f(\bmu)$, y el ínfimo no puede ser mayor.
++ El mismo ínfimo
+Al minimizar sobre $\bmu$ y sobre $\u$ se puede cambiar el orden. Para cada $\u$ lo mejor es $\bmu=\u$, y queda $\inf_{\u}f(\u)$.
+>/
+Para el valor absoluto hay fórmula. El proximal **encoge** hacia el cero, y la envolvente es la **pérdida de Huber**:
+= \prox_{\varepsilon\abs{\cdot}}(\mu)=\sign(\mu)\max(\abs\mu-\varepsilon,0),\qquad\env_{\varepsilon\abs{\cdot}}(\mu)=\begin{cases}\frac{\mu^2}{2\varepsilon}&\abs\mu\le\varepsilon\\\abs\mu-\frac\varepsilon2&\abs\mu>\varepsilon\end{cases}
+### El mismo truco con otra forma
+La parábola se puede cambiar por otra función $R$. La operación general se llama **convolución ínfima**: $(f\,\square\,R)(\bmu)=\inf_{\u}f(\u)+R(\bmu-\u)$. Es como la convolución de siempre, con un mínimo en lugar de una integral. La del siguiente capítulo usará la integral.
+?? ¿Se puede suavizar así una función que da un vector? | Se puede hacer salida por salida, resolviendo un problema por cada una. No hay una manera única y sencilla de hacerlo todo junto, porque «el menor» solo tiene sentido con números. Es una ventaja del método del capítulo 14, que promedia, y promediar vectores no tiene ningún problema.
+? ¿Cuánto vale $\prox_{\varepsilon\abs{\cdot}}(\mu)$ con $\varepsilon=1$ y $\mu=-2.5$? | $-1.5$ | $-2.5$ | $0$ | 0 | Se acerca al cero una distancia $\varepsilon$: $-(2.5-1)$. | Conserva el signo y le resta 1 al tamaño.
+
+## legendre | Una función contada por sus tangentes | Conjugada | 13.2 | moreau, envolvente
+Una curva se puede describir punto por punto. También se puede describir diciendo, para cada inclinación, **hasta dónde sube una recta con esa inclinación antes de chocar con ella**. Es la misma información, contada de otra manera.
+% tangentes | Para cada pendiente, una altura | A la izquierda, una recta que sube hasta tocar la función. A la derecha se anota su altura. | ¿Se puede reconstruir una función conociendo solo sus tangentes?
+- La recta sube | Con la pendiente $\T{v}$ fija, sube hasta que toca. Donde cruza el eje está $-\P{f^*(v)}$. | Fijamos una inclinación y subimos la recta hasta que toca la función. Nos fijamos en dónde cruza el eje vertical.
+- Todas las pendientes | Al girar la recta, las alturas dibujan otra función. | Giramos la recta poco a poco. Para cada inclinación anotamos la altura del cruce. Así se dibuja la conjugada.
+- De regreso | Las puras tangentes ya dibujan la función. | Y al revés, si dibujamos todas esas rectas, la función aparece sola. No se perdió nada.
+- Si no es convexa | Ninguna recta entra en el valle de en medio. La conjugada no se entera de que existe. | Si la función tiene una loma en medio, ninguna recta puede tocarla por arriba. La conjugada no sabe que está ahí.
+- Conjugar dos veces | Se obtiene la mayor función convexa que cabe abajo. | Si conjugamos otra vez, en lugar de la función original sale esta, que rellena el hueco. Es la mayor función convexa que cabe debajo.
++ En la función con dos valles, encuentra la pendiente en la que la recta toca los dos a la vez. | Ahí el punto de contacto salta de un valle al otro, y la conjugada tiene una esquina.
+@ Conjugada convexa, o transformada de Legendre y Fenchel. | Para $f\colon\RR^M\to\RR\cup\{\infty\}$,
+= \P{f^*(\v)}=\sup_{\u}\ \ip{\u}{\v}-f(\u)
+La recta $\u\mapsto\ip{\u}{\v}-f^*(\v)$ es la más alta con pendiente $\v$ que nunca rebasa a $f$.
+@/
+@ Propiedades. | Para cualquier $f$,
+* $f^*$ es convexa, aunque $f$ no lo sea;
+* **desigualdad de Fenchel y Young**: $\ f(\u)+f^*(\v)\ge\ip{\u}{\v}$;
+* si el máximo se alcanza en un solo punto, $\ \grad f^*(\v)=\argmax_{\u}\ip{\u}{\v}-f(\u)$;
+* $f^{**}\le f$, con igualdad si y solo si $f$ es convexa y cerrada (y toma algún valor finito).
+@/
+> Las tres primeras
++ Convexa
+$f^*$ es el máximo de muchas funciones afines de $\v$, una por cada $\u$. El máximo de funciones convexas es convexo.
++ Fenchel y Young
+$f^*(\v)$ es el mayor de los $\ip{\u}{\v}-f(\u)$, así que es al menos tan grande como cualquiera de ellos.
++ El gradiente
+Otra vez el teorema de la envolvente: se deriva $\ip{\u}{\v}-f(\u)$ respecto a $\v$ con $\u$ fija.
+>/
+Si $f$ y $f^*$ son diferenciables, sus gradientes son funciones inversas: $\v=\grad f(\u)$ si y solo si $\u=\grad f^*(\v)$. Uno va del punto a la pendiente, y el otro, de la pendiente al punto.
+| $f(\u)$ | $f^*(\v)$ |
+| $\frac12\nrm{\u}^2$ | $\frac12\nrm{\v}^2$ |
+| $\abs u$ | 0 si $\abs v\le1$, $\ \infty$ si no |
+| $\max_ju_j$ | 0 si $\v$ es una distribución, $\ \infty$ si no |
+| $\log\sum_je^{u_j}$ | $\ip{\v}{\log\v}$ si $\v$ es una distribución, $\ \infty$ si no |
+| $c\,g(\u)$, con $c>0$ | $c\,g^*(\v/c)$ |
+| $g(\u)+\ip{\a}{\u}+b$ | $g^*(\v-\a)-b$ |
+Los valores infinitos no son un defecto. Dicen «con esta pendiente no hay recta que quepa abajo». La función que vale 0 en un conjunto $\cC$ e infinito afuera se llama la **indicadora** de $\cC$ y se escribe $\iota_{\cC}$.
+$ conjugada | Conjugar sobre una rejilla | Sin fórmulas: se calculan $f^*$, $f^{**}$ y dos maneras de suavizar el valor absoluto. Completa la conjugada.
+? ¿Cuánto vale $f^*(v)$ si $f(u)=\frac12u^2$ y $v=3$? | $4.5$ | $3$ | $9$ | 0 | El máximo de $3u-\frac12u^2$ está en $u=3$ y vale $9-4.5$. | Iguala a cero la derivada de $3u-\frac12u^2$.
+
+## dual | Ida y vuelta por el otro lado | Dual | 13.3.1, 13.3.2, 13.3.3, 13.3.4 | legendre
+Una esquina en $f$ es un tramo **plano** en $f^*$: muchas pendientes comparten el mismo punto de contacto. Entonces, para quitar la esquina, basta con cruzar al otro lado, **curvar lo que está plano** y regresar.
+% dosrutas | Conjugar, sumar, conjugar | De izquierda a derecha: la función, su conjugada con una curva agregada, y lo que resulta. | ¿Por qué es más fácil limar una esquina desde el otro lado?
+- Al otro lado | La conjugada de $\abs u$ es plana entre $-1$ y 1, con paredes infinitas. | Conjugamos el valor absoluto. Del otro lado queda algo muy simple. Un piso plano con dos paredes.
+- Se agrega una curva | $\varepsilon\,\R{\Omega}$ le da curvatura al piso. | Al piso plano le sumamos una curva suave. Mientras más grande el parámetro, más curvo.
+- Se regresa | Al conjugar otra vez, la esquina desapareció. | Conjugamos de nuevo para regresar. La función que sale se parece a la original, pero ya no tiene esquina.
+- Con otra curva | Con otra $\R{\Omega}$ sale otra función suave. | Si agregamos una curva distinta, sale otra función suave. Aquí usamos una entropía.
+- Qué tanto se separan | La distancia nunca pasa de $\varepsilon$ por la altura de $\R{\Omega}$. | Y sabemos de antemano cuánto nos vamos a separar. Nunca más que el parámetro por la altura de la curva que agregamos.
++ Encuentra la mayor $\varepsilon$ con la que la separación no pasa de 0.2. | $\varepsilon=0.4$ con el cuadrado, o $0.28$ con la entropía.
+@ Dualidad entre curvatura y suavidad. | Sea $f$ convexa y cerrada. $f$ es $\frac1\beta$-fuertemente convexa si y solo si $f^*$ es $\beta$-suave: su gradiente es Lipschitz con constante $\beta$.
+@/
+**Fuertemente convexa** quiere decir que se curva al menos tanto como una parábola fija. El lugar exacto de estas dos definiciones es la lección [15.2](#clases).
+@ Suavizar por el lado dual. | Para $f$ convexa y cerrada y $\Omega$ fuertemente convexa,
+= \S{f_{\varepsilon}}=(f^*+\varepsilon\,\R{\Omega})^*,\qquad\S{f_{\varepsilon}(\u)}=\max_{\v}\ \ip{\u}{\v}-f^*(\v)-\varepsilon\,\R{\Omega(\v)}
+Su gradiente es la $\v$ que gana. Si $L\le\Omega\le U$ donde $f^*$ es finita, entonces $\ f-\varepsilon U\le f_\varepsilon\le f-\varepsilon L$.
+@/
+> La separación
++ De un lado
+$f(\u)=\max_{\v}\ip{\u}{\v}-f^*(\v)$. Si a cada candidato se le resta $\varepsilon\Omega(\v)$, que es a lo más $\varepsilon U$, el máximo baja a lo más $\varepsilon U$.
++ Del otro
+Se le resta al menos $\varepsilon L$, así que el máximo baja al menos $\varepsilon L$.
+>/
+@ Los dos caminos son el mismo. | Si $f$ y $R$ son convexas y cerradas, y alguna de las dos es finita en todo el espacio, $\ f\,\square\,R=(f^*+R^*)^*$.
+En particular, con $\Omega=\frac12\nrm{\cdot}^2$ sale la envolvente de Moreau: $f_\varepsilon=\env_{\varepsilon f}$.
+@/
+> La conjugada de una convolución ínfima es una suma
++ Se conjuga
+= (f\,\square\,R)^*(\v)=\sup_{\bmu}\ip{\bmu}{\v}-\inf_{\u}\big(f(\u)+R(\bmu-\u)\big)
+= \phantom{(f\,\square\,R)^*(\v)}=\sup_{\u,\z}\ \ip{\u}{\v}-f(\u)+\ip{\z}{\v}-R(\z)
+donde $\z=\bmu-\u$. Se separa en dos máximos: $f^*(\v)+R^*(\v)$.
++ Se conjuga otra vez
+$f\,\square\,R$ es convexa y, si una de las dos es finita en todo el espacio, también es cerrada. Al conjugar dos veces regresa a sí misma.
+>/
+Entonces, ¿para qué dos caminos? Por comodidad. Cuando $f$ es un máximo, su conjugada es una indicadora sencilla, y el camino dual convierte el problema en algo que se resuelve con lápiz y papel. Es lo que viene.
+?? ¿Y si $f$ no es convexa? | El camino dual pasa por $f^*$, que no se entera de los valles. Lo que regresa es una versión suave de $f^{**}$, la envoltura convexa. En cambio la envolvente de Moreau, calculada directamente, respeta más la forma original, como se vio con el escalón. Para funciones que no son convexas los dos caminos **no** coinciden.
+? $f_\varepsilon$ aproxima a $f$ con $0\le\Omega\le\frac12$. Si queremos un error menor o igual que 0.01, ¿cuál es la mayor $\varepsilon$? | $0.02$ | $0.01$ | $0.005$ | 0 | El error es a lo más $\varepsilon U=\frac\varepsilon2$. | Usa la cota $\varepsilon U$.
+
+## entropias | Medir la sorpresa | Entropías | 13.3.5 | dual, entropia
+Cuando $f$ es un máximo, la variable del otro lado es una **distribución de probabilidad**. Para curvar ese lado hace falta una función sobre distribuciones que sea chica en las seguras y grande en las dudosas. Eso es una entropía. Y no hay una sola.
+% sorpresa | Entropías de distintos tipos | Arriba, cuánto sorprende un evento. Abajo, el promedio para un volado. A la derecha, para tres opciones. | ¿Cuánta duda hay en una distribución?
+- La sorpresa | Lo seguro no sorprende. Lo improbable sorprende mucho. | Algo seguro no sorprende a nadie. Mientras menos probable sea, más sorprende cuando ocurre.
+- La sorpresa promedio | En un volado parejo es máxima. Con una moneda de dos águilas es cero. | La entropía es la sorpresa promedio. Es máxima con una moneda pareja y es cero cuando el resultado ya se conoce.
+- Otra manera de medir | Al mover $\alpha$ de 1 a 2 se pasa de Shannon a Gini. | Hay otras maneras de medir la sorpresa. Moviendo esta perilla pasamos de la entropía de Shannon a la de Gini.
+- Tres opciones | Cada punto del triángulo es una distribución. En las esquinas no hay duda. | Con tres opciones, cada punto de este triángulo es una distribución. En las esquinas no hay ninguna duda.
+- El centro | La mayor entropía está en la distribución uniforme. | La mayor duda está en el centro, donde las tres opciones son igual de probables.
++ Arrastra el punto a la distribución con la mayor entropía. | La uniforme, para cualquier $\alpha$.
+@ Entropías de Tsallis. | La sorpresa de algo con probabilidad $p$ y su promedio son
+= I_\alpha(p)=\frac{1-p^{\alpha-1}}{\alpha(\alpha-1)},\qquad H_\alpha(\bpi)=\sum_{i=1}^M\pi_i\,I_\alpha(\pi_i)=\frac{1-\sum_i\pi_i^\alpha}{\alpha(\alpha-1)}
+* Cuando $\alpha\to1$ se obtiene la de **Shannon**: $I(p)=-\log p$ y $H(\bpi)=-\ip{\bpi}{\log\bpi}$.
+* Con $\alpha=2$ se obtiene la de **Gini**: $I(p)=\frac12(1-p)$ y $H(\bpi)=\frac12\big(1-\nrm{\bpi}^2\big)$.
+@/
+> El límite cuando $\alpha\to1$
++ Se escribe como un cociente
+$\dfrac{1-p^{\alpha-1}}{\alpha-1}=-\dfrac{e^{(\alpha-1)\log p}-1}{\alpha-1}$. Cuando $\alpha-1\to0$, es menos la derivada de $x\mapsto e^{x\log p}$ en cero, o sea $-\log p$. El otro factor, $\frac1\alpha$, tiende a 1.
+>/
+@ Qué se le pide a una entropía. | Una función $H$ sobre las distribuciones es una entropía si
+* vale 0 en las distribuciones que ponen todo en una opción;
+* es estrictamente cóncava;
+* no cambia si se cambian de orden las opciones.
+Entonces nunca es negativa y su máximo está solo en la uniforme.
+@/
+> El máximo está en el centro
++ Se promedian los órdenes
+Toma cualquier $\bpi$ y promedia todas sus permutaciones. El promedio es la uniforme.
++ Cóncava y simétrica
+Por ser cóncava, $H(\text{uniforme})\ge$ el promedio de $H$ sobre las permutaciones, y todas valen $H(\bpi)$. Por ser estrictamente cóncava, solo hay igualdad si todas eran la misma.
++ No es negativa
+Toda distribución es un promedio de esquinas, donde $H=0$. Otra vez por concavidad, $H(\bpi)\ge0$.
+>/
+La función que se va a sumar es la entropía **con el signo cambiado**, $\R{\Omega}=-H$, que es convexa. Las dos más usadas son
+| | $\Omega(\bpi)$ | cerca de la orilla |
+| Shannon | $\ip{\bpi}{\log\bpi}$ | su pendiente es infinita: nunca se llega a cero |
+| Gini | $\frac12\ip{\bpi}{\bpi-\one}$ | su pendiente es finita: sí se llega a cero |
+Esa última columna decide todo lo que sigue.
+? ¿Cuánto vale la entropía de Gini, $\frac12(1-\nrm{\bpi}^2)$, de una distribución uniforme sobre 4 opciones? | $\frac38$ | $\frac34$ | $\log4$ | 0 | $\nrm{\bpi}^2=4\cdot\frac1{16}=\frac14$, y $\frac12\cdot\frac34=\frac38$. | Suma los cuatro cuadrados de $\frac14$.
+
+## maximos | El máximo, con las esquinas limadas | Máximos suaves | 13.4, 13.5 | entropias, softargmax
+Un máximo es un concurso que gana uno solo. Dicho de otra manera, es repartir el 100% entre los participantes **para obtener lo más posible**, y lo óptimo es dárselo todo al mejor. Si además se premia repartir, el resultado se suaviza.
+% techos | Cuatro rectas y su máximo | En negro, el máximo de las cuatro. En verde, su versión suave. Abajo, cuánto pesa cada recta. | ¿Quién gana cuando se premia repartir?
+- El máximo | Es una quebrada con una esquina en cada cambio de ganador. | El máximo de estas cuatro rectas es una línea quebrada. Cada vez que cambia la que gana hay una esquina.
+- Con la entropía de Shannon | Queda arriba del máximo, sin esquinas. Es el softmax. | Con la entropía de Shannon sale esta curva verde. No tiene esquinas y queda un poco arriba.
+- Los pesos | Cerca de cada cambio, las dos rectas se reparten. Ninguna llega a cero. | Abajo se ve cuánto pesa cada recta. Los cambios son graduales, y todas tienen siempre algo de peso.
+- Con la de Gini | Las que van muy atrás valen **cero exacto**. Lejos de las esquinas, la curva y el máximo son iguales. | Con la entropía de Gini pasa algo distinto. Las rectas que van muy atrás tienen peso cero, exactamente cero. Y donde solo queda una, la curva es igual al máximo.
+- Menos temperatura | Los cambios se hacen más bruscos. | Al bajar la temperatura, los cambios son cada vez más rápidos, y la curva se pega al máximo.
++ Con la entropía de Gini y $\varepsilon\ge0.3$, encuentra un lugar en el que una sola recta tenga todo el peso. | Ahí el máximo suave es **igual** al máximo, no solo parecido.
+@ Máximo suave. | El máximo es $\max(\u)=\max_{\bpi\in\splx^M}\ip{\u}{\bpi}$. Si se le resta $\varepsilon\Omega$, con $\Omega$ fuertemente convexa,
+= \S{\max\nolimits_{\varepsilon\Omega}(\u)}=\max_{\bpi\in\splx^M}\ \ip{\u}{\bpi}-\varepsilon\,\R{\Omega(\bpi)}
+* Con Shannon es el **softmax**: $\varepsilon\log\sum_je^{u_j/\varepsilon}$, entre $\max(\u)$ y $\max(\u)+\varepsilon\log M$.
+* Con Gini es el **sparsemax**, entre $\max(\u)$ y $\max(\u)+\varepsilon\frac{M-1}{2M}$.
+@/
+> De dónde sale el softmax
++ Se busca el mejor reparto
+Con $\varepsilon=1$, hay que maximizar $\sum_ju_j\pi_j-\sum_j\pi_j\log\pi_j$ con $\sum_j\pi_j=1$. Con un multiplicador $\tau$ para la suma, la derivada respecto a $\pi_j$ es $u_j-\log\pi_j-1-\tau=0$.
++ Se despeja
+$\pi_j=e^{u_j-1-\tau}$. Para que sumen 1, $\bpi=\sam(\u)$. Todas salen positivas, así que no hizo falta pedirlo.
++ Se sustituye
+$\log\pi_j=u_j-\log\sum_ie^{u_i}$, y entonces $\ip{\u}{\bpi}-\ip{\bpi}{\log\bpi}=\log\sum_ie^{u_i}$.
+>/
+Cualquiera de estos máximos suaves cumple lo que uno espera: si suben los números sube el resultado, no importa el orden, y si a todos se les suma $c$ el resultado aumenta $c$.
+### La versión con dos opciones es la ReLU
+$\relu(u)=\max(u,0)=\max_{\pi\in[0,1]}u\,\pi$. Con las mismas dos entropías salen dos ReLU suaves.
+| | $\Omega(\pi)$ | ReLU suave |
+| Shannon | $\pi\log\pi+(1-\pi)\log(1-\pi)$ | $\softplus(u)=\log(1+e^u)$ |
+| Gini | $\pi(\pi-1)$ | 0 si $u\le-1$, $\ \frac14(u+1)^2$ en medio, $\ u$ si $u\ge1$ |
+La segunda se llama **sparseplus**. Fuera del intervalo de $-1$ a 1 es exactamente igual a la ReLU.
+!! Los nombres confunden. | A lo que muchas bibliotecas llaman `softmax` aquí le decimos **softargmax**. El softmax es el **valor** suave del máximo, un número. El softargmax dice **quién** gana, y es una distribución. Es el gradiente del primero.
+?? ¿Cuál conviene? | El softmax es infinitamente derivable y es el único de los dos que es asociativo, lo que permite usarlo en los recorridos del capítulo 10. El sparsemax da ceros exactos: sirve cuando se quiere ignorar por completo a los que no importan, o cuando evaluar cada opción cuesta caro. A cambio, su derivada tiene esquinas.
+? ¿Cuánto puede rebasar el softmax al máximo de 1000 números con $\varepsilon=1$? | A lo más $\log1000\approx6.9$ | A lo más 1000 | A lo más 1 | 0 | La cota es $\varepsilon\log M$. Se alcanza si los mil números son iguales. | ¿Qué pasa si todos son iguales?
+
+## argmax | Proyectar sobre el triángulo | Argmax suaves | 13.6, 13.7 | maximos
+Falta el otro lado: no cuánto vale el máximo, sino **quién ganó**. Su versión suave es una distribución, y con la entropía de Gini tiene una descripción que se puede dibujar con regla y compás.
+% triangulo | Dos maneras de caer adentro | El triángulo son las distribuciones. El punto dorado son las calificaciones, y puede estar afuera. | ¿Cómo se convierte una lista de calificaciones en probabilidades?
+- Las calificaciones | $\P{\u}$ es un punto cualquiera del plano, adentro o afuera. | Las calificaciones de tres clases son un punto. Puede estar en cualquier lado, incluso fuera del triángulo de las probabilidades.
+- El punto más cercano | La proyección cae en un lado: una clase quedó en cero exacto. | La primera manera es buscar el punto del triángulo que le queda más cerca. Aquí cae en un lado. Una de las clases quedó exactamente en cero.
+- El softargmax | Siempre cae adentro. Ninguna clase llega a cero. | La segunda manera es el softargmax, que ya conocíamos. Siempre cae adentro. Nunca le quita todo a ninguna clase.
+- El nivel del agua | Proyectar es cortar las barras a una altura $\S{\tau}$ y quedarse con lo que sobresale. | Hay una manera muy sencilla de calcular la proyección. Se cortan las barras a cierta altura, y lo que sobresale son las probabilidades.
+- Bajar la temperatura | El punto se aleja del centro y las dos respuestas se van a la esquina. | Al bajar la temperatura, el punto se aleja del centro. Las dos respuestas se van a la misma esquina, la de la clase ganadora.
++ Arrastra $\P{\u}$ hasta que la proyección use exactamente dos clases. | Hay una franja junto a cada lado del triángulo.
+@ Argmax suave. | Es el reparto que gana en el problema del máximo suave, y es su gradiente:
+= \argmax\nolimits_{\varepsilon\Omega}(\u)=\argmax_{\bpi\in\splx^M}\ \ip{\u}{\bpi}-\varepsilon\,\Omega(\bpi)=\grad\max\nolimits_{\varepsilon\Omega}(\u)
+* Con Shannon es el **softargmax**: $\ \pi_j=e^{u_j/\varepsilon}\big/\sum_ie^{u_i/\varepsilon}$.
+* Con Gini es el **sparseargmax**: $\ \argmin_{\bpi\in\splx^M}\nrm{\bpi-\u/\varepsilon}^2$, la proyección sobre el triángulo.
+@/
+> Por qué una entropía da una proyección
++ Se completa el cuadrado
+Con $\varepsilon=1$ y $\Omega(\bpi)=\frac12\nrm{\bpi}^2-\frac12$ sobre las distribuciones,
+= \ip{\u}{\bpi}-\tfrac12\nrm{\bpi}^2=-\tfrac12\nrm{\bpi-\u}^2+\tfrac12\nrm{\u}^2
+Maximizar esto es buscar la $\bpi$ más cercana a $\u$.
+>/
+@ Cómo se calcula la proyección. | $\S{\pi_j}=\max(u_j-\S{\tau},0)$, donde $\S{\tau}$ es el único número con $\sum_j\max(u_j-\tau,0)=1$. Si $u_{[1]}\ge u_{[2]}\ge\dots\ge u_{[M]}$ son las calificaciones en orden,
+= \tau=\frac1k\Big(\sum_{i=1}^ku_{[i]}-1\Big)
+donde $k$ es el mayor índice con $u_{[k]}>\frac1k\big(\sum_{i=1}^ku_{[i]}-1\big)$: cuántas sobreviven al corte.
+@/
+> De dónde sale el nivel
++ Con un multiplicador
+Al minimizar $\frac12\nrm{\bpi-\u}^2$ con $\sum_j\pi_j=1$ y $\pi_j\ge0$, donde $\pi_j>0$ queda $\pi_j=u_j-\tau$. Donde $u_j\le\tau$ lo mejor es $\pi_j=0$.
++ Se encuentra $\tau$
+La suma de lo que sobresale baja de manera continua cuando $\tau$ sube, así que vale 1 en un solo lugar. Si sobreviven los $k$ mayores, $\sum_{i\le k}u_{[i]}-k\tau=1$.
+>/
+$ sparsemax | La proyección en cinco renglones | Se ordena, se encuentra el nivel y se corta. Se compara con el gradiente y con cien mil candidatos. Completa el corte.
+### Con dos opciones son las sigmoides
+El escalón es $\argmax_{\pi\in[0,1]}u\,\pi$. Al suavizarlo con las dos entropías salen dos curvas. La segunda es la que se prometió en la lección [5.4](#si-no).
+| | Sigmoide | Es la derivada de |
+| Shannon | $\logistic(u)=\dfrac1{1+e^{-u}}$ | softplus |
+| Gini | 0 si $u\le-1$, $\ \frac12(u+1)$ en medio, $\ 1$ si $u\ge1$ | sparseplus |
+Con la segunda, una condición `if` corre **una sola rama** cuando la decisión es clara, y las dos solo cuando hay duda.
+?? ¿Dónde se usan los ceros exactos? | En la atención de un transformer, para que cada palabra mire solo a unas cuantas en lugar de a todas un poco. En una mezcla de expertos, para correr solo los que tienen peso. Y en modelos que se tienen que explicar: «estas tres variables importaron» dice más que «todas importaron algo».
+? ¿Cuál es la proyección sobre las probabilidades de $\u=(0.9,\,0.5,\,-2)$? | $(0.7,\,0.3,\,0)$ | $(0.9,\,0.5,\,0)$ | $(0.6,\,0.4,\,0)$ | 0 | Con dos sobrevivientes, $\tau=\frac12(1.4-1)=0.2$. Queda $0.9-0.2$ y $0.5-0.2$. La tercera está abajo de 0.2. | Busca el nivel $\tau$ que hace que lo que sobresale sume 1.
+& Envolvente de Moreau | \env_{\varepsilon f}(\bmu)=\inf_{\u}f(\u)+\frac1{2\varepsilon}\nrm{\bmu-\u}^2 | Su gradiente es $\frac1\varepsilon(\bmu-\prox_{\varepsilon f}(\bmu))$.
+& Conjugada | f^*(\v)=\sup_{\u}\ip{\u}{\v}-f(\u) | Siempre es convexa.
+& Suavizar | f_\varepsilon=(f^*+\varepsilon\Omega)^* | Con $\Omega=\frac12\nrm{\cdot}^2$ es la envolvente de Moreau.
+& Entropías | H_\alpha(\bpi)=\frac{1-\sum_i\pi_i^\alpha}{\alpha(\alpha-1)} | Shannon con $\alpha\to1$, Gini con $\alpha=2$.
+& Máximo suave | \max\nolimits_{\varepsilon\Omega}(\u)=\max_{\bpi\in\splx^M}\ip{\u}{\bpi}-\varepsilon\Omega(\bpi) | softmax o sparsemax.
+& Argmax suave | \argmax\nolimits_{\varepsilon\Omega}(\u)=\grad\max\nolimits_{\varepsilon\Omega}(\u) | softargmax o la proyección sobre el triángulo.

@@ -1,0 +1,10 @@
+calificaciones  [ 1.2  0.9  0.1 -0.4 -1. ]
+eps   2  softargmax   [0.311 0.267 0.179 0.14  0.103]
+         sparseargmax [0.567 0.417 0.017 0.    0.   ]
+eps   1  softargmax   [0.419 0.31  0.139 0.085 0.046]
+         sparseargmax [0.65 0.35 0.   0.   0.  ]
+eps 0.5  softargmax   [0.584 0.32  0.065 0.024 0.007]
+         sparseargmax [0.8 0.2 0.  0.  0. ]
+gradiente numérico     [0.65 0.35 0.   0.   0.  ]
+distancia de la proyección 1.332
+la mejor de 100 mil al azar 1.353
