@@ -23,6 +23,8 @@ for(const g of ['theta','lambda','mu','pi','sigma','phi','alpha','beta','delta',
 macros['\\bSigma']='\\boldsymbol{\\Sigma}';macros['\\bLambda']='\\boldsymbol{\\Lambda}';
 for(const c of 'XYSTPRZQN')macros['\\b'+c]=`\\boldsymbol{${c}}`;
 export const mates=(t,displayMode=false)=>{
+ // Un color sin llaves pinta solo lo que sigue y se pierde la letra: \\X\\w no es una matriz por un vector.
+ const suelto=t.match(/\\[XYRTSPZQN](?![A-Za-z{])/);if(suelto)throw Error(`Color sin llaves en la fórmula «${t}». Para la letra en negrita usa \\b${suelto[0][1]}.`);
  try{return katex.renderToString(t,{throwOnError:true,displayMode,macros:{...macros},trust:x=>x.command==='\\htmlClass',strict:k=>k==='htmlExtension'||k==='unicodeTextInMathMode'?'ignore':'error',output:'htmlAndMathml'})}
  catch(e){console.error('Revisa la fórmula:',t);throw e}
 };

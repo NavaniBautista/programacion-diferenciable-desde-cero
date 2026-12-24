@@ -1,0 +1,5 @@
+condición   descenso   con inercia   Nesterov
+       10         28            13         17
+      100        286            52         53
+     1000       2948           187        142
+    10000      30130           661        373

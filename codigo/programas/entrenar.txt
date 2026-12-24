@@ -1,0 +1,4 @@
+pérdida en la época     1      5     30   aciertos
+todos juntos         0.827  0.645  0.545       71%   en 30 pasos
+lotes de 20          0.617  0.527  0.346       86%   en 600 pasos
+lotes de 20, Adam    0.713  0.518  0.193       92%   en 600 pasos

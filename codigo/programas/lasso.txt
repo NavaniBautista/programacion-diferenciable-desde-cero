@@ -1,0 +1,10 @@
+fuerza   distintos de 0   distancia a la verdad
+   100                4                    3.74
+    30                4                    1.10
+    10                5                    0.36
+     3               23                    0.20
+     1               37                    0.28
+con fuerza 30 quedan: [ 12  57 101 160]
+empuje sobre los vivos: [ 30. -30.  30.  30.]
+mayor empuje sobre los ceros: 22.05
+sin castigo: 200 distintos de 0, distancia 3.94

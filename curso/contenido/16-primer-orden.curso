@@ -1,0 +1,233 @@
+# primer-orden | 16 | Métodos de primer orden | Primer orden | Y | Cómo se baja usando solo el gradiente: qué tan largo dar cada paso, cómo aprovechar la inercia y qué hacer si solo hay unos cuantos ejemplos, una orilla o una esquina.
+~ Casi todo lo que se entrena hoy se entrena con las reglas de este capítulo. Todas caben en un renglón. Lo que lleva tiempo entender es **por qué funcionan, cuándo fallan y qué tan rápido llegan**.
+
+## descenso | El tamaño del paso | Descenso | 16.1.1, 16.1.2 | garantias, gradiente
+La regla es la más simple que se puede imaginar: mirar hacia dónde baja más rápido y dar un paso hacia allá. Solo hay que decidir una cosa, el tamaño del paso $\P{\gamma}$. Y de esa decisión depende todo.
+% bajada | Un valle más ancho que alto | A un lado se dobla poco. Al otro, diez veces más. | ¿Qué pasa si el paso es muy corto? ¿Y si es muy largo?
+- La pendiente no apunta al fondo | Apunta hacia donde se baja más rápido **aquí**, en ángulo recto con la curva de nivel. | El menos gradiente apunta hacia donde se baja más rápido aquí. No apunta hacia el fondo del valle.
+- Paso corto | Baja siempre, pero en la dirección plana casi no avanza. | Con un paso corto se baja sin problemas. Pero en la dirección plana el avance es muy lento.
+- Un paso más largo | De un solo golpe llega al centro del valle. Luego camina a lo largo. | Con un paso más largo se llega de un golpe al centro del valle, y luego se camina por él.
+- Más largo todavía | Se pasa de lado y rebota, pero avanza más a lo largo. | Si el paso crece más, empieza a rebotar de lado a lado. Aun así avanza más rápido a lo largo.
+- Demasiado largo | Cada rebote es mayor que el anterior. | Y si pasa de cierto límite, cada rebote es mayor que el anterior. Se aleja para siempre.
++ Escoge el paso con el que la distancia al fondo se multiplica por menos de 0.83 en cada vuelta. | Es el punto en el que la dirección plana y la empinada van igual de rápido.
+@ Descenso de gradiente. | A partir de $\w^0$, y con un paso $\gamma>0$,
+= \w^{t+1}=\w^t-\P{\gamma}\,\Y{\grad L(\w^t)}
+@/
+> Sale de un modelo y una distancia
++ La cuenta
+$\argmin_{\w}\ L(\w^t)+\ip{\grad L(\w^t)}{\w-\w^t}+\frac1{2\gamma}\nrm{\w-\w^t}^2$. Es una parábola en $\w$. Su gradiente es $\grad L(\w^t)+\frac1\gamma(\w-\w^t)$, y vale cero justo en $\w^t-\gamma\grad L(\w^t)$.
+>/
+### Por qué baja
+@ Lema del descenso. | Si $L$ es $\beta$-suave y $0<\gamma\le\frac1\beta$, cada paso baja al menos
+= L(\w^{t+1})\le L(\w^t)-\frac\gamma2\,\nrm{\grad L(\w^t)}^2
+@/
+> Se usa la parábola de arriba
++ En el nuevo punto
+La cota de una función suave ([15.2](#clases)), con $\w-\w^t=-\gamma\g$ y $\g=\grad L(\w^t)$, da $L(\w^{t+1})\le L(\w^t)-\gamma\nrm{\g}^2+\frac{\beta\gamma^2}2\nrm{\g}^2$.
++ Con un paso corto
+$\gamma\big(1-\frac{\beta\gamma}2\big)\ge\frac\gamma2$ si $\beta\gamma\le1$. De paso se ve que hay descenso, aunque menor, mientras $\gamma<\frac2\beta$.
+>/
+De ese renglón salen las tres garantías. Mientras más se le pide a la función, mejor es la promesa.
+| Lo que se supone, además de $\beta$-suave | Lo que se garantiza después de $T$ vueltas |
+| nada | $\displaystyle\min_{t<T}\nrm{\grad L(\w^t)}^2\le\frac{2(L(\w^0)-L^\star)}{\gamma T}$ |
+| convexa | $\displaystyle L(\w^T)-L^\star\le\frac{\nrm{\w^0-\w^\star}^2}{2\gamma T}$ |
+| $\mu$-fuertemente convexa | $\displaystyle L(\w^T)-L^\star\le(1-\gamma\mu)^T\,(L(\w^0)-L^\star)$ |
+> Sin suponer nada más
++ Se suman los descensos
+$\frac\gamma2\sum_{t<T}\nrm{\grad L(\w^t)}^2\le L(\w^0)-L(\w^T)\le L(\w^0)-L^\star$. La suma tiene $T$ términos, y el menor no pasa del promedio.
+>/
+> Si es convexa
++ Se compara con el mínimo
+Por la tangente, $L(\w^t)\le L^\star+\ip{\g}{\w^t-\w^\star}$. Con el lema, $L(\w^{t+1})-L^\star\le\ip{\g}{\w^t-\w^\star}-\frac\gamma2\nrm{\g}^2$.
++ Aparece una resta de distancias
+Al desarrollar $\nrm{\w^t-\gamma\g-\w^\star}^2$ se ve que el lado derecho es igual a $\frac1{2\gamma}\big(\nrm{\w^t-\w^\star}^2-\nrm{\w^{t+1}-\w^\star}^2\big)$.
++ Se suma
+Todo se cancela menos el principio y el final. Como el error nunca sube, el último es menor o igual que el promedio.
+>/
+> Si es fuertemente convexa
++ El gradiente avisa qué tan lejos está
+Al minimizar en $\v$ los dos lados de $L(\v)\ge L(\w)+\ip{\grad L(\w)}{\v-\w}+\frac\mu2\nrm{\v-\w}^2$ queda $L^\star\ge L(\w)-\frac1{2\mu}\nrm{\grad L(\w)}^2$. Es decir, $\frac12\nrm{\grad L(\w)}^2\ge\mu\,(L(\w)-L^\star)$.
++ Se mete en el lema
+$L(\w^{t+1})-L^\star\le(1-\gamma\mu)(L(\w^t)-L^\star)$, y se repite $T$ veces.
+>/
+! Lo que de verdad se usó. | La tercera prueba solo necesita $\frac12\nrm{\grad L(\w)}^2\ge\mu\,(L(\w)-L^\star)$: que la pendiente sea grande mientras falte por bajar. Hay funciones que no son convexas y lo cumplen. Se dice que están **dominadas por su gradiente**.
+Con $\gamma=\frac1\beta$, el factor es $1-\frac1\kappa$, con $\kappa=\beta/\mu$. Para bajar el error a la mitad se necesitan unas $\kappa\log2$ vueltas. Un valle mil veces más largo que ancho pide mil veces más paciencia.
+? Para una función $\beta$-suave con $\beta=10$, ¿qué paso garantiza el lema del descenso? | 0.1 | 1 | 10 | 0 | Se necesita $\gamma\le\frac1\beta=\frac1{10}$. | El límite es $1/\beta$.
+
+## impulso | Una bola con inercia | Impulso | 16.1.3 | descenso
+El descenso de gradiente no tiene memoria. Si lleva cien pasos hacia la derecha, en el ciento uno no lo sabe. Una bola que rueda sí: conserva parte de su velocidad. Los rebotes a los lados **se cancelan**, y lo que siempre apunta igual **se acumula**.
+% inercia | La misma pendiente, con y sin inercia | El valle es 30 veces más curvo en una dirección que en la otra. | ¿Cuánta velocidad conviene conservar?
+- Sin inercia | Rebota al principio y luego avanza cada vez más lento. | Sin inercia, al principio rebota, y luego avanza cada vez más lento por el fondo del valle.
+- Con algo de inercia | Los empujones hacia el mismo lado se suman. | Ahora conserva parte de su velocidad. Los empujones que van hacia el mismo lado se suman, y llega mucho antes.
+- Con demasiada | Se pasa de largo y tiene que regresar varias veces. | Con demasiada inercia se pasa de largo, da vueltas y tarda más en calmarse.
+- La combinación justa | Paso e inercia escogidos juntos. | Si se escogen juntos el paso y la inercia, todas las direcciones se calman al mismo ritmo.
+- La diferencia | En 30 vueltas, un millón de veces menos error que sin inercia. | Comparada con el mejor paso sin inercia, la ventaja es enorme. Y crece mientras más alargado sea el valle.
++ Llega a una diezmilésima del error inicial, y quédate abajo, en 16 vueltas o menos. | Un paso largo pide algo de inercia para no rebotar.
+@ Bola pesada. | Se guarda una velocidad $\T{\v^t}$, que empieza en cero:
+= \T{\v^{t+1}}=\nu\,\T{\v^t}-\gamma\,\Y{\grad L(\w^t)},\qquad\w^{t+1}=\w^t+\T{\v^{t+1}}
+con $0\le\nu<1$. Si todos los gradientes fueran iguales, la velocidad crecería hasta $\frac1{1-\nu}$ veces la del primer paso.
+@/
+### De dónde salen los mejores valores
+> En una parábola se puede calcular todo
++ Una dirección a la vez
+Con curvatura $h$, el gradiente es $hw$. Como $v^t=w^t-w^{t-1}$, la regla queda $w^{t+1}=(1+\nu-\gamma h)\,w^t-\nu\,w^{t-1}$.
++ Dos raíces
+Las soluciones son combinaciones de $z^t$, con $z^2-(1+\nu-\gamma h)z+\nu=0$. El producto de las dos raíces es $\nu$.
++ Si son complejas, miden lo mismo
+Cuando $(1-\sqrt\nu)^2\le\gamma h\le(1+\sqrt\nu)^2$, las dos raíces miden $\sqrt\nu$. **Ya no importa $h$**: las direcciones planas y las curvas se calman al mismo ritmo.
++ Se ajustan los extremos
+Se pide $\gamma\mu=(1-\sqrt\nu)^2$ y $\gamma\beta=(1+\sqrt\nu)^2$. Al dividir y despejar queda $\sqrt\nu=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ y $\gamma=\frac4{(\sqrt\mu+\sqrt\beta)^2}$.
+>/
+El mejor descenso sin inercia multiplica la distancia por $\frac{\kappa-1}{\kappa+1}$ en cada vuelta. Con inercia, el factor es $\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$. **Todo depende ahora de $\sqrt\kappa$**. Un valle con $\kappa=10\,000$ se siente como uno con $\kappa=100$.
+!! Fuera de las parábolas. | Con esos valores, la bola pesada puede no converger en algunas funciones suaves y fuertemente convexas. La cuenta de arriba solo vale para funciones cuadráticas, o cerca del mínimo.
+### Mirar un poco adelante
+Yurii Nesterov hizo un cambio pequeño en 1983: calcular la pendiente **en el lugar al que la inercia ya nos lleva**, y no en el que estamos.
+@ Método de Nesterov. | $\T{\v^{t+1}}=\nu\,\T{\v^t}-\gamma\,\Y{\grad L(\w^t+\nu\T{\v^t})}$ y $\w^{t+1}=\w^t+\T{\v^{t+1}}$. Para funciones $\beta$-suaves con $\gamma=\frac1\beta$:
+* si $L$ es $\mu$-fuertemente convexa y $\nu=\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$, el error baja como $\big(1-\frac1{\sqrt\kappa}\big)^T$;
+* si solo es convexa, y $\nu$ crece con las vueltas como $\frac t{t+3}$, baja como $\frac1{T^2}$ en vez de $\frac1T$.
+@/
+Se sabe que, con muchos parámetros, ningún método que solo use gradientes puede mejorar esas rapideces para todas las funciones de esas clases, más que en una constante.
+$ descenso | Tres maneras de bajar un valle | Con condiciones de 10 hasta 10 000. Completa la regla de la velocidad.
+En la primera columna, al multiplicar la condición por 10 las vueltas se multiplican por 10. En las otras dos, por alrededor de 3.
+? Con $\nu=0.9$ y un gradiente que nunca cambia, ¿cuántas veces más rápido llega a ir la bola que en su primer paso? | 9 | 10 | 90 | 1 | $1+0.9+0.9^2+\cdots=\frac1{1-0.9}=10$. | Es una suma geométrica.
+
+## estocastico | Preguntarle a unos cuantos | Estocástico | 16.2 | descenso, bajo-integral
+El error de un modelo es un promedio sobre todos los ejemplos. Con un millón de ejemplos, un solo gradiente exacto cuesta un millón de corridas, y solo sirve para un paso. ¿Y si le preguntamos a uno solo, escogido al azar?
+% muestras | Una recta que se ajusta con 48 ejemplos | Cada flecha es lo que pide un ejemplo. El trabajo total siempre es el mismo: 480 gradientes. | ¿Qué conviene, muchos pasos con ruido o pocos pasos firmes?
+- Cada quien pide algo distinto | Una flecha por ejemplo. Unas son largas, otras apuntan al revés. | Aquí está lo que pide cada ejemplo. Unos jalan mucho, otros poco, y algunos hacia el lado contrario.
+- Pero en promedio tienen razón | El promedio de las flechas es el gradiente exacto. | El promedio de todas es el gradiente exacto. Por eso preguntarle a uno al azar no engaña, en promedio.
+- De uno en uno | Son 480 pasos. Llega rápido a la zona correcta y luego no deja de brincar. | Con un ejemplo por paso alcanzan muchos pasos. Llega pronto cerca del fondo, pero luego nunca se queda quieto.
+- De doce en doce | Son 40 pasos con menos ruido, y aguantan un paso más largo. | Con doce ejemplos por paso hay menos ruido y se pueden dar pasos más largos. Pero alcanzan muchos menos.
+- Pasos cada vez más cortos | Primero avanza, después se calma. | También se puede empezar con pasos largos e irlos acortando. Primero avanza y después se calma.
++ Con el mismo trabajo, deja el error final abajo de 0.01. | Prueba el tercer método con lotes de unos cuantos ejemplos.
+@ Descenso estocástico. | Se quiere minimizar $L(\w)=\EE[L(\w;S)]$, donde $S$ es un ejemplo al azar. En cada vuelta se saca $S^t$ y se usa su gradiente:
+= \w^{t+1}=\w^t-\gamma_t\,\Y{\g^t},\qquad\g^t=\grad L(\w^t;S^t)
+Si se vale derivar bajo el promedio ([12.1](#bajo-integral)), $\EE[\g^t\mid\w^t]=\grad L(\w^t)$: el estimador **no tiene sesgo**. Lo que tiene es varianza, que aquí se acota con $\EE\big[\nrm{\g^t-\grad L(\w^t)}^2\mid\w^t\big]\le\Z{\sigma^2}$.
+@/
+Con un **lote** de $m$ ejemplos independientes se usa el promedio de sus gradientes. Sigue sin sesgo y su varianza es $\Z{\sigma^2}/m$. El ruido, que es la raíz, solo baja como $1/\sqrt m$: con 4 veces más trabajo se reduce a la mitad.
+### Qué se puede prometer
+@ Garantía con ruido. | Si $L$ es convexa y $\beta$-suave, y $\gamma\le\frac1{2\beta}$, el promedio $\bar{\w}$ de los puntos $\w^0,\dots,\w^{T-1}$ cumple
+= \EE[L(\bar{\w})]-L^\star\le\underbrace{\frac{\nrm{\w^0-\w^\star}^2}{\gamma T}}_{\text{lo que falta por andar}}+\underbrace{\gamma\,\Z{\sigma^2}}_{\text{lo que el ruido estorba}}
+@/
+> La distancia al mínimo, en promedio
++ Un paso
+$\EE\nrm{\w^{t+1}-\w^\star}^2=\nrm{\w^t-\w^\star}^2-2\gamma\ip{\grad L(\w^t)}{\w^t-\w^\star}+\gamma^2\,\EE\nrm{\g^t}^2$, y $\EE\nrm{\g^t}^2\le\nrm{\grad L(\w^t)}^2+\sigma^2$.
++ Dos desigualdades
+Por ser convexa, $\ip{\grad L(\w^t)}{\w^t-\w^\star}\ge L(\w^t)-L^\star$. Por ser suave, $\nrm{\grad L(\w^t)}^2\le2\beta\,(L(\w^t)-L^\star)$.
++ Se juntan
+Como $2\gamma(1-\beta\gamma)\ge\gamma$, queda $\gamma\,(L(\w^t)-L^\star)\le\nrm{\w^t-\w^\star}^2-\EE\nrm{\w^{t+1}-\w^\star}^2+\gamma^2\sigma^2$.
++ Se suma y se promedia
+Las distancias se cancelan en cadena. Al final, por Jensen, $L(\bar{\w})$ no pasa del promedio de los $L(\w^t)$.
+>/
+Los dos términos tiran para lados contrarios. Un paso largo avanza rápido pero deja un **piso de ruido** que no baja aunque se siga para siempre. Con el paso que los equilibra, el error total baja como $\frac1{\sqrt T}$: una cifra más cuesta cien veces más trabajo.
+| Cómo escoger el paso | Regla | Qué pasa |
+| fijo | $\gamma_t=\gamma$ | llega hasta el piso de ruido |
+| decreciente | $\gamma_t=\frac{\gamma_0}{\sqrt{t+1}}$ | el piso baja con el tiempo |
+| por escalones | se divide entre 10 de vez en cuando | se ve bajar el error a saltos |
+| coseno | $\gamma_t=\frac{\gamma_0}2\big(1+\cos\frac{\pi t}T\big)$ | empieza largo y termina en cero |
+! Por qué se usa de todos modos. | Un paso con lote cuesta lo mismo haya mil ejemplos o mil millones. Mientras el error es grande, casi cualquier ejemplo apunta hacia donde hay que ir, y el gradiente exacto es un lujo.
+### Adam: un paso para cada parámetro
+@ Adam. | Se guardan dos promedios que olvidan poco a poco, uno del gradiente y otro de su cuadrado, y las operaciones van entrada por entrada:
+= \T{\m^t}=\rho_1\m^{t-1}+(1-\rho_1)\,\g^t,\qquad\R{\v^t}=\rho_2\v^{t-1}+(1-\rho_2)\,(\g^t)^2
+= \w^{t}=\w^{t-1}-\gamma\,\frac{\hat{\m}^t}{\sqrt{\hat{\v}^t}+\epsilon},\qquad\hat{\m}^t=\frac{\T{\m^t}}{1-\rho_1^t},\quad\hat{\v}^t=\frac{\R{\v^t}}{1-\rho_2^t}
+Es común usar $\rho_1=0.9$, $\rho_2=0.999$ y $\epsilon=10^{-8}$.
+@/
+* **El de arriba es inercia.** Suaviza el ruido y acumula lo que siempre apunta igual.
+* **El de abajo mide.** Al dividir entre el tamaño típico, cada parámetro avanza más o menos $\gamma$ por vuelta, sin importar si sus gradientes son enormes o diminutos.
+> Para qué son los sombreros
++ Empiezan en cero
+Si todos los gradientes tuvieran el mismo promedio $\e$, se tendría $\EE[\m^t]=(1-\rho_1)\sum_{s=1}^t\rho_1^{t-s}\,\e=(1-\rho_1^t)\,\e$. Al principio sale demasiado chico, y dividir entre $1-\rho_1^t$ lo corrige exactamente.
+>/
+!! No siempre converge. | Hay problemas convexos, inventados a propósito, en los que Adam nunca llega al mínimo. En la práctica funciona muy bien con redes, sobre todo si el paso se va haciendo más corto.
+$ entrenar | Una red que aprende un anillo | Los tres métodos hacen el mismo trabajo por época: 400 gradientes de un ejemplo. Completa el orden al azar.
+En la práctica no se saca un ejemplo nuevo cada vez. Se barajan todos y se recorren por lotes. Una vuelta completa se llama **época**. Con todos juntos, una época es un solo paso. Con lotes de 20 son veinte.
+? Si el lote pasa de 25 a 100 ejemplos, ¿cuánto baja el tamaño típico del ruido? | A la mitad | A la cuarta parte | No cambia | 0 | La varianza baja a la cuarta parte y su raíz, a la mitad. | El ruido es la raíz de la varianza.
+
+## proyectar | No salirse de la orilla | Proyectar | 16.3 | descenso, dual
+A veces los parámetros tienen reglas: probabilidades que suman uno, precios que no son negativos, fuerzas que no pasan de un límite. El paso de gradiente no sabe nada de eso y se sale. El arreglo es directo: **dejarlo salir y regresarlo al punto permitido más cercano**.
+% borde | Un mínimo que está prohibido | Los parámetros solo pueden estar en la región verde. | ¿Dónde se detiene, si no puede llegar al mínimo?
+- Salir y regresar | El paso de gradiente cae fuera. Se regresa al punto permitido más cercano. | El paso de gradiente cae afuera de la región. Entonces se regresa al punto permitido más cercano.
+- Las dos mitades | En rosa, el paso. En verde, el regreso. | Cada vuelta tiene dos mitades: un paso que no conoce las reglas, y un regreso que no conoce la función.
+- Se pega a la orilla | Resbala por ella hasta que ya no puede bajar más. | Al repetirlo, el punto resbala por la orilla hasta que ya no puede bajar más.
+- La pendiente no es cero | Empuja de frente contra la orilla. Al regresar cae en el mismo lugar. | Aquí la pendiente no vale cero. Pero empuja de frente contra la orilla, y al regresar se cae en el mismo lugar. Ya terminó.
+- Otra región | La misma regla, con otra manera de regresar. | Si cambia la región, solo cambia la manera de regresar.
++ Con la caja, arrastra el mínimo libre hasta que la solución quede en una esquina. | En una esquina hay todo un abanico de pendientes que no la mueven.
+@ Proyección. | Si $\cC$ es convexo, cerrado y no vacío, el punto de $\cC$ más cercano a $\v$ existe y es único:
+= \S{\proj_{\cC}(\v)}=\argmin_{\w\in\cC}\tfrac12\nrm{\w-\v}^2
+@/
+@ Se reconoce por los ángulos. | $\p\in\cC$ es la proyección de $\v$ si y solo si $\ip{\v-\p}{\w-\p}\le0$ para todo $\w\in\cC$. Desde $\p$, ningún punto permitido queda del lado de $\v$.
+@/
+> Dos direcciones
++ Si los ángulos cumplen, es el más cercano
+$\nrm{\w-\v}^2=\nrm{\w-\p}^2+\nrm{\p-\v}^2-2\ip{\v-\p}{\w-\p}\ge\nrm{\p-\v}^2$.
++ Si es el más cercano, los ángulos cumplen
+Los puntos $\p+s(\w-\p)$ con $0\le s\le1$ también están en $\cC$. La distancia a $\v$ no puede bajar al empezar a moverse, así que su derivada en $s=0$, que es $-\ip{\v-\p}{\w-\p}$, no es negativa.
+>/
+@ Gradiente proyectado. | $\w^{t+1}=\S{\proj_{\cC}}\big(\w^t-\gamma\,\Y{\grad L(\w^t)}\big)$. Es otra vez un modelo más una distancia, pero ahora buscando solo dentro de $\cC$. Si $L$ es convexa, estas tres frases dicen lo mismo:
+* $\w^\star$ es el mínimo de $L$ en $\cC$;
+* $\ip{\grad L(\w^\star)}{\w-\w^\star}\ge0$ para todo $\w\in\cC$: hacia ningún lugar permitido se baja;
+* $\w^\star=\proj_{\cC}\big(\w^\star-\gamma\grad L(\w^\star)\big)$ para cualquier $\gamma>0$: un paso más no lo mueve.
+@/
+> Las tres son la misma
++ De la segunda a la tercera
+Los ángulos, con $\v=\w^\star-\gamma\grad L(\w^\star)$ y $\p=\w^\star$, dicen $\ip{-\gamma\grad L(\w^\star)}{\w-\w^\star}\le0$. Es la segunda frase.
++ De la primera a la segunda
+Si se bajara hacia algún $\w$ permitido, un paso corto hacia él tendría menos error. Al revés, por ser convexa, $L(\w)\ge L(\w^\star)+\ip{\grad L(\w^\star)}{\w-\w^\star}\ge L(\w^\star)$.
+>/
+Lo que hace falta es que proyectar sea barato. En muchos casos lo es:
+| Región permitida | Cómo se regresa $\v$ |
+| todo el espacio | $\v$, sin cambio |
+| no negativos | $\max(v_i,0)$, que es la ReLU |
+| caja $[a_i,b_i]$ | $\min(\max(v_i,a_i),b_i)$ |
+| bola de radio $r$ | $\v$ si está adentro, o $r\,\v/\nrm{\v}$ |
+| $\ip{\a}{\w}=b$ | $\v-\frac{\ip{\a}{\v}-b}{\nrm{\a}^2}\,\a$ |
+| probabilidades | $\max(v_i-\tau,0)$ con la $\tau$ que hace que sumen 1 |
+La última es la sparsemax que apareció en [13.6](#argmax). Y proyectar nunca estropea lo ganado: acerca los puntos entre sí, o los deja igual de lejos. Por eso **se conservan las garantías** del descenso normal con el mismo paso.
+? En la caja $[0,1]^2$, ¿cuál es la proyección del punto $(1.7,\,0.4)$? | $(1,\,0.4)$ | $(1,\,0)$ | $(0.85,\,0.2)$ | 0 | Cada coordenada se recorta por separado: 1.7 baja a 1 y 0.4 ya estaba bien. | Las coordenadas no se estorban.
+
+## proximal | Ceros exactos | Proximal | 16.4 | proyectar, moreau, esquinas
+Un modelo con doscientos parámetros y sesenta datos puede explicar cualquier cosa. Lo que queremos es uno que use **pocos**. Castigar la suma de los valores absolutos hace algo sorprendente: muchos parámetros se vuelven cero exacto. Pero esa suma tiene una esquina en cada cero, y ahí el gradiente no existe.
+% esparsa | Siete parámetros que se apagan | A la izquierda, lo que se le hace a cada número. A la derecha, la solución para cada fuerza del castigo. | ¿Por qué se vuelven cero exacto, y no solo chicos?
+- Encoger | Todos los números se acercan al cero la misma distancia. Los que no alcanzan se quedan en cero. | Esta función acerca cada número al cero, siempre la misma distancia. Los que no alcanzan se quedan justo en cero.
+- Siete parámetros | Cada línea es un parámetro del modelo. | A la derecha está el modelo ya resuelto. Cada línea es uno de sus siete parámetros.
+- Más fuerza | Se van apagando de uno en uno. El último es el que más importa. | Si se castiga con más fuerza, se van apagando de uno en uno. Los que más importan duran más.
+- Una zona muerta | Todo lo que cae en la franja verde se vuelve cero. | La clave es esta zona muerta. Todo lo que cae ahí se vuelve cero, sin importar cuánto valía.
+- Con el cuadrado no pasa | Encoge en proporción: lo grande mucho, lo chico casi nada. | Si se castiga el cuadrado, no hay zona muerta. Todo se hace más chico, pero nada llega a cero.
++ Busca una fuerza con la que queden exactamente 3 parámetros distintos de cero. | Así se escogen variables: subiendo la fuerza hasta que queden pocas.
+@ Gradiente proximal. | Para minimizar $L(\w)+\Omega(\w)$, con $L$ suave y $\Omega$ convexa, se cambia por su tangente **solo la parte suave**:
+= \w^{t+1}=\argmin_{\w}\ \ip{\Y{\grad L(\w^t)}}{\w}+\R{\Omega(\w)}+\tfrac1{2\gamma}\nrm{\w-\w^t}^2
+= \w^{t+1}=\R{\prox_{\gamma\Omega}}\big(\w^t-\gamma\,\Y{\grad L(\w^t)}\big)
+@/
+El operador proximal es el de [13.1](#moreau). Aquí hace el papel del regreso: un paso para la parte suave, y luego $\prox$ se encarga de las esquinas.
+| $\Omega(\w)$ | $\prox_{\gamma\Omega}(\v)$ | Nombre |
+| $0$ | $\v$ | descenso de gradiente |
+| $0$ en $\cC$, $+\infty$ afuera | $\proj_{\cC}(\v)$ | gradiente proyectado |
+| $\frac\lambda2\nrm{\w}^2$ | $\frac{\v}{1+\gamma\lambda}$ | cresta |
+| $\lambda\nrm{\w}_1$ | $\sign(v_i)\max(\abs{v_i}-\gamma\lambda,0)$ | umbral suave |
+| $\lambda\sum_g\nrm{\w_g}$ | $\max\!\big(1-\frac{\gamma\lambda}{\nrm{\v_g}},0\big)\,\v_g$ | por grupos |
+> De dónde sale el umbral suave
++ Un número a la vez
+Hay que minimizar $\frac12(w-v)^2+\tau\abs w$. Si $w>0$, la derivada vale cero en $w=v-\tau$, que es positivo solo si $v>\tau$.
++ Del otro lado
+Si $w<0$, sale $w=v+\tau$, y solo sirve si $v<-\tau$.
++ En medio
+Si $\abs v\le\tau$, a la derecha del cero la función sube con pendiente $\tau-v\ge0$, y a la izquierda sube con pendiente $\tau+v\ge0$. El mínimo está en la esquina.
+>/
+### Cómo se sabe que ya es la solución
+@ Optimalidad. | $\w^\star$ minimiza $L+\Omega$, con las dos convexas, si y solo si $-\grad L(\w^\star)$ es un subgradiente de $\Omega$ en $\w^\star$. Eso equivale a $\w^\star=\prox_{\gamma\Omega}\big(\w^\star-\gamma\grad L(\w^\star)\big)$ para cualquier $\gamma>0$.
+@/
+En el problema con más uso, $\frac12\nrm{\bX\w-\y}^2+\lambda\nrm{\w}_1$, conocido como **LASSO**, la condición se lee parámetro por parámetro. El empuje de los datos sobre $w_i$ es $e_i=[\bX\tp(\y-\bX\w^\star)]_i$. Entonces
+* si $w_i^\star\ne0$, el empuje vale **exactamente** $\lambda\,\sign(w_i^\star)$: hay equilibrio;
+* si $w_i^\star=0$, el empuje cumple $\abs{e_i}\le\lambda$: no alcanza para arrancarlo del cero.
+Es como un mueble con fricción. Mientras el empujón no pase de $\lambda$, no se mueve.
+$ lasso | Cuatro que importan entre doscientos | Con solo 60 datos. Completa la función que encoge.
+Sin castigo, el modelo usa los doscientos parámetros y queda lejos de la verdad. Con la fuerza adecuada encuentra los cuatro correctos. El precio es que los encoge un poco: con menos fuerza se acerca más a los valores verdaderos, pero deja entrar a varios que no importan.
+! La misma rapidez. | Con $\gamma\le\frac1\beta$, donde $\beta$ solo mide la parte suave, el gradiente proximal cumple las mismas garantías que el descenso de gradiente. Las esquinas no lo hacen más lento. También se le puede poner inercia, y entonces baja como $\frac1{T^2}$.
+Una última conexión. La ecuación $\w^\star=\prox_{\gamma\Omega}(\w^\star-\gamma\grad L(\w^\star))$ es un punto fijo, y define a $\w^\star$ de manera implícita. Con eso se puede derivar la solución respecto a $\lambda$ sin desenrollar las vueltas, como en [11.3](#funcion-implicita).
+? Con $\gamma\lambda=0.5$, ¿en qué se convierte $\v=(2,\,-0.3,\,-1)$? | $(1.5,\,0,\,-0.5)$ | $(1.5,\,-0.8,\,-1.5)$ | $(1,\,-0.15,\,-0.5)$ | 0 | Cada uno se acerca 0.5 al cero, y el de en medio no alcanza. | Los negativos suben y los positivos bajan.
+& Descenso de gradiente | \w^{t+1}=\w^t-\gamma\grad L(\w^t) | Con paso a lo más $1/\beta$.
+& Bola pesada | \v^{t+1}=\nu\v^t-\gamma\grad L(\w^t) | El factor depende de $\sqrt\kappa$ y no de $\kappa$.
+& Estocástico | \EE[L(\bar{\w})]-L^\star\le\tfrac{\nrm{\w^0-\w^\star}^2}{\gamma T}+\gamma\sigma^2
+& Proyectado | \w^{t+1}=\proj_{\cC}(\w^t-\gamma\grad L(\w^t))
+& Proximal | \w^{t+1}=\prox_{\gamma\Omega}(\w^t-\gamma\grad L(\w^t))
+& Umbral suave | \sign(v)\max(\abs v-\tau,0) | Lo que mide menos que $\tau$ se vuelve cero.
