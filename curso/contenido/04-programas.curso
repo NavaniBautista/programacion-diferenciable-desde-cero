@@ -205,7 +205,7 @@ Es la fórmula del coseno y el seno de una suma, escrita con matrices.
 El parecido solo depende de **qué tan lejos están**, no de los lugares exactos.
 @/
 La última igualdad sale de que $\mathbf R_m\tp=\mathbf R_{-m}$ y de que dos giros seguidos suman sus ángulos.
-?? ¿Por qué no usar simplemente el número $i$ como una coordenada más? | Porque crece sin límite. En la posición 10 000 dominaría a todas las demás coordenadas, y la red vería valores enormes que nunca apareció en el entrenamiento. Los relojes siempre dan números entre $-1$ y $1$.
+?? ¿Por qué no usar simplemente el número $i$ como una coordenada más? | Porque crece sin límite. En la posición 10 000 dominaría a todas las demás coordenadas, y la red vería valores enormes que nunca aparecieron en el entrenamiento. Los relojes siempre dan números entre $-1$ y $1$.
 ? ¿Cuál manecilla distingue mejor la posición 4 de la 5? | La más rápida | La más lenta | Todas por igual | 0 | La más rápida gira un ángulo grande en un solo paso. Las lentas casi no se mueven, y sirven para distinguir lugares lejanos. | ¿Cuál se mueve más al avanzar un lugar?
 
 ## transformer | Una palabra a la vez | Transformer | 4.8.4, 4.8.5, 4.8.8, 4.8.9, 4.8.10 | atencion, posicion, normalizar, entropia
@@ -235,7 +235,7 @@ Un transformer con máscara causal calcula cada factor: $\bpi_k=\sam(\P{\W^D}\x_
 * **Al escribir**, cada palabra depende de la anterior y hay que ir una por una. Como los lugares ya escritos no cambian, sus llaves y valores se guardan para no repetir la cuenta. A eso se le llama *KV cache*.
 ### Tres familias
 * **Solo escriben** (*decoder-only*). Usan la máscara causal. Son los modelos de lenguaje de hoy.
-* **Solo leen** (*encoder-only*). Sin máscara causal, cada palabra ve a las dos lados. BERT se entrena tapando algunas palabras y pidiéndole que las adivine.
+* **Solo leen** (*encoder-only*). Sin máscara causal, cada palabra ve hacia los dos lados. BERT se entrena tapando algunas palabras y pidiéndole que las adivine.
 * **Leen y escriben** (*encoder-decoder*). Una parte lee la entrada completa y la otra escribe. Se conectan con **atención cruzada**: las preguntas vienen de lo que se está escribiendo, y las llaves y valores, de lo que se leyó. Así resolvieron el cuello de botella de la lección [4.5](#recurrentes).
 ?? Escoger siempre la palabra más probable, ¿da la frase más probable? | No necesariamente. Una palabra un poco menos probable puede abrir el camino a una continuación mucho mejor. Encontrar la mejor frase completa obligaría a explorar todas. En el capítulo 10 se ve un caso en el que sí se puede hacer sin explorarlas una por una, el algoritmo de Viterbi, cuando cada palabra depende solo de la anterior.
 ? ¿Por qué se puede entrenar en paralelo un transformer con máscara causal? | Porque no tiene parámetros compartidos | Porque la predicción de cada lugar solo usa palabras anteriores del texto, que ya se conocen | Porque la atención es lineal | 1 | Con la máscara, el lugar $k$ no puede ver la respuesta correcta aunque esté en la misma matriz. Todas las predicciones salen de una sola corrida. | ¿Qué palabras necesita cada lugar, y ya están disponibles?

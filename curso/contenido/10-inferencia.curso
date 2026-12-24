@@ -76,7 +76,7 @@ Los pixeles de una foto también dependen unos de otros, pero ¿cuál va primero
 - Se agrega el dato | Cada cuadro prefiere parecerse a lo que se vio. Con vecinos indiferentes no alcanza. | Agregamos otra regla. Cada cuadro prefiere ser como el que se vio. Pero si los vecinos casi no importan, el resultado sigue lleno de errores.
 - Las dos reglas juntas | Los cuadros sueltos se corrigen con sus vecinos. | Al combinar las dos reglas, los cuadros sueltos se corrigen solos, porque no se parecen a nadie a su alrededor.
 + Con 25% de ruido, consigue una muestra con menos de 60 cuadros equivocados. | Hay un punto medio. Si los vecinos pesan demasiado, los detalles chicos desaparecen.
-@ Campo aleatorio de Markov. | En una gráfica sin direcciones, sea $\mathcal C$ el conjunto de sus grupos completos más grandes, en los que todos están unidos con todos. La distribución es
+@ Campo aleatorio de Markov. | En una gráfica sin direcciones, sea $\mathcal C$ el conjunto de sus grupos completos, en los que todos están unidos con todos, que ya no se pueden agrandar. La distribución es
 = p(\s)=\frac1Z\prod_{C\in\mathcal C}\psi_C(\s_C),\qquad Z=\sum_{\s\in\cS}\ \prod_{C\in\mathcal C}\psi_C(\s_C)
 con **potenciales** $\psi_C\ge0$ cualesquiera. No tienen que ser probabilidades. $Z$ se encarga de que todo sume 1.
 @/
@@ -170,7 +170,7 @@ El recorrido que suma y el que escoge el máximo son **el mismo programa** con o
 + Con el máximo suave, quédate a menos de 0.05 del máximo. | Con $\varepsilon$ chica la diferencia casi desaparece. Siempre está entre 0 y $\varepsilon$ por el logaritmo del número de historias.
 @ Semianillo. | Un conjunto con dos operaciones $\oplus$ y $\otimes$ tales que
 * $\oplus$ es asociativa y conmutativa, con neutro $\bar0$;
-* $\otimes$ es asociativa, con neutro $\bar1$;
+* $\otimes$ es asociativa, con neutro $\bar1$, y $\bar0$ borra todo: $\ a\otimes\bar0=\bar0\otimes a=\bar0$;
 * $\otimes$ se distribuye sobre $\oplus$: $\ a\otimes(b\oplus c)=(a\otimes b)\oplus(a\otimes c)$, y también del otro lado.
 No se pide poder restar ni dividir.
 @/

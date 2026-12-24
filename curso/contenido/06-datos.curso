@@ -27,7 +27,7 @@ Si los pesos dependen solo de la distancia al lugar que se quiere leer, $\pi_j\p
 Insertar $\v$ en el lugar $i$ recorre todo lo que sigue. Con un lugar al azar $I\sim\Cat(\bpi)$, el elemento $j$ de la lista nueva es, en promedio,
 = \PP(I>j)\,\l_j+\PP(I=j)\,\v+\PP(I<j)\,\l_{j-1}
 El primer término es el caso en que se insertó después de $j$ y no se recorrió. El último, el caso en que se insertó antes.
-?? ¿Leer con pesos y luego escribir con los mismos pesos lo leído deja la lista igual? | No, salvo que $\bpi=\e_i$. Al escribir un promedio, los lugares con peso se acercan entre sí y se pierde detalle. Si se repite muchas veces, la zona termina uniforme. Por eso las redes que usan una memoria de este tipo procuran que sus pesos estén bien concentrados.
+?? ¿Leer con pesos y luego escribir con los mismos pesos lo leído deja la lista igual? | En general no. Solo queda igual si $\bpi=\e_i$, o si los lugares con peso ya guardaban lo mismo. Al escribir un promedio, los lugares con peso se acercan entre sí y se pierde detalle. Si se repite muchas veces, la zona termina uniforme. Por eso las redes que usan una memoria de este tipo procuran que sus pesos estén bien concentrados.
 ? Una lista guarda $(10,20,30)$ y se lee con pesos $(\frac14,\frac12,\frac14)$. ¿Qué se obtiene? | 20 | 30 | 60 | 0 | $\frac{10}4+\frac{20}2+\frac{30}4=2.5+10+7.5=20$. | Es un promedio con pesos.
 
 ## diccionarios | Un diccionario que siempre contesta | Diccionarios | 6.2 | listas, iguales, atencion

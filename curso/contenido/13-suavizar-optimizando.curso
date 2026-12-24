@@ -173,7 +173,7 @@ $\pi_j=e^{u_j-1-\tau}$. Para que sumen 1, $\bpi=\sam(\u)$. Todas salen positivas
 + Se sustituye
 $\log\pi_j=u_j-\log\sum_ie^{u_i}$, y entonces $\ip{\u}{\bpi}-\ip{\bpi}{\log\bpi}=\log\sum_ie^{u_i}$.
 >/
-Cualquiera de estos máximos suaves cumple lo que uno espera: si suben los números sube el resultado, no importa el orden, y si a todos se les suma $c$ el resultado aumenta $c$.
+Cualquiera de estos máximos suaves cumple lo que uno espera: si suben los números el resultado no baja, no importa el orden, y si a todos se les suma $c$ el resultado aumenta $c$.
 ### La versión con dos opciones es la ReLU
 $\relu(u)=\max(u,0)=\max_{\pi\in[0,1]}u\,\pi$. Con las mismas dos entropías salen dos ReLU suaves.
 | | $\Omega(\pi)$ | ReLU suave |

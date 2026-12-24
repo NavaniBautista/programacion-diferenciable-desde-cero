@@ -60,7 +60,7 @@ Se pueden combinar más evaluaciones, $\frac1\delta\sum_ta_t\,f(\w+t\delta\v)$, 
 | $f'$ | $\dfrac{-f(w+2\delta)+8f(w+\delta)-8f(w-\delta)+f(w-2\delta)}{12\,\delta}$ | $O(\delta^4)$ |
 | $f''$ | $\dfrac{f(w+\delta)-2f(w)+f(w-\delta)}{\delta^2}$ | $O(\delta^2)$ |
 | $f''$, solo hacia adelante | $\dfrac{f(w)-2f(w+\delta)+f(w+2\delta)}{\delta^2}$ | $O(\delta)$ |
-?? ¿Y si se usan números con más cifras? | El valle se recorre hacia la izquierda y baja. Con 32 cifras la fórmula hacia adelante llegaría a un error de $10^{-16}$. Pero en aprendizaje profundo se hace lo contrario: se usan números de 8 o hasta 4 cifras para ir más rápido. Con 8 cifras, la mejor diferencia hacia adelante acierta apenas 4.
+?? ¿Y si se usan números con más cifras? | El valle se recorre hacia la izquierda y baja. Con 32 cifras la fórmula hacia adelante llegaría a un error de $10^{-16}$. Pero en aprendizaje profundo se hace lo contrario: se usan números de 7 cifras, o hasta de 3, para ir más rápido. Con 7 cifras, la mejor diferencia hacia adelante acierta apenas 3 o 4.
 ? Con $\delta=10^{-14}$, $f(w)\approx1$ y números de 16 cifras, ¿cuántas cifras buenas quedan al restar $f(w+\delta)-f(w)$? | Unas 14 | Unas 2 | 16 | 1 | Los dos números coinciden en unas 14 cifras. Al restarlos sobreviven las últimas 2. | ¿En cuántas cifras coinciden dos números que difieren en $10^{-14}$?
 
 ## complejo | Un paso en otra dirección | Paso complejo | 7.6 | error

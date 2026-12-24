@@ -87,7 +87,7 @@ No siempre se puede derivar. A veces $f$ es un simulador, un experimento o un pr
 - Cuánto ruido hay | Usar el valor directamente es muy ruidoso. Restar el del centro ayuda mucho. | Hay varias maneras de usar las consultas. Usar los valores tal cual es muy ruidoso. Restarles el valor del centro ayuda muchísimo.
 - Por parejas | Se consultan dos puntos opuestos y se comparan. | También se puede consultar por parejas, en lados opuestos, y comparar uno con el otro.
 + Encuentra un ancho con el que la nube llegue al fondo. | Con una nube muy chica se ven todos los hoyos.
-@ Gradiente de una función perturbada. | Sea $f_\sigma(\bmu)=\EE[f(\bmu+\sigma\bZ)]$ con $\bZ\sim\Normal(\zero,\I)$. Entonces
+@ Gradiente de una función perturbada. | Sean $f$ una función que crece a lo más como un polinomio, $\bZ\sim\Normal(\zero,\I)$ y $f_\sigma(\bmu)=\EE[f(\bmu+\sigma\bZ)]$. Entonces
 = \grad f_\sigma(\bmu)=\frac1\sigma\,\EE\big[\,f(\bmu+\sigma\bZ)\,\Z{\bZ}\,\big]
 Solo se necesitan valores de $f$. Se conoce como **lema de Stein**. Si $f$ es Lipschitz, además $\grad f_\sigma(\bmu)=\EE[\grad f(\bmu+\sigma\bZ)]$.
 @/
