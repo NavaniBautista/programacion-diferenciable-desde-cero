@@ -1,0 +1,100 @@
+=== Quinta parte. Optimizar programas | Ya sabemos calcular derivadas de casi cualquier cosa. Ahora sí, a bajar.
+# optimizar | 15 | Fundamentos de optimización | Fundamentos | X | Antes de escoger un método conviene saber tres cosas: qué se le puede preguntar a la función, qué se le puede suponer y qué tan rápido se puede llegar.
+~ El problema es siempre el mismo: encontrar los parámetros con el menor error. Lo que cambia es **cuánto se sabe del terreno**. Con mucha niebla se baja a tientas. Si se conoce la pendiente, se camina. Si se conoce la curvatura, se salta.
+
+## oraculos | Bajar con niebla | Oráculos | 15.1, 15.2, 15.3 | gradiente, hessiana
+Un método de optimización nunca ve la función completa. Se para en un punto, hace **una pregunta** y decide a dónde ir. Según lo que pueda preguntar, los métodos se dividen en tres familias.
+% niebla | Lo que se ve desde un punto | La función está ahí, pero solo se conoce cerca de donde se ha preguntado. | ¿Cómo decide un método cuál es el siguiente paso?
+- Solo el valor | Sabemos a qué altura estamos. Nada más. | Estamos en la niebla. Si solo podemos preguntar por el valor, sabemos a qué altura estamos, pero no hacia dónde se baja.
+- La pendiente | Con el gradiente hay un modelo: una recta. Dice hacia dónde, pero no hasta dónde. | Si también podemos preguntar por la pendiente, tenemos una recta que se parece a la función aquí cerca. Dice hacia dónde bajar, pero no dónde parar.
+- No irse lejos | Se le suma una parábola que castiga alejarse. Ahora sí hay un punto más bajo. | La recta solo es confiable de cerca. Por eso le sumamos una parábola que castiga alejarse. Ahora sí hay un punto más bajo. Ese es el siguiente paso.
+- Y se repite | En el nuevo punto se vuelve a preguntar. | Vamos a ese punto, volvemos a preguntar y armamos un modelo nuevo.
+- Hasta el fondo | En unos cuantos pasos se llega, sin haber visto nunca la función completa. | Después de unos cuantos pasos llegamos al fondo. Nunca vimos la función completa.
++ Usando la pendiente, escoge un tamaño de paso que llegue casi al fondo en 3 pasos o menos. | Muy corto avanza poco. Muy largo se pasa de lado.
+@ El problema. | Se busca $\S{L^\star}=\inf_{\w\in\cW}L(\w)$ y, si existe, un punto $\S{\w^\star}$ que lo alcance. Un método construye $\w^0,\w^1,\w^2,\dots$ y tiene éxito con precisión $\varepsilon$ si llega a un $\w^t$ con $L(\w^t)-L^\star\le\varepsilon$.
+@/
+@ Oráculos. | Son las preguntas que se pueden hacer en un punto $\w$:
+* **de orden cero**: el valor $L(\w)$;
+* **de primer orden**: también el gradiente $\grad L(\w)$;
+* **de segundo orden**: también $\hess L(\w)$, o sus productos por vectores $\hess L(\w)\v$.
+@/
+Los capítulos anteriores dicen cuánto cuesta cada pregunta. El gradiente, con el modo hacia atrás, cuesta unas cuantas veces lo que cuesta el valor. Un producto hessiana por vector, unas cuantas veces más. La hessiana completa casi nunca se puede pagar.
+### Todos los pasos se escriben igual
+Casi todos los métodos que siguen son respuestas al mismo pequeño problema, con distintas maneras de llenar los espacios.
+@ La forma común. | Dado $\w^t$, el siguiente punto es
+= \w^{t+1}=\argmin_{\w\in\cW}\ \underbrace{\T{\tilde L(\w,\w^t)}}_{\text{un modelo de }L}+\underbrace{\tfrac1\gamma\,\P{d(\w,\w^t)}}_{\text{no irse lejos}}
+@/
+| Modelo de $L$ | Distancia | Método |
+| $L$ misma | $\frac12\nrm{\w-\w^t}^2$ | punto proximal |
+| la recta tangente | $\frac12\nrm{\w-\w^t}^2$ | descenso de gradiente |
+| la parábola tangente | ninguna | Newton |
+| la recta tangente | otra manera de medir | gradiente natural, descenso espejo |
+El primero es ideal e inútil: cada paso es tan difícil como el problema original. Los demás son versiones que sí se pueden calcular.
+? ¿Qué tipo de oráculo usa el descenso de gradiente? | Orden cero | Primer orden | Segundo orden | 1 | Usa el gradiente en cada punto, pero no la hessiana. | ¿Qué se calcula en cada paso?
+
+## clases | Entre dos parábolas | Clases | 15.4 | oraculos, taylor
+Desde un solo punto no se puede saber nada de lo que hay lejos. A menos que la función haya **prometido** algo: no cambiar de golpe, no doblarse demasiado, no tener valles escondidos. Con una promesa, la niebla se levanta un poco.
+% bandas | Lo que se sabe sin haberlo visto | Desde el punto azul, ¿qué se puede asegurar del resto de la función? | ¿Qué dice un punto sobre los que no se han visitado?
+- Convexa | La tangente en cualquier punto queda abajo de toda la función. | Si la función es convexa, la recta tangente en cualquier punto queda siempre por debajo. Una sola pregunta dice algo de toda la función.
+- La secante | Al unir dos puntos de la gráfica, la recta queda arriba. | Y si unimos dos puntos de la gráfica, la recta queda por arriba. Es otra manera de decir lo mismo.
+- Suave | No se dobla más que cierta parábola. La función queda abajo de ella. | Si además su pendiente no cambia demasiado rápido, hay una parábola que toca en este punto y siempre queda arriba.
+- Fuertemente convexa | Se dobla al menos tanto como otra parábola. La función queda arriba de ella. | Y si se curva por lo menos un poco en todas partes, hay otra parábola que siempre queda abajo.
+- Encerrada | Con las dos, todo lo que falta por ver está en la franja. | Con las dos promesas, la función completa está encerrada en esta franja. Se conoce muy bien sin haberla visitado.
++ Encuentra la menor $\beta$ con la que la parábola de arriba nunca se mete debajo de la función. | $\beta$ es la mayor curvatura que tiene la función en cualquier punto.
+@ Lipschitz y suave. | Una función $g$ es **$\beta$-Lipschitz** si $\nrm{g(\w)-g(\v)}\le\beta\nrm{\w-\v}$ para todo par de puntos. Una función diferenciable $L$ es **$\beta$-suave** si su gradiente es $\beta$-Lipschitz. En ese caso,
+= \abs{L(\w)-L(\v)-\ip{\grad L(\v)}{\w-\v}}\le\frac\beta2\nrm{\w-\v}^2
+@/
+> Se suman los cambios del gradiente
++ El teorema fundamental del cálculo
+$L(\w)-L(\v)=\displaystyle\int_0^1\ip{\grad L(\v+s(\w-\v))}{\w-\v}\,ds$.
++ Se resta la tangente
+Lo que queda es $\int_0^1\ip{\grad L(\v+s(\w-\v))-\grad L(\v)}{\w-\v}\,ds$. El primer factor mide a lo más $\beta s\nrm{\w-\v}$, y $\int_0^1s\,ds=\frac12$.
+>/
+@ Convexa. | $L$ es convexa si para todo par $\w,\v$ y $\tau\in[0,1]$,
+= L(\tau\w+(1-\tau)\v)\le\tau L(\w)+(1-\tau)L(\v)
+* Si es diferenciable, equivale a que la tangente quede abajo: $\ L(\v)\ge L(\w)+\ip{\grad L(\w)}{\v-\w}$.
+* Si es dos veces diferenciable, equivale a $\hess L(\w)\succeq0$ en todas partes.
+* **Desigualdad de Jensen**: $\ L(\EE[W])\le\EE[L(W)]$ para cualquier variable aleatoria $W$ con media.
+@/
+@ Fuertemente convexa. | $L$ es $\mu$-fuertemente convexa, con $\mu>0$, si $L(\w)-\frac\mu2\nrm{\w}^2$ es convexa. Si es diferenciable, equivale a
+= L(\v)\ge L(\w)+\ip{\grad L(\w)}{\v-\w}+\frac\mu2\nrm{\v-\w}^2
+y si es dos veces diferenciable, a $\hess L(\w)\succeq\mu\I$ en todas partes.
+@/
+La gran ventaja de la convexidad se lee de la tangente. Si $\grad L(\hat{\w})=\zero$, la desigualdad dice que $L(\v)\ge L(\hat{\w})$ para toda $\v$. **Un punto con gradiente cero es el mínimo de todos**, no solo de los cercanos.
+| Clase | Curvatura | Qué se gana |
+| $\beta$-suave | a lo más $\beta$ | el gradiente sirve también un poco más lejos |
+| convexa | nunca negativa | no hay valles falsos |
+| $\mu$-fuertemente convexa | al menos $\mu$ | un solo mínimo, y el gradiente avisa qué tan lejos está |
+| $\beta$-suave y $\mu$-fuertemente convexa | entre $\mu$ y $\beta$ | la condición $\kappa=\beta/\mu$ dice qué tan difícil es |
+!! Estrictamente convexa no es lo mismo. | $L(w)=w^4$ no tiene tramos rectos y tiene un solo mínimo, pero su segunda derivada en el cero vale 0. No hay ninguna $\mu>0$ que sirva. Cerca del fondo es tan plana que el gradiente casi no avisa.
+### Cuando no es convexa
+El error de una red neuronal no es convexo. Puede haber **mínimos locales**, más bajos que sus vecinos pero no que todos, y otros puntos con gradiente cero que no son mínimos. En general solo se puede garantizar que el gradiente se haga chico, es decir, que se llegue a un lugar en el que la pendiente ya no diga hacia dónde ir.
+? Si $L$ es 4-suave, $L(\v)=10$ y $\grad L(\v)=\zero$, ¿cuánto puede valer, como máximo, $L$ a una distancia 1 de $\v$? | 12 | 14 | 10 | 0 | $10+0+\frac42\cdot1^2=12$. | Usa la cota de arriba con $\beta=4$ y $\nrm{\w-\v}=1$.
+
+## garantias | Carreras contra el error | Garantías | 15.5 | clases, costo
+Dos métodos llegan al mismo lugar. Uno tarda cien vueltas y el otro, un millón. ¿Cómo saberlo antes de empezar? Se mide **cuánto queda de error después de cada vuelta**, y la forma de esa curva lo dice casi todo.
+% rapidez | Cinco maneras de acercarse a cero | El eje vertical está en potencias de diez. Más abajo es mejor. | ¿Cuántas vueltas hacen falta para ganar una cifra más?
+- Las que se cansan | $\frac1{\sqrt t}$, $\frac1t$ y $\frac1{t^2}$ avanzan rápido al principio y luego casi nada. | Estas tres empiezan bien, pero se cansan. Mientras más avanzan, menos ganan en cada vuelta. Se les llama sublineales.
+- La constante | $c^t$ gana lo mismo en cada vuelta: en esta escala es una recta. | Esta gana siempre la misma proporción. En esta escala se ve como una línea recta, y por eso se llama convergencia lineal.
+- La que se acelera | Con convergencia cuadrática, en cada vuelta se duplican las cifras correctas. | Y esta otra gana cada vez más. En cada vuelta se duplican las cifras correctas. Se desploma.
+- Cuántas vueltas | Para un error de una milésima hay diferencias enormes. | Si queremos un error de una milésima, algunas necesitan seis vueltas, y otras, un millón.
+- Más precisión | Con $10^{-9}$, unas necesitan un poco más. Otras se vuelven imposibles. | Si pedimos seis cifras más, a las rápidas les cuesta muy poco. Las lentas ya no terminan nunca.
++ Encuentra una precisión y un factor con los que el método lineal sea mil veces más rápido que $1/t^2$. | Mientras más precisión se pide, más importa la forma de la curva.
+@ Rapidez y complejidad. | Si se garantiza $L(\w^t)-L^\star\le R(t)$, la **complejidad** es el número de vueltas que bastan: $T(\varepsilon)=\min\{t:R(t)\le\varepsilon\}$. Según el cociente $\rho=\lim_{t\to\infty}R(t)/R(t-1)$, la convergencia es
+* **sublineal** si $\rho=1$. Por ejemplo $R(t)=t^{-a}$, con $T(\varepsilon)=\varepsilon^{-1/a}$;
+* **lineal** si $0<\rho<1$. Por ejemplo $R(t)=c^t$, con $T(\varepsilon)=\frac{\log(1/\varepsilon)}{\log(1/c)}$;
+* **superlineal** si $\rho=0$. Por ejemplo la **cuadrática**, $R(t)=c^{(2^t)}$, con $T(\varepsilon)$ del tamaño de $\log\log\frac1\varepsilon$.
+@/
+!! «Lineal» no quiere decir lento. | Es una convergencia **exponencial**: cada vuelta multiplica el error por $c$. El nombre viene de que se ve como una recta en escala logarítmica.
+### Lo que ningún método puede hacer
+También se puede demostrar lo contrario: que con cierto tipo de preguntas, **cualquier** método necesita al menos cierto número de vueltas en el peor caso. Para funciones suaves cualesquiera, encontrar el mínimo de todos puede requerir un número de consultas que crece exponencialmente con la dimensión. Por eso se piden clases más chicas, como las convexas, o metas más modestas, como un gradiente chico.
+### El precio de no tener gradiente
+Con solo valores, cada consulta dice algo sobre una dirección, y hay $P$. Para funciones suaves y fuertemente convexas, los mejores métodos de orden cero necesitan unas $P$ veces más evaluaciones que los de primer orden. Con un millón de parámetros eso lo decide todo.
+$ dimension | Con y sin gradiente | Se cuenta cuántas evaluaciones hacen falta con 10, 100 y 1000 parámetros. Completa la resta que reemplaza al gradiente.
+Aquí se juntan las dos mitades del curso. Los métodos de primer orden ganan porque su número de vueltas no depende de $P$, y son posibles porque el modo hacia atrás calcula el gradiente **al precio de unas cuantas evaluaciones**, también sin depender de $P$.
+? Un método con error $R(t)=\frac1t$ necesita 1000 vueltas para llegar a $10^{-3}$. ¿Cuántas para $10^{-6}$? | 2000 | $10^6$ | $10^4$ | 1 | $T(\varepsilon)=1/\varepsilon$: mil veces más precisión cuesta mil veces más vueltas. | Despeja $t$ de $\frac1t=10^{-6}$.
+& Paso general | \w^{t+1}=\argmin_{\w}\tilde L(\w,\w^t)+\tfrac1\gamma d(\w,\w^t) | Un modelo más una distancia.
+& Suave | L(\w)\le L(\v)+\ip{\grad L(\v)}{\w-\v}+\tfrac\beta2\nrm{\w-\v}^2
+& Convexa | L(\w)\ge L(\v)+\ip{\grad L(\v)}{\w-\v}
+& Fuertemente convexa | L(\w)\ge L(\v)+\ip{\grad L(\v)}{\w-\v}+\tfrac\mu2\nrm{\w-\v}^2
+& Condición | \kappa=\beta/\mu | Qué tan alargado puede ser el valle.

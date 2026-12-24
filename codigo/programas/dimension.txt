@@ -1,0 +1,4 @@
+parámetros   con gradiente   solo valores
+        10              40            648
+       100              88           4344
+      1000              76          43216
