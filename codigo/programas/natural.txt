@@ -1,0 +1,5 @@
+después de 60 pasos       gradiente      natural
+sigma          mu, sigma   1.14, 2.23    2.73, 1.15
+log sigma      mu, sigma   0.97, 2.27    2.73, 1.16
+1/sigma²       mu, sigma   0.92, 2.16    2.73, 1.16
+lo mejor posible         2.99 0.51

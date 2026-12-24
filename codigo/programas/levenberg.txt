@@ -1,0 +1,10 @@
+vuelta     error    freno η
+     2    3.5459    4.0e-02
+     4    3.5459    1.0e+00
+     6    0.0424    4.0e-02
+     8    0.0386    1.6e-03
+    10    0.0386    6.4e-05
+    12    0.0386    1.6e-03
+tamaño, freno, rapidez, inicio
+encontrado: [2.04 0.37 3.1  0.6 ]
+verdadero:  [2.   0.35 3.1  0.6 ]

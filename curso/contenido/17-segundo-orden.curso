@@ -1,0 +1,160 @@
+# segundo-orden | 17 | Métodos de segundo orden | Segundo orden | R | Con la pendiente se camina. Con la curvatura se salta. Cuatro maneras de usarla: completa, a medias, midiendo distribuciones y aprendiéndola en el camino.
+~ El gradiente dice hacia dónde bajar, pero no hasta dónde. La curvatura sí. El problema es el precio: con $P$ parámetros, la hessiana tiene $P^2$ números. Todos los métodos de este capítulo tienen la misma forma, $\w^{t+1}=\w^t-\gamma_t\,\B_t\grad L(\w^t)$. Solo cambian en **qué matriz $\B_t$ usan y cómo la pagan**.
+
+## newton | Saltar al fondo de la parábola | Newton | 17.1 | descenso, inversa, taylor
+El descenso de gradiente imita a la función con una recta, y como una recta no tiene fondo, hay que decirle hasta dónde ir. Una parábola sí tiene fondo. Newton pone una parábola que toca a la función, **salta hasta su punto más bajo** y vuelve a empezar.
+% salta | Una parábola en cada salto | A la derecha, los diez primeros decimales. En verde, los que ya son correctos. | ¿Cuántas cifras correctas se ganan en cada salto?
+- La recta se dobla | Con la segunda derivada, la tangente se vuelve una parábola. | Tenemos una recta que toca a la función. Si le agregamos la segunda derivada, se dobla y se vuelve una parábola.
+- Saltar a su fondo | El siguiente punto es el mínimo de la parábola. | La parábola sí tiene un punto más bajo. Saltamos hasta ahí.
+- Cada vez más cerca | Cerca del mínimo, las cifras correctas más o menos **se duplican** en cada salto. | Y repetimos. Al principio parece que no gana mucho. Pero cerca del mínimo, en cada salto se duplican las cifras correctas.
+- Si se curva al revés | La parábola abre hacia abajo. Su punto especial es un máximo, y el salto **sube**. | Cuidado. Si empezamos donde la función se curva al revés, la parábola abre hacia abajo. Entonces el salto nos lleva hacia arriba.
+- Un freno | Se le suma curvatura hasta que abra hacia arriba. Luego se va quitando. | El remedio es sumarle curvatura, hasta que abra hacia arriba. Es como un freno. Al acercarnos ya no hace falta, y lo vamos quitando.
++ Empieza en 3 o más a la derecha, y encuentra un freno con el que sí llegue. | Muy poco freno manda lejos. Demasiado casi no deja avanzar.
+@ Método de Newton. | Si $\hess L(\w^t)\succ0$, el modelo cuadrático tiene un solo mínimo y ahí se salta:
+= \w^{t+1}=\argmin_{\w}\ \ip{\grad L(\w^t)}{\w-\w^t}+\tfrac12\ip{\w-\w^t}{\R{\hess L(\w^t)}\,(\w-\w^t)}
+= \w^{t+1}=\w^t-\R{\hess L(\w^t)^{-1}}\,\Y{\grad L(\w^t)}
+@/
+No hay que elegir el tamaño del paso. Y si la función ya era una parábola, **un solo salto llega al mínimo**, sin importar qué tan alargado sea el valle.
+### Un valle redondo
+Otra manera de verlo: Newton es descenso de gradiente en un mapa que se estiró para que el valle quedara redondo.
+> Se cambia de coordenadas
++ El mapa estirado
+Sea $\A=\hess L(\w^t)^{-1/2}$ y $\tilde L(\v)=L(\A\v)$, con $\w=\A\v$. Por la regla de la cadena, $\grad\tilde L(\v)=\A\grad L(\w)$, porque $\A$ es simétrica. Y $\hess\tilde L(\v^t)=\A\,\hess L(\w^t)\,\A=\I$: todas las direcciones se curvan igual.
++ Un paso de gradiente ahí
+$\v^{t+1}=\v^t-\grad\tilde L(\v^t)$. Al multiplicar por $\A$ queda $\w^{t+1}=\w^t-\A^2\grad L(\w^t)$, que es el paso de Newton.
+>/
+### Por qué se duplican las cifras
+@ Convergencia cuadrática. | Sean $L$ $\mu$-fuertemente convexa y $\hess L$ $M$-Lipschitz. Entonces
+= \nrm{\w^{t+1}-\w^\star}\le\frac M{2\mu}\,\nrm{\w^t-\w^\star}^2
+Si se empieza a una distancia menor que $\frac{2\mu}M$, el error se eleva al cuadrado en cada salto, y se desploma.
+@/
+> El error que queda es el de la aproximación
++ Se escribe el error nuevo
+Con $\H=\hess L(\w^t)$ y como $\grad L(\w^\star)=\zero$, $\ \w^{t+1}-\w^\star=\H^{-1}\big[\grad L(\w^\star)-\grad L(\w^t)-\H(\w^\star-\w^t)\big]$.
++ El corchete es de segundo orden
+Es la diferencia entre el gradiente y su propia recta tangente. Como la hessiana es $M$-Lipschitz, mide a lo más $\frac M2\nrm{\w^t-\w^\star}^2$.
++ Y la inversa no agranda mucho
+La curvatura es al menos $\mu$ en todas las direcciones, así que $\H^{-1}$ alarga a lo más $\frac1\mu$ veces.
+>/
+Eso solo vale **cerca**. Lejos del mínimo, Newton puede saltar para cualquier lado, y se necesitan dos cuidados.
+* **Un freno.** Se usa $\boldsymbol d^t=(\hess L(\w^t)+\eta_t\I)^{-1}\grad L(\w^t)$, con $\eta_t$ suficiente para que la matriz sea definida positiva. Con $\eta_t$ enorme es casi un paso corto de gradiente; con $\eta_t=0$, es Newton.
+* **Una prueba.** $-\boldsymbol d^t$ siempre baja al principio, porque $\ip{\grad L(\w^t)}{\boldsymbol d^t}>0$. Se prueba el salto completo y, si no bajó lo suficiente, se corta a la mitad las veces que haga falta. Se le llama **búsqueda en línea**.
+### Cómo se paga
+Resolver $\hess L(\w^t)\,\boldsymbol d=\grad L(\w^t)$ de frente cuesta del orden de $P^3$. Pero ya sabemos hacerlo sin formar la matriz. El gradiente conjugado ([9.4](#inversa)) solo necesita productos $\hess L(\w^t)\v$, y cada uno cuesta como unos cuantos gradientes ([9.1](#hvp)).
+$ newton | Ocho saltos contra dos mil pasos | La hessiana nunca se forma: solo se multiplica. Completa el producto.
+Fíjate en los exponentes de los últimos saltos: después de $10^{-3}$ viene $10^{-5}$, y luego $10^{-8}$.
+? $L(w)=3(w-2)^2+1$. Si Newton empieza en $w=100$, ¿a dónde llega con el primer salto? | $w=2$ | $w=51$ | $w=-96$ | 0 | $L'(100)=588$ y $L''=6$, así que $100-\frac{588}6=2$. Ya era una parábola. | La función es una parábola.
+
+## metodo-gn | Enderezar solo una parte | Gauss y Newton | 17.2 | newton, gauss-newton
+Casi siempre el error tiene dos partes: un **modelo** complicado y una **pérdida** sencilla que compara. La pérdida ya es una parábola, o algo parecido. ¿Para qué aproximarla? Basta con enderezar el modelo.
+% linealiza | Una curva en S con dos perillas | A la izquierda, los datos y la curva. A la derecha, el error para cada inclinación y cada centro. | ¿Qué se gana al aproximar solo el modelo?
+- Una curva con dos perillas | Cada punto del mapa es una curva. Las rayas son lo que falla. | Cada punto del mapa de la derecha es una curva distinta. Las rayas rosas miden cuánto falla en cada dato.
+- Enderezar el modelo | La curva punteada es el modelo con su tangente en los parámetros. Se mueve en línea recta. | Ahora cambiamos el modelo por su tangente. La curva punteada es lo que esa tangente promete si movemos las dos perillas.
+- Un tazón | Con el modelo enderezado, el error es un tazón perfecto. Su fondo es el siguiente punto. | Con el modelo enderezado, el error se vuelve un tazón, siempre con la boca hacia arriba. Saltamos hasta su fondo.
+- Cuatro saltos | Se vuelve a enderezar en el nuevo punto y se repite. | Ahí volvemos a enderezar, y repetimos. En cuatro saltos llega.
+- Newton, desde el mismo lugar | Aquí la hessiana completa no es definida positiva, y el salto va para otro lado. | En cambio, Newton usa la curvatura completa, y en este punto se curva al revés en una dirección. El salto se va para otro lado.
++ Arrastra el inicio a la parte con inclinación mayor que 2, y encuentra un freno con el que llegue. | Ahí la curva es casi un escalón y la tangente promete de más.
+@ Linealizar a medias. | Sea $L(\w)=\ell(f(\w))$ con $\ell$ convexa. Con $\R{\J_t}=\d f(\w^t)$, se cambia solo el modelo por su tangente:
+= \w^{t+1}=\argmin_{\w}\ \ell\big(f(\w^t)+\R{\J_t}(\w-\w^t)\big)+\frac{\eta_t}2\nrm{\w-\w^t}^2
+Una función convexa de algo lineal es convexa. **El problema de cada salto es convexo aunque $L$ no lo sea.**
+@/
+Si la pérdida es $\ell(\z)=\frac12\nrm{\z-\y}^2$, el problema de cada salto son mínimos cuadrados. Es el método clásico de Gauss y Newton. Con freno se llama **Levenberg y Marquardt**:
+= (\J_t\tp\J_t+\eta_t\I)\,\boldsymbol d^t=\J_t\tp\big(f(\w^t)-\y\big),\qquad\w^{t+1}=\w^t-\boldsymbol d^t
+Si la pérdida no es cuadrática, también se le puede poner su parábola. Entonces aparece la matriz de [9.2](#gauss-newton), con $\bQ_t=\hess\ell(f(\w^t))$:
+= \w^{t+1}=\w^t-(\R{\J_t\tp\bQ_t\,\J_t}+\eta_t\I)^{-1}\grad L(\w^t)
+| | Newton | Gauss y Newton |
+| Qué aproxima | todo | solo el modelo |
+| Matriz | $\J\tp\bQ\J$ + curvatura del modelo | $\J\tp\bQ\J$ |
+| ¿Puede curvar al revés? | sí | nunca |
+| Cerca de un ajuste perfecto | cuadrático | casi igual, porque lo que ignora se multiplica por lo que falla |
+La última fila explica por qué funciona tan bien. Lo que Gauss y Newton ignora es $\sum_i[\grad\ell]_i\,\hess f_i(\w)$. Si el modelo ajusta bien, las $[\grad\ell]_i$ son chicas.
+! Cómo mover el freno. | Si el salto bajó el error, se acepta y se afloja. Si no, se rechaza y se aprieta. Es como manejar en una carretera que no se conoce.
+$ levenberg | Un resorte que se va deteniendo | Cuarenta mediciones con ruido y cuatro perillas: tamaño, freno, rapidez e inicio. Completa la matriz.
+? ¿Por qué el problema de cada salto de Gauss y Newton siempre es convexo? | Porque $\J\tp\bQ\J\succeq0$ si $\ell$ es convexa | Porque $f$ es convexa | Porque el freno es grande | 0 | Para todo $\v$, $\ip{\v}{\J\tp\bQ\J\v}=\ip{\J\v}{\bQ\J\v}\ge0$. | Mira la forma de la matriz.
+
+## natural | Medir de otra manera | Gradiente natural | 17.3 | newton, fisher, entropia
+Cuando los parámetros describen una distribución, moverlos un poco puede cambiarla muchísimo o casi nada. La distancia entre parámetros no sabe eso. **La distancia que importa es entre distribuciones.**
+% metrica | La misma distancia, dos cambios distintos | A la izquierda, dos parejas de normales. A la derecha, cada punto es una normal. | ¿Cómo dar pasos que no dependan de los nombres de los parámetros?
+- El mismo corrimiento | Las angostas ya casi no se tocan. Las anchas casi no se notan. | En las dos parejas la media se corre lo mismo. Las angostas se separan por completo. Las anchas casi ni se notan.
+- Una regla que cambia | Cada óvalo junta las distribuciones que están igual de lejos de la del centro. Arriba caben pasos más grandes. | Cada óvalo encierra las distribuciones que están igual de cerca de la de su centro. Arriba, donde son anchas, caben pasos mucho más grandes.
+- Dos flechas | El gradiente usa la distancia entre parámetros. El natural, la distancia entre distribuciones. | Desde un mismo punto salen dos flechas. El gradiente normal mide con la regla de los parámetros. El natural mide con los óvalos.
+- Dos caminos | Los dos llegan, pero no por el mismo lado. | Los dos llegan a la distribución de los datos, pero por caminos distintos.
+- Otros nombres | Si en vez de $\sigma$ se usa $\log\sigma$, el camino normal cambia. El natural **no**. | Ahora describimos lo mismo con el logaritmo de la desviación. El camino del gradiente cambia. El natural queda exactamente igual.
++ Arrastra el inicio a un punto, lejos de la meta, en el que las dos flechas apunten igual. | Busca dónde solo haga falta cambiar uno de los dos parámetros.
+@ Gradiente natural. | Sea $L(\w)=-\EE[\log q_{\w}(S)]$, con $q_{\w}$ una distribución. Se usa la recta tangente de $L$, pero la distancia es una divergencia:
+= \w^{t+1}=\argmin_{\w}\ \ip{\grad L(\w^t)}{\w-\w^t}+\tfrac1\gamma\,\KL(q_{\w^t},q_{\w})
+@/
+Así no se puede resolver casi nunca. Pero de cerca toda divergencia se parece a una parábola, y su curvatura es la matriz de **información de Fisher** ([9.3](#fisher)):
+= \KL(q_{\w^t},q_{\w})\approx\tfrac12\ip{\w-\w^t}{\R{\F_t}(\w-\w^t)},\qquad\w^{t+1}=\w^t-\gamma\,\R{\F_t^{-1}}\,\Y{\grad L(\w^t)}
+> Por qué aparece Fisher
++ Se desarrolla hasta segundo orden
+Sea $h(\w)=\KL(q_{\w^t},q_{\w})=\EE_{\w^t}[\log q_{\w^t}(S)-\log q_{\w}(S)]$. En $\w^t$ vale cero, que es su mínimo, así que su gradiente también es cero.
++ Queda la hessiana
+$\hess h(\w^t)=-\EE_{\w^t}[\hess\log q_{\w^t}(S)]$, que es una de las definiciones de $\F_t$.
+>/
+### Los nombres no importan
+@ No depende de los parámetros. | Si $\w=\varphi(\u)$ es un cambio de parámetros con inversa diferenciable, seguir el gradiente natural en $\u$ o en $\w$ recorre **el mismo camino** de distribuciones.
+@/
+> Se cancelan las jacobianas
++ Cómo cambia cada cosa
+Con $\J=\d\varphi(\u)$, el gradiente pasa a ser $\J\tp\g$ y la matriz de Fisher, $\J\tp\F\J$.
++ La velocidad en $\u$
+Es $-(\J\tp\F\J)^{-1}\J\tp\g=-\J^{-1}\F^{-1}\g$.
++ De regreso a $\w$
+Se multiplica por $\J$ y queda $-\F^{-1}\g$: la misma de antes. Con el gradiente normal quedaría $-\J\J\tp\g$, que sí depende de $\varphi$.
+>/
+Eso es exacto para pasos infinitamente cortos. Con pasos normales, la diferencia es muy chica.
+$ natural | Tres nombres para la misma campana | Fisher solo se calcula para $(\mu,\sigma)$. Para los demás nombres se traduce con la jacobiana. Completa la traducción.
+Con el gradiente natural, las tres versiones llegan al mismo lugar, y mucho más cerca.
+! Son parientes. | Cuando la distribución es de una familia exponencial, como en clasificación o regresión, la matriz de Fisher es la de Gauss y Newton. Los dos métodos coinciden.
+!! El costo. | En redes grandes ni siquiera se puede guardar $\F$. Se usa su producto por vectores, o versiones por bloques como KFAC ([9.5](#bloques)). Y hay que calcularla con muestras **del modelo**, no con las etiquetas de los datos.
+? Para una normal con $\sigma$ fija, el gradiente respecto a $\mu$ es $\frac{\mu-\bar y}{\sigma^2}$ y Fisher es $\frac1{\sigma^2}$. ¿Cuál es el gradiente natural? | $\mu-\bar y$ | $\frac{\mu-\bar y}{\sigma^4}$ | $\sigma^2$ | 0 | Al multiplicar por la inversa, $\sigma^2\cdot\frac{\mu-\bar y}{\sigma^2}$. Un paso con $\gamma=1$ llega directo al promedio. | Multiplica por la inversa de Fisher.
+
+## bfgs | Aprender la curvatura en el camino | BFGS | 17.4, 17.5 | newton, bloques
+Dos gradientes en dos puntos distintos ya dicen algo de la curvatura: si la pendiente cambió mucho en un tramo corto, ahí se dobla mucho. **Se puede aprender la forma del valle solo con ir bajando**, sin calcular una sola segunda derivada.
+% aprende | Una idea que se va corrigiendo | El óvalo morado es la forma que el método cree que tiene el valle. | ¿Cuántas vueltas hacen falta para conocer la forma del valle?
+- Dos pendientes | Se da un paso y se vuelve a preguntar. Ahora hay dos gradientes para comparar. | Al principio no sabemos nada, y suponemos que el valle es redondo. Damos un paso y preguntamos otra vez por la pendiente.
+- Se corrige la idea | Lo que cambió el gradiente a lo largo del paso dice cuánto se dobla en esa dirección. | Con la diferencia entre las dos pendientes corregimos el óvalo, solo en la dirección en la que nos movimos.
+- Vuelta a vuelta | Cada paso corrige un poco más. | Cada paso corrige un poco más. El óvalo se alarga y gira.
+- Ya conoce el valle | La forma aprendida casi coincide con la verdadera, y el error se desploma. | Después de unas vueltas, la forma aprendida coincide con la verdadera. Por eso ya baja casi tan rápido como Newton.
+- Con poca memoria | No hace falta guardar la matriz. Bastan los últimos pasos. | Con un millón de parámetros, la matriz completa no cabe en ninguna computadora. Pero basta con guardar los últimos pasos.
++ Arrastra el inicio hasta que cuatro vueltas basten para bajar el error más de un millón de veces. | Si se empieza sobre el eje corto del valle, un paso ya casi lo dice todo.
+@ La condición de la secante. | Sean $\X{\s^t}=\w^{t+1}-\w^t$ lo que se movió y $\Y{\y^t}=\grad L(\w^{t+1})-\grad L(\w^t)$ lo que cambió la pendiente. A la matriz que hace de inversa de la hessiana se le pide que explique ese dato:
+= \R{\B_{t+1}}\,\Y{\y^t}=\X{\s^t}
+@/
+En una dimensión eso ya la determina: $B=\frac{\Delta w}{\Delta L'}$, el inverso de la pendiente de la secante. En $P$ dimensiones sobran muchas matrices. BFGS toma la que menos cambia lo que ya se sabía, siempre que siga siendo simétrica.
+@ BFGS. | Con $\rho_t=1/\ip{\s^t}{\y^t}$,
+= \B_{t+1}=\big(\I-\rho_t\,\s^t(\y^t)\tp\big)\,\B_t\,\big(\I-\rho_t\,\y^t(\s^t)\tp\big)+\rho_t\,\s^t(\s^t)\tp
+@/
+> Las tres cosas que cumple
++ La secante
+$\big(\I-\rho\,\y\s\tp\big)\y=\y-\rho\ip{\s}{\y}\y=\zero$. Solo sobrevive el último término: $\rho\,\s\ip{\s}{\y}=\s$.
++ Es simétrica
+El factor de la derecha es la transpuesta del de la izquierda.
++ Sigue siendo definida positiva
+Si $\ip{\s}{\y}>0$, entonces $\ip{\v}{\B_{t+1}\v}$ es la suma de dos términos que no son negativos. Los dos valen cero a la vez solo si $\v=\zero$. Así $-\B_t\grad L(\w^t)$ siempre baja.
+>/
+La condición $\ip{\s}{\y}>0$ dice que la pendiente aumentó al avanzar. En una función estrictamente convexa siempre pasa. Si no se cumple, se salta la corrección.
+### Con poca memoria
+@ L‑BFGS. | No se guarda $\B_t$, sino los últimos $m$ pares $(\s,\y)$, y se usa la fórmula de BFGS al revés para multiplicarlos por el gradiente:
+* **de ida**, del par más nuevo al más viejo: $\ a_i=\rho_i\ip{\s_i}{\q}$, $\ \q\leftarrow\q-a_i\y_i$;
+* **en medio**, una matriz inicial sencilla: $\ \q\leftarrow\frac{\ip{\s}{\y}}{\nrm{\y}^2}\,\q$, con el par más nuevo;
+* **de regreso**, del más viejo al más nuevo: $\ \q\leftarrow\q+\big(a_i-\rho_i\ip{\y_i}{\q}\big)\s_i$.
+@/
+Son $4mP$ multiplicaciones, más o menos, en vez de $P^2$. Con $m$ de 5 a 20 suele bastar. Es el método de cabecera para problemas medianos en los que se puede calcular el gradiente exacto.
+$ lbfgs | Una cuerda que cuelga | Treinta puntos entre dos clavos buscan la forma con menos energía. Completa el par que se guarda.
+Con diez pares guardados bastan unos treinta gradientes. El descenso normal necesita más de dos mil para llegar al mismo lugar.
+### Solo la diagonal
+La opción más barata es $\B_t=\diag\big(\abs{H_{11}}^{-1},\dots,\abs{H_{PP}}^{-1}\big)$, con una estimación de la diagonal ([9.6](#sondas)). Cambia la escala de cada parámetro por separado. Endereza los valles alargados a lo largo de los ejes, pero no los inclinados. Adam se puede leer así: divide cada entrada entre un tamaño típico, que hace el papel de esa diagonal.
+| Método | Qué usa en cada vuelta | Memoria |
+| Newton | $\hess L$, o sus productos por vectores | $P^2$, o $P$ |
+| Gauss y Newton, natural | productos con $\J$ y $\J\tp$ | $P$ |
+| BFGS | gradientes anteriores | $P^2$ |
+| L‑BFGS | los últimos $m$ pares | $2mP$ |
+| diagonal, Adam | un número por parámetro | $P$ |
+? En una dimensión, $w$ pasó de 1 a 3 y la derivada pasó de 2 a 10. ¿Qué curvatura aprende la secante? | 4 | 8 | $\frac14$ | 0 | $\frac{10-2}{3-1}=4$. Su inversa, $\frac14$, es lo que se guarda en $\B$. | Divide lo que cambió la pendiente entre lo que se avanzó.
+& Newton | \w^{t+1}=\w^t-(\hess L(\w^t)+\eta\I)^{-1}\grad L(\w^t) | Con $\eta=0$ es el original.
+& Convergencia | \nrm{\w^{t+1}-\w^\star}\le\tfrac M{2\mu}\nrm{\w^t-\w^\star}^2 | Solo cerca del mínimo.
+& Gauss y Newton | (\J\tp\bQ\J+\eta\I)^{-1}\grad L | Nunca se curva al revés.
+& Natural | \F^{-1}\grad L | No depende de los nombres de los parámetros.
+& Secante | \B_{t+1}\y^t=\s^t | Lo que se aprende de dos gradientes.

@@ -143,7 +143,7 @@ Si $\s_k=a(\W_k\s_{k-1})$, basta con omitir el segundo término.
 = \text{bloque de }\W_k=\mathbf J_k\otimes\s_{k-1}\s_{k-1}\tp
 El bloque es un **producto de Kronecker** de dos matrices chicas: una del tamaño de la salida y otra del tamaño de la entrada. Para un ejemplo, eso se guarda y se invierte sin esfuerzo. El método K-FAC extiende la idea al promedio de muchos ejemplos.
 ### La diagonal, hacia atrás
-Para la diagonal se manda solo un vector $\mathbf d_k$, que se trata como si la matriz no tuviera nada fuera de su diagonal. En la red de arriba, con $\boldsymbol\delta_k=\r_k\odot a''(\t_k)+\mathbf d_k\odot a'(\t_k)^2$,
+Para la diagonal se manda solo un vector $\boldsymbol d_k$, que se trata como si la matriz no tuviera nada fuera de su diagonal. En la red de arriba, con $\boldsymbol\delta_k=\r_k\odot a''(\t_k)+\mathbf d_k\odot a'(\t_k)^2$,
 = d_{k-1,i}=\sum_j(W_{k,ji})^2\,\delta_{k,j}
 Es una aproximación, porque al avanzar una capa se tira lo que quedó fuera de la diagonal. Cuesta lo mismo que un gradiente.
 ?? ¿Y el método Adam? | Guarda un número por parámetro, así que se parece a una aproximación diagonal. Pero no es la diagonal de la hessiana: es un promedio de los **cuadrados de los gradientes**. Se parece más a la diagonal de la «Fisher empírica» de la lección anterior, y además usa su raíz cuadrada.

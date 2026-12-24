@@ -1,0 +1,8 @@
+gradientes que hacen falta
+  con  1 pares guardados: 72
+  con  3 pares guardados: 64
+  con 10 pares guardados: 34
+  con 30 pares guardados: 25
+cumple la secante: True
+  con descenso normal: 2362
+la cuerda cuelga 5.24 y 5.23
