@@ -25,7 +25,7 @@ Sigue los temas y la notación de [*The Elements of Differentiable Programming*]
 
 Son 97 lecciones en 18 capítulos. Cada lección trae
 
-* una figura que se explica en cinco pasos, con voz, y que se puede tocar,
+* una figura que se explica en cinco pasos y que se puede tocar. La voz de todas suma una hora,
 * un reto que se comprueba solo,
 * la definición completa, y la demostración cuando hace falta. Son 92, dobladas para que no estorben,
 * un ejercicio con pista y solución,
