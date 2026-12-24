@@ -1,0 +1,10 @@
+pasos   derivar el programa        ecuación adjunta
+  50   [ 0.05   0.101  0.95  -0.68 ]  [ 0.014  0.015  0.844 -0.678]
+ 200   [-0.026  0.126  0.84  -0.664]  [-0.031  0.109  0.822 -0.664]
+ 800   [-0.042  0.131  0.814 -0.657]  [-0.043  0.127  0.81  -0.657]
+vuelta   0   error 0.269718
+vuelta  16   error 0.004796
+vuelta  32   error 0.000071
+vuelta  48   error 0.000002
+vuelta  64   error 0.000000
+vuelta  80   error 0.000000

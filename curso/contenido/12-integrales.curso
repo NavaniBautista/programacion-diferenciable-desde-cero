@@ -1,0 +1,235 @@
+# integrales | 12 | Derivar un promedio | Promedios | T | Un promedio esconde el azar, y una trayectoria esconde infinitos pasos. Los dos son integrales, y los dos se pueden derivar.
+~ Hay programas que tiran un dado a la mitad. Hay otros que siguen una corriente hora tras hora. En ninguno hay una lista finita y fija de operaciones que derivar. Este capítulo enseña **por dónde meter la derivada cuando en medio hay una integral**.
+
+## bajo-integral | El promedio de muchas esquinas | Bajo la integral | 12.1, 12.2 | gradiente, esquinas, verosimilitud
+La derivada de una suma es la suma de las derivadas. Una integral es una suma muy fina, así que debería cumplir lo mismo. Casi siempre lo cumple, con una condición que cambia todo: **hay que fijarse en dónde está el parámetro**.
+% promediar | Muchas funciones con esquina | Cada línea azul es $|\theta-y|$ para una $y$ distinta, escogida al azar. | ¿Se puede derivar el promedio de funciones que no se derivan?
+- Muchas funciones | Cada una tiene una esquina en un lugar distinto. | Cada una de estas funciones tiene una esquina, y cada esquina está en un lugar distinto, escogido al azar.
+- Su promedio | La curva verde ya casi no tiene esquinas. | Este es su promedio. Las esquinas se reparten y casi desaparecen.
+- Sus pendientes | En cada $\P{\theta}$, unas suben y otras bajan. El promedio de las pendientes es la pendiente del promedio. | Nos paramos en un valor. Unas funciones suben y otras bajan. Si promediamos esas pendientes, sale la pendiente de la curva verde.
+- Con 400 | Mientras más funciones, más suave. | Con más funciones, la curva es cada vez más suave y la pendiente, más precisa.
+- Si θ mueve el azar | Ahora $\P{\theta}$ está en la distribución. Lo que hay que integrar tiene partes negativas. | Pero ahora el parámetro mueve la distribución. Al derivarla, una parte es negativa. Eso ya no es una distribución, y no se pueden sacar muestras de ella.
++ Con al menos 100 muestras, encuentra la $\theta$ en la que el promedio es mínimo. | Es la **mediana**. La pendiente es cero cuando la mitad de las muestras queda de cada lado.
+@ Derivar bajo la integral. | Sea $F(\btheta)=\int f(\btheta,\y)\,d\y$. Si para casi toda $\y$ la función $f(\cdot,\y)$ es diferenciable cerca de $\btheta$, y hay una función integrable $G$ con $\nrm{\grad_{\btheta}f(\btheta',\y)}\le G(\y)$ para toda $\btheta'$ cercana, entonces
+= \grad F(\btheta)=\int\grad_{\btheta}f(\btheta,\y)\,d\y
+@/
+> De dónde sale la condición
++ Se escribe el cociente
+$\dfrac{F(\btheta+\delta\v)-F(\btheta)}\delta=\displaystyle\int\frac{f(\btheta+\delta\v,\y)-f(\btheta,\y)}\delta\,d\y$. Para cada $\y$, lo de adentro tiende a $\ip{\grad_{\btheta}f(\btheta,\y)}{\v}$.
++ Falta pasar el límite adentro
+Por el teorema del valor medio, cada cociente es menor que $G(\y)\nrm{\v}$. Con una cota integrable que no depende de $\delta$, el teorema de la convergencia dominada permite cambiar el orden.
++ Las esquinas no estorban
+En la figura cada función tiene una esquina, pero para una $\theta$ fija la probabilidad de caer justo en ella es cero. Basta con que cada función sea Lipschitz.
+>/
+### Dos casos muy distintos
+**El parámetro está en la función.** Si $F(\btheta)=\EE_{Y\sim p}[g(Y,\btheta)]$ y $p$ no depende de $\btheta$, la derivada es otro promedio y se estima con muestras:
+= \grad F(\btheta)=\EE_{Y\sim p}\big[\grad_{\btheta}g(Y,\btheta)\big]\approx\frac1N\sum_{i=1}^N\grad_{\btheta}g(Y_i,\btheta)
+Es lo que se hace al entrenar con unos cuantos ejemplos escogidos al azar. Se saca la muestra, se calcula el promedio y se deriva como siempre.
+**El parámetro está en la distribución.** Si $E(\btheta)=\EE_{Y\sim p_{\btheta}}[g(Y)]$, al derivar queda
+= \grad E(\btheta)=\int g(\y)\,\grad_{\btheta}p_{\btheta}(\y)\,d\y
+y $\grad_{\btheta}p_{\btheta}$ no es una densidad: su integral vale $\grad1=\zero$. No se puede estimar con muestras tal como está. Las dos lecciones que siguen son dos maneras de arreglarlo.
+?? ¿Dónde aparece el segundo caso? | Cada vez que un modelo **decide al azar** y se le califica por el resultado. Un robot que escoge acciones, un modelo de lenguaje que escribe una respuesta y recibe una calificación, un experimento en el que se escoge qué probar. Lo que se ajusta no es la calificación, sino las probabilidades de cada decisión.
+? Para $F(\theta)=\EE|\theta-Y|$, si el 80% de los valores de $Y$ son menores que $\theta$, ¿cuánto vale $F'(\theta)$? | 0.8 | 0.6 | 0.2 | 1 | Es $1\cdot0.8+(-1)\cdot0.2$. | La pendiente es $+1$ para las $Y$ menores y $-1$ para las mayores.
+
+## puntaje | Premiar lo que salió bien | Puntaje | 12.3 | bajo-integral
+No sabemos nada de $g$. Es una caja negra, tal vez con escalones, y solo se le puede preguntar cuánto vale en un punto. Aun así se puede mejorar: **se prueba al azar, y lo que salió bien se hace más probable**.
+% recompensa | Cada prueba jala hacia su lado | Se sacan muestras alrededor de $\P{\theta}$ y se consulta su recompensa. | ¿Cómo se sube una escalera si no se conoce su pendiente?
+- Se prueba | Diez muestras y la recompensa de cada una. La función es una escalera: su derivada es cero casi en todas partes. | Sacamos diez muestras y consultamos la recompensa de cada una. La función es una escalera. Su derivada no nos dice nada.
+- Cada una jala | Hacia su lado, con una fuerza proporcional a su recompensa. | Cada muestra jala al centro hacia su lado. Mientras mayor sea su recompensa, más fuerte jala.
+- El promedio | Es un estimado de la derivada. Aquí salió con el signo equivocado. | El promedio de los jalones estima la derivada. Pero con estas diez salió al revés.
+- Al repetir | El promedio de muchos estimados es correcto. Cada uno, por separado, es muy ruidoso. | Si repetimos el experimento muchas veces, los estimados le atinan en promedio. Pero cada uno puede quedar muy lejos.
+- Comparar con las demás | Se resta el promedio. Lo que salió peor que el promedio ahora empuja en contra. | Una idea sencilla lo mejora mucho. A cada recompensa le restamos el promedio de las otras. Lo que salió peor que el promedio ahora empuja en contra.
++ Con 10 muestras o menos, consigue un error típico menor que 1. | Al comparar con el promedio, el ruido baja sin sacar ni una muestra más.
+@ Estimador con el puntaje, o REINFORCE. | Si $E(\btheta)=\EE_{Y\sim p_{\btheta}}[g(Y)]$ y se puede derivar bajo la integral,
+= \grad E(\btheta)=\EE_{Y\sim p_{\btheta}}\big[\,g(Y)\,\Y{\grad_{\btheta}\log p_{\btheta}(Y)}\,\big]
+El vector $\grad_{\btheta}\log p_{\btheta}(\y)$ se llama **puntaje**. No se necesita la derivada de $g$.
+@/
+> Un renglón de álgebra
++ La derivada del logaritmo
+$\grad_{\btheta}\log p_{\btheta}=\dfrac{\grad_{\btheta}p_{\btheta}}{p_{\btheta}}$, así que $\grad_{\btheta}p_{\btheta}=p_{\btheta}\,\grad_{\btheta}\log p_{\btheta}$. Donde $p_{\btheta}$ vale cero no hay nada que integrar.
++ Se sustituye
+$\displaystyle\int g(\y)\,\grad_{\btheta}p_{\btheta}(\y)\,d\y=\int p_{\btheta}(\y)\,g(\y)\,\grad_{\btheta}\log p_{\btheta}(\y)\,d\y$. Ahora sí es un promedio con la distribución de la que sabemos sacar muestras.
+>/
+Para una normal con media $\mu$ y ancho $\sigma$, el puntaje respecto a $\mu$ es $\frac{y-\mu}{\sigma^2}$: apunta hacia la muestra. Para una clase escogida con softargmax es $\e_y-\bpi$: sube la que salió y baja las demás.
+@ Línea base. | Para cualquier número $\beta$ que no dependa de la muestra,
+= \grad E(\btheta)=\EE_{Y\sim p_{\btheta}}\big[(g(Y)-\beta)\,\grad_{\btheta}\log p_{\btheta}(Y)\big]
+porque $\EE[\grad_{\btheta}\log p_{\btheta}(Y)]=\zero$. Con $N$ muestras, a cada una se le puede restar el promedio de las otras $N-1$, que es independiente de ella.
+@/
+> El promedio del puntaje es cero
++ Es la derivada de 1
+$\EE[\grad_{\btheta}\log p_{\btheta}(Y)]=\int\grad_{\btheta}p_{\btheta}(\y)\,d\y=\grad_{\btheta}\int p_{\btheta}(\y)\,d\y=\grad_{\btheta}1=\zero$. Ya había aparecido con la matriz de Fisher, en la lección [9.3](#fisher).
++ Con las otras muestras
+Si $i\ne j$, $Y_i$ y $Y_j$ son independientes, y $\EE[g(Y_j)\,\grad\log p_{\btheta}(Y_i)]=\EE[g(Y_j)]\cdot\zero$.
+>/
+### Lo que se entrena así
+Un modelo de lenguaje escribe una respuesta $\y$ y recibe una calificación $g(\y)$. La calificación puede venir de una persona, así que no hay nada que derivar. Pero $\log p_{\btheta}(\y)$ sí se puede derivar: es la suma de los logaritmos de las probabilidades de cada palabra. Se sube la probabilidad de las respuestas que salieron mejor que el promedio.
+?? ¿Cómo se le explica esto a una biblioteca que solo sabe derivar programas? | Con una función que vale 1 pero tiene derivada. Si $\operatorname{alto}(\tau)$ devuelve $\tau$ y la biblioteca la trata como constante, entonces $e^{\tau-\operatorname{alto}(\tau)}$ siempre vale 1 y su derivada es la de $\tau$. Al multiplicar la recompensa por esa expresión, con $\tau=\log p_{\btheta}(Y)$, el valor no cambia y la derivada automática da exactamente el estimador con el puntaje. También sale bien la segunda derivada.
+? Una moneda cae 1 con probabilidad $\pi=\logistic(\theta)=0.5$. El puntaje respecto a $\theta$ es $y-\pi$. Las recompensas son $g(1)=5$ y $g(0)=3$. ¿Cuánto vale la derivada del promedio? | 0.5 | 2 | 4 | 0 | $\frac12\cdot5\cdot(1-\frac12)+\frac12\cdot3\cdot(0-\frac12)=1.25-0.75$. | Promedia $g(y)(y-\pi)$ sobre los dos resultados.
+
+## trayectoria | El ruido entra por otro lado | Trayectoria | 12.4.1, 12.4.2, 12.4.3 | puntaje, cadena
+Hay otra manera de sacar una muestra de una normal: se toma ruido que no depende de nada y **se transforma** con $\mu$ y $\sigma$. Es la misma muestra, pero ahora los parámetros están en una función. Y eso ya lo sabemos derivar.
+% ruido | Mover los puntos sin volver a tirar los dados | Arriba, ruido fijo. Abajo, los mismos puntos después de transformarlos. | ¿Cómo se deriva respecto al ancho de una distribución?
+- Se transforma | Con $U=\mu+\sigma Z$, el ruido se convierte en una muestra de la normal que queremos. | Arriba hay once puntos de ruido, que no dependen de ningún parámetro. Al multiplicarlos y moverlos, se vuelven una muestra de la distribución que queremos.
+- Al mover el centro | Cada punto se desliza. El ruido de arriba no cambia. | Si movemos el centro, los puntos de abajo se deslizan juntos. No hay que volver a sortear nada.
+- Cada punto siente la pendiente | La derivada de $E$ es el promedio de las pendientes en esos puntos. | Cada punto cae en un lugar de la curva que tiene su propia pendiente. El promedio de esas pendientes es la derivada.
+- Mucho menos ruido | Con las mismas once muestras, los estimados quedan más juntos que con el puntaje. | Comparemos los dos métodos con el mismo número de muestras. Los que usan la pendiente se equivocan mucho menos.
+- Bajar | Al seguir las dos derivadas, el centro busca el valle y el ancho se cierra. | Si seguimos las dos derivadas, el centro encuentra el fondo del valle. Y el ancho se cierra, porque alejarse del fondo ya no conviene.
++ Mueve $\mu$ y $\sigma$ hasta que las dos derivadas sean casi cero. | En el fondo del valle y con el menor ancho posible.
+@ Estimador con la trayectoria, o reparametrización. | Sea $Z\sim p$, donde $p$ no depende de $\btheta$, y sea $U=T(Z,\btheta)$ una muestra de $p_{\btheta}$, con $T$ y $g$ diferenciables. Entonces $E(\btheta)=\EE_{U\sim p_{\btheta}}[g(U)]=\EE_{Z\sim p}[g(T(Z,\btheta))]$ y
+= \grad E(\btheta)=\EE_{Z\sim p}\big[\,\d_2T(Z,\btheta)^*\,[\T{\grad g(T(Z,\btheta))}]\,\big]
+@/
+Para $U=\mu+\sigma Z$ con $Z\sim\Normal(0,1)$, la derivada respecto a $\mu$ es $\EE[g'(U)]$ y respecto a $\sigma$ es $\EE[Z\,g'(U)]$. La misma transformación sirve para cualquier familia que solo se mueva y se estire: uniforme, logística, Laplace, Cauchy.
+### Una transformación para casi todas
+Si se conoce la función de distribución $F(t)=\PP(Y\le t)$, siempre hay una transformación que sale de un número uniforme.
+@ Transformación inversa. | Sea $F$ continua y estrictamente creciente, y $Q=F^{-1}$. Si $\Pi\sim\Unif(0,1)$, entonces $Q(\Pi)$ tiene función de distribución $F$.
+@/
+> Un renglón
++ Se compara
+$\PP(Q(\Pi)\le t)=\PP(\Pi\le F(t))=F(t)$, porque $Q(\pi)\le t$ exactamente cuando $\pi\le F(t)$, y un número uniforme es menor que $a$ con probabilidad $a$.
+>/
+| Distribución | Desde el ruido |
+| normal | $\mu+\sigma Z$, con $Z$ normal estándar |
+| logística | $\mu+\sigma\log\frac{\Pi}{1-\Pi}$ |
+| exponencial | $-\frac1\lambda\log(1-\Pi)$ |
+| log-normal | $e^{\mu+\sigma Z}$ |
+$ puntaje | Los dos, frente a frente | Se compara el error de tres estimadores con diez muestras. Luego se sube una escalera, donde solo sirve el puntaje. Completa la línea base.
+| | Puntaje | Trayectoria |
+| de $g$ necesita | solo sus valores | su derivada |
+| de la distribución necesita | $\grad\log p_{\btheta}$ | una transformación $T$ |
+| variables discretas | sí | no |
+| ruido | mucho | poco |
+!! Con escalones no sirve. | Si $g$ es una escalera, $g'(U)=0$ casi siempre y este estimador da cero, aunque la derivada verdadera no lo sea. Tampoco sirve si $U$ solo puede tomar unos cuantos valores: no hay manera de moverlos un poco. El capítulo 14 busca una salida.
+? Si $U=\mu+\sigma Z$, ¿cuál es el estimador de $\frac{\d}{\d\sigma}\EE[g(U)]$ con una muestra? | $g'(U)$ | $Z\,g'(U)$ | $\sigma\,g'(U)$ | 1 | $\frac{\d U}{\d\sigma}=Z$, y por la regla de la cadena se multiplica por $g'(U)$. | ¿Cuánto se mueve $U$ si $\sigma$ crece un poco y $Z$ no cambia?
+
+## empujar | Empujar una distribución | Empujar | 12.4.4, 12.4.5 | trayectoria, reversibles
+Una red recibe ruido y entrega imágenes. ¿De qué distribución salen? No hay fórmula, pero sí muestras. Y si cada capa **se puede deshacer**, también se puede calcular qué tan probable es cada resultado.
+% deforma | La hoja de papel se estira | A la izquierda, ruido normal. A la derecha, el mismo ruido después de dos capas. | Si una transformación mueve los puntos, ¿qué le pasa a la densidad?
+- La primera capa | Estira y sube cada columna según su $z_1$. | La primera capa mueve los puntos hacia arriba o hacia abajo, según su posición. La cuadrícula se deforma, pero no se rompe.
+- La segunda capa | Hace lo mismo con los renglones. La nube ya no es una normal. | La segunda capa mueve los puntos de lado. Con dos pasos sencillos, la nube tomó una forma nueva.
+- Un cuadrito | Se convierte en una figura con otra área. | Sigamos un cuadrito. Al otro lado tiene otra forma, y también otra área.
+- La misma probabilidad | Adentro caen los mismos puntos. Si el área se encoge, la densidad sube. | Adentro del cuadrito caen los mismos puntos antes y después. Si el área se encoge, los puntos quedan más apretados.
+- Donde se aprieta | Aquí el área se multiplica por 0.58 y la densidad crece. | En este lugar el área se reduce a poco más de la mitad. La densidad crece en la misma proporción.
++ Arrastra el cuadrito a un lugar en el que su área se reduzca a menos de 0.45. | El factor es el determinante de la jacobiana en ese punto.
+@ Distribución empujada. | Si $Z\sim p$ y $T$ es continua, la distribución de $U=T(Z)$ se llama la **empujada** de $p$ por $T$. Para todo conjunto $A$ y toda función $f$,
+= \PP(U\in A)=\PP\big(Z\in T^{-1}(A)\big),\qquad\EE[f(U)]=\EE_{Z\sim p}\big[f(T(Z))\big]
+@/
+No hace falta conocer la densidad de $U$ para sacar muestras ni para calcular promedios. Por eso se puede entrenar una red que transforma ruido con el estimador de la lección anterior.
+@ Cambio de variable. | Si $T$ es invertible y diferenciable en los dos sentidos, la densidad de $U=T(Z)$ en $\u=T(\z)$ es
+= q(\u)=\frac{p(\z)}{\abs{\det\d T(\z)}}=p\big(T^{-1}(\u)\big)\,\abs{\det\d T^{-1}(\u)}
+@/
+> La idea del cuadrito
++ La probabilidad no cambia
+En un cuadrito de área $a$ alrededor de $\z$ hay una probabilidad de más o menos $p(\z)\,a$.
++ El área sí
+De cerca, $T$ es su derivada, y una transformación lineal multiplica las áreas por el valor absoluto de su determinante. La imagen tiene área $a\,\abs{\det\d T(\z)}$.
++ Se dividen
+La densidad es probabilidad entre área. La segunda forma sale del teorema de la función inversa, lección [11.3](#funcion-implicita): $\d T^{-1}(\u)=\d T(\z)^{-1}$.
+>/
+### Flujos normalizantes
+Calcular un determinante cuesta $O(M^3)$. Se evita con capas escogidas para que sea fácil. La capa que mueve una parte según la otra, como las de la figura,
+= (\x,\y)\mapsto\big(\x,\ \y\odot e^{\boldsymbol a(\x)}+\boldsymbol b(\x)\big)
+se deshace restando $\boldsymbol b(\x)$ y dividiendo, y su determinante es $e^{\sum_ia_i(\x)}$. Las funciones $\boldsymbol a$ y $\boldsymbol b$ pueden ser redes cualesquiera. Es la misma idea de las capas reversibles de la lección [8.8](#reversibles). Al componer varias, los logaritmos se suman:
+= \log q(\u)=\log p(\z)-\sum_{k=1}^K\log\abs{\det\d T_k(\z_{k-1})}
+$ flujo | Contar para comprobar | Se compara la densidad de la fórmula con la proporción de un millón de muestras que caen cerca. Completa la fórmula.
+? Sea $Z\sim\Normal(0,1)$, con densidad 0.40 en el cero, y $U=4Z$. ¿Qué densidad tiene $U$ en el cero? | 0.10 | 0.40 | 1.60 | 0 | Se divide entre $\abs{\det\d T}=4$. | Si todo se estira cuatro veces, ¿los puntos quedan más juntos o más separados?
+
+## estocasticas | Volados a medio programa | Con volados | 12.5 | trayectoria, grafica-atras, depende
+Los programas de verdad mezclan todo: funciones, decisiones al azar, más funciones. La regla de la cadena todavía sirve, pero en cada nodo hay que preguntar **si es una función o un sorteo**.
+% mezclada | Un sorteo en medio | $\theta$ pasa por una función, luego por un sorteo y luego por otra función. | ¿Por dónde regresa la derivada si en medio hubo un volado?
+- Una corrida | El tercer nodo no calcula: sortea. Todo lo que sigue es aleatorio. | Corremos el programa. A la mitad hay un nodo que no calcula, sino que sortea. A partir de ahí, todo depende de la suerte.
+- Muchas corridas | La salida es una distribución. Lo que se deriva es su promedio. | Si lo corremos muchas veces, sale un valor distinto cada vez. Lo que tiene sentido derivar es el promedio.
+- La derivada se detiene | Un sorteo no es una función de $\X{s_1}$. | Intentamos regresar. Pasa bien por la última función, pero al llegar al sorteo se detiene. Un volado no se puede derivar.
+- Saltar con el puntaje | El valor final vuelve directo al sorteo y multiplica a $\grad\log p_2$. | Primera salida. El resultado final vuelve directamente al sorteo, y ahí multiplica al puntaje. De ahí en adelante, la regla de siempre.
+- Sacar el ruido | Si el azar entra por fuera, el nodo se vuelve una función y la derivada pasa. | Segunda salida. Sacamos el ruido del camino. El nodo se vuelve una suma, y la derivada pasa como si nada.
++ Cambia $f_3$ por un escalón y encuentra el camino que sigue dando la derivada correcta. | El puntaje no usa la derivada de $f_3$, solo su valor.
+@ Gráfica de cómputo estocástica. | Es una gráfica dirigida sin ciclos en la que cada nodo es
+* una **función**: $\ S_k=f_k(S_{\padres(k)})$, o
+* una **distribución**: $\ S_k\sim p_k(\,\cdot\mid S_{\padres(k)})$.
+Se corre en orden topológico. Si todos los nodos son funciones es una gráfica de cómputo, como en la lección [4.1](#graficas). Si todos son distribuciones es una red bayesiana, como en la lección [10.1](#depende).
+@/
+En la figura, $s_1=f_1(\theta)$, $S_2\sim p_2(\cdot\mid s_1)$ y $S_3=f_3(S_2)$. Con el puntaje,
+= \grad E(\theta)=\d f_1(\theta)^*\Big[\EE\big[\,f_3(S_2)\,\grad_{s_1}\log p_2(S_2\mid s_1)\,\big]\Big]
+| Si el nodo es | la derivada |
+| una función | pasa por su VJP |
+| una distribución con transformación conocida | se vuelve función: $S_k=T(Z,S_{\padres(k)})$ |
+| una distribución cualquiera | multiplica $\grad\log p_k$ por **todo lo que viene después** |
+### Promediar al final o promediar en medio
+Hay otra opción: reemplazar $S_2$ por su promedio $\EE[S_2]$ y seguir. Es lo que hacen las condiciones suaves de la lección [5.4](#si-no). Todo queda derivable, pero no se calcula lo mismo.
+| | Al final: $\EE[f_3(S_2)]$ | En medio: $f_3(\EE[S_2])$ |
+| qué calcula | el promedio del programa original | otro programa |
+| con un `if` | corre solo la rama que salió | corre todas las ramas |
+| la entrada de $f_3$ | siempre es un valor posible | puede ser un valor que nunca ocurre |
+| la derivada | con muestras y ruido | exacta para ese otro programa |
+? Una moneda da $S=0$ o $S=2$ con la misma probabilidad, y $f(s)=s^2$. ¿Cuánto valen $\EE[f(S)]$ y $f(\EE[S])$? | 2 y 1 | 1 y 1 | 2 y 2 | 0 | $\frac12\cdot0+\frac12\cdot4=2$, y $f(1)=1$. | Primero aplica $f$ y luego promedia. Después, al revés.
+
+## ecuaciones | Infinitas capas | Ecuaciones | 12.6.1 | normalizar, while
+Una capa residual no reemplaza su entrada: la corrige un poco. Si las correcciones se hacen más chicas y más numerosas, en el límite ya no hay capas. Hay **una corriente que arrastra el punto**.
+% campo | Seguir la corriente | Las flechas dicen hacia dónde ir en cada punto. La curva verde las obedece todo el tiempo. | ¿Qué es una red con infinitas capas?
+- La corriente | En cada instante, el punto se mueve hacia donde dice la flecha. | En cada lugar hay una flecha que dice hacia dónde ir. El punto obedece todo el tiempo y dibuja esta curva.
+- A pasos | El método de Euler mira la flecha, da un paso recto y vuelve a mirar. | La computadora no puede obedecer todo el tiempo. Mira la flecha, da un paso recto y vuelve a mirar. Con pocos pasos se desvía mucho.
+- Cada paso es una capa | $\s_k=\s_{k-1}+\delta\,h(\s_{k-1})$ es una capa residual. | Fíjate en la fórmula. Lo que había, más una corrección. Es exactamente una capa residual.
+- Más pasos | Con 72 pasos casi no se nota la diferencia. | Con más pasos, y más cortos, el camino se pega a la curva.
+- Cuánto cuesta | Al duplicar los pasos, el error baja más o menos a la mitad. | Cada vez que duplicamos los pasos, el error baja a la mitad. Hay métodos que con el mismo trabajo bajan mucho más.
++ ¿Cuántos pasos hacen falta para quedar a menos de 0.1 del final correcto? | Unos 80. El método de Euler es sencillo, pero avanza despacio.
+@ Ecuación diferencial ordinaria. | Dada $h\colon[0,T]\times\cS\times\cW\to\cS$, se busca una trayectoria $\s(t)$ con
+= \s(0)=\x,\qquad\s'(t)=h(t,\s(t),\w)\ \text{ para }t\in[0,T]
+Su final $f(\x,\w)=\s(T)$ es una función de la entrada y de los parámetros. Si $h$ es una red, se llama **ecuación diferencial neuronal**.
+@/
+@ Teorema de Picard y Lindelöf. | Si $h$ es continua en $t$ y Lipschitz en $\s$, con la misma constante para toda $t$, hay exactamente una solución en todo $[0,T]$.
+@/
+> Por qué es un promedio, o casi
++ Se integra
+La ecuación es lo mismo que $\s(t)=\x+\displaystyle\int_0^th(\tau,\s(\tau),\w)\,d\tau$. La incógnita aparece adentro de la integral.
++ Es un punto fijo
+Se empieza con cualquier trayectoria, se pone del lado derecho y sale otra. Con la condición de Lipschitz, al repetir, las trayectorias se acercan entre sí y convergen a una sola.
+>/
+### Los pasos
+Integrar entre $t_{k-1}$ y $t_k$ suponiendo que la flecha no cambia da el **método de Euler**:
+= \s_k=\s_{k-1}+\delta\,h(t_{k-1},\s_{k-1},\w),\qquad\delta=\frac TK
+Un método es de **orden** $p$ si el error es del tamaño de $\delta^p$. Euler es de orden 1. Los de Runge–Kutta miran la flecha varias veces por paso, y los más usados son de orden 4: al duplicar los pasos, el error se divide entre 16. Es la misma cuenta de los errores de truncamiento del capítulo 7.
+Si $h(\s)=\A\s$, hay fórmula: $\s(t)=e^{t\A}\s(0)$, con la exponencial de la matriz. En casi todos los demás casos hay que dar pasos.
+?? Entonces, ¿una red residual es una ecuación diferencial? | Se parece a un método de Euler con **distintos** parámetros en cada paso y con pasos de tamaño 1, que no son chicos. La comparación ayuda a pensar, pero no es una igualdad. Donde sí es exacta es al revés: toda ecuación diferencial resuelta con pasos de Euler es una red residual con los mismos parámetros en todas las capas.
+? Con 100 pasos de Euler el error es 0.04. ¿Cuánto será, más o menos, con 400? | 0.02 | 0.01 | 0.0025 | 1 | El error es proporcional al paso, que ahora es cuatro veces menor. | Euler es de orden 1.
+
+## adjunto-continuo | El adjunto regresa por la trayectoria | Adjunto continuo | 12.6.2, 12.6.3, 12.6.4, 12.6.5, 12.6.6 | ecuaciones, adjunto, recordar
+Queremos ajustar la corriente para que el punto termine en la meta. Hace falta el gradiente, y para eso regresar por infinitas capas. La retropropagación también tiene un límite, y es **otra ecuación diferencial, que corre hacia atrás**.
+% adjuntocont | De ida el estado, de vuelta el adjunto | El punto sale de $\P{\x}$ y termina lejos de la meta. | ¿Hay que guardar toda la trayectoria para poder derivarla?
+- De ida | El estado sigue la corriente. En cada paso se guarda dónde estaba. | El punto sigue la corriente. En cada paso guardamos dónde estaba, y la memoria se llena.
+- El error al final | La flecha rosa es el gradiente del error respecto al último punto. | Al final comparamos con la meta. La flecha rosa dice hacia dónde crece el error.
+- De vuelta | El adjunto regresa por la misma trayectoria, y en cada punto dice qué tan sensible es el final. | Ahora esa flecha regresa por la misma trayectoria. En cada punto nos dice cuánto cambiaría el error si ese punto se moviera.
+- Sin guardar nada | Se podría recalcular el camino hacia atrás. Con pasos de Euler, se regresa a otro lado. | Para no guardar nada, podríamos recalcular el camino de regreso. Pero cada paso comete un pequeño error, y terminamos en otro lado. El gradiente sale mal.
+- Pasos que se deshacen | Un método reversible regresa exactamente por donde vino. | Hay métodos que sí se pueden deshacer exactamente. Regresan por donde vinieron, sin haber guardado casi nada.
++ Sin guardar los pasos, regresa al punto de partida. | Solo el método reversible lo logra. Con Euler, ni usando 80 pasos.
+@ Método adjunto continuo. | Si $h$ es continua en $t$ y continuamente diferenciable en $\s$ y en $\w$, con derivadas Lipschitz en $\s$, entonces $f(\x,\w)=\s(T)$ es diferenciable y su VJP en la dirección $\Y{\u}$ es $\ \d f(\x,\w)^*[\Y{\u}]=(\Y{\r(0)},\P{\g})$, donde
+= \Y{\r(T)}=\u,\qquad\Y{\r'(t)}=-\d_2h(t,\s(t),\w)^*[\Y{\r(t)}]
+= \P{\g}=\int_0^T\d_3h(t,\s(t),\w)^*[\Y{\r(t)}]\,dt
+Para el gradiente de $L(\s(T))$ se toma $\u=\grad L(\s(T))$.
+@/
+> Una cantidad que no cambia
++ La tangente
+Si $\x$ se mueve en la dirección $\v$, la trayectoria se mueve $\T{\t(t)}$, con $\T{\t(0)}=\v$ y $\T{\t'(t)}=\d_2h[\T{\t(t)}]$. Es el modo hacia adelante con infinitas capas.
++ El producto es constante
+= \frac{d}{dt}\ip{\r}{\t}=\ip{\r'}{\t}+\ip{\r}{\t'}=-\ip{\d_2h^*[\r]}{\t}+\ip{\r}{\d_2h[\t]}=0
++ Se comparan los extremos
+$\ip{\u}{\t(T)}=\ip{\r(0)}{\v}$. Lo de la izquierda es $\ip{\u}{\d_1f[\v]}$, así que $\r(0)=\d_1f^*[\u]$.
++ Para los parámetros
+Si $\w$ se mueve en la dirección $\v$, $\t(0)=\zero$ y $\t'=\d_2h[\t]+\d_3h[\v]$. El mismo cálculo da $\frac{d}{dt}\ip{\r}{\t}=\ip{\d_3h^*[\r]}{\v}$, y al integrar queda $\ip{\u}{\t(T)}=\ip{\g}{\v}$.
+>/
+### Tres maneras de calcularlo
+| | Derivar los pasos | Recalcular hacia atrás | Pasos reversibles |
+| qué se hace | retropropagación sobre las $K$ capas | se resuelve la ecuación adjunta con sus propios pasos | cada paso se deshace |
+| memoria | $K$ estados, o menos con puntos de guardado | un estado | dos estados |
+| el gradiente | exacto para el programa | aproximado: la ida y la vuelta no coinciden | exacto para el programa |
+La primera se conoce como **discretizar y luego optimizar**, y la segunda, como **optimizar y luego discretizar**. Las dos se acercan al gradiente de la ecuación verdadera si los pasos son chicos.
+### Un paso que se puede deshacer
+El método del salto de rana lleva, junto al estado, una velocidad $\boldsymbol c$. Avanza medio paso, mira la flecha ahí, corrige la velocidad y avanza el otro medio.
+= \bar{\s}=\s_{k-1}+\tfrac\delta2\boldsymbol c_{k-1},\qquad\boldsymbol c_k=2\,h(\bar{\s})-\boldsymbol c_{k-1},\qquad\s_k=\bar{\s}+\tfrac\delta2\boldsymbol c_k
+Para regresar se hace lo mismo con $-\delta$: de $(\s_k,\boldsymbol c_k)$ se recupera $\bar{\s}$, con él $\boldsymbol c_{k-1}$ y luego $\s_{k-1}$.
+$ edo | Ajustar una ecuación | Presas y depredadores con cuatro parámetros. Se comparan los dos gradientes y luego se entrena. Completa el paso hacia atrás.
+? El error es $L=\frac12\nrm{\s(T)-\y}^2$. ¿Con qué valor empieza el adjunto? | $\s(T)-\y$ | $\zero$ | $\y$ | 0 | $\r(T)=\grad L(\s(T))$. | ¿Cuál es el gradiente de $L$ respecto al último punto?
+& Parámetro en la función | \grad\EE_{Y\sim p}[g(Y,\btheta)]=\EE_{Y\sim p}[\grad_{\btheta}g(Y,\btheta)]
+& Puntaje | \grad\EE_{Y\sim p_{\btheta}}[g(Y)]=\EE[(g(Y)-\beta)\,\grad_{\btheta}\log p_{\btheta}(Y)] | Solo usa valores de $g$.
+& Trayectoria | \grad\EE[g(T(Z,\btheta))]=\EE[\d_2T(Z,\btheta)^*\,\grad g(T(Z,\btheta))] | $g$ tiene que ser derivable.
+& Cambio de variable | q(\u)=\frac{p(\z)}{\abs{\det\d T(\z)}},\quad\u=T(\z)
+& Ecuación diferencial | \s'(t)=h(t,\s(t),\w),\quad\s(0)=\x
+& Adjunto continuo | \r'(t)=-\d_2h^*[\r(t)],\quad\r(T)=\u | $\r(0)$ y $\int\d_3h^*[\r]\,dt$ dan el VJP.

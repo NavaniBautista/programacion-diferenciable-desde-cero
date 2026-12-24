@@ -1,0 +1,10 @@
+derivada exacta -1.05. Con 10 muestras:
+puntaje          media -1.06   error típico 1.79
+puntaje con base media -1.05   error típico 0.63
+trayectoria      media -1.05   error típico 0.30
+vuelta   0   centro -1.50
+vuelta  60   centro  0.61
+vuelta 120   centro  1.78
+vuelta 180   centro  1.79
+vuelta 240   centro  1.83
+vuelta 300   centro  1.77
