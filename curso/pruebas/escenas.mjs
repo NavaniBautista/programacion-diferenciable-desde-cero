@@ -42,12 +42,13 @@ for(const [n,e] of Object.entries(catalogo)){
  // Estados que se alcanzan con los controles y con lo que se pulsa en el dibujo.
  const libre={...e.base,...e.abierto},uno=(k,m)=>Array.from({length:m},(_,i)=>i===k?1:0);
  const cambia=S=>{
-  const pulsables=e.zonas?e.zonas(S).map(z=>z.parche):[],c=e.controles[Math.floor(azar()*e.controles.length)];
+  const pulsables=e.zonas?e.zonas(S).filter(z=>!z.oculta).map(z=>z.parche):[],c=e.controles[Math.floor(azar()*e.controles.length)];
   if(pulsables.length&&(!c||azar()<.5))return {...S,...pulsables[Math.floor(azar()*pulsables.length)]};
   if(!c)return S;
   return {...S,[c.clave]:c.clase==='barra'?valorEn(c,Math.floor(azar()*(c.cuenta+1))):uno(Math.floor(azar()*c.opciones.length),c.opciones.length)};
  };
- let S=libre;for(let k=0;k<40;k++){S=cambia(S);mira(S,'con los controles')}
+ const cuantas=S=>e.zonas?e.zonas(S).length:0,fijas=cuantas(e.inicio);
+ let S=libre;for(let k=0;k<40;k++){S=cambia(S);mira(S,'con los controles');if(cuantas(S)!==fijas){fallas.push(n+': cambia el número de zonas que se pulsan. Usa oculta');break}}
  // Una figura fluida pasa de una opción a otra poco a poco: a la mitad del cambio, el dibujo casi no se mueve.
  if(e.fluida)for(const c of e.controles)if(c.clase==='elige')for(let k=0;k<c.opciones.length;k++)for(let m=0;m<c.opciones.length;m++){
   if(k===m)continue;const w=v=>uno(k,c.opciones.length).map((x,i)=>x*(1-v)+(i===m?v:0)),A=e.dibuja({...libre,[c.clave]:w(.499)}),B=e.dibuja({...libre,[c.clave]:w(.501)});

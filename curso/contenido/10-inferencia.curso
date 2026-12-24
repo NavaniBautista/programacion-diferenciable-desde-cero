@@ -1,0 +1,240 @@
+# inferencia | 10 | Inferencia es derivar | Inferencia | Z | Preguntarle a un modelo por lo que no se ve parece un problema de probabilidad. Resulta que basta con derivar una función.
+~ Cada mañana encuentras la entrada de tu casa con lodo o limpia. No viste el clima, pero quieres saber qué pasó. Hay cientos de historias posibles y no se pueden recorrer una por una. Este capítulo las suma todas a la vez y termina con una sorpresa: **el algoritmo famoso que contesta la pregunta es retropropagación**.
+
+## depende | Un día depende del anterior | Dependencias | 10.1, 10.2, 10.4, 10.5 | verosimilitud, graficas
+Un programa dice cómo **se calcula** cada valor a partir de otros. Un modelo gráfico dice cómo **se sortea** cada valor a partir de otros. Se dibujan igual, con una gráfica, y casi todo lo que sabemos de los primeros sirve para los segundos.
+% historias | Sortear una semana | A la izquierda, las reglas para pasar de un clima a otro. A la derecha, una semana. | ¿Cómo se inventa una semana de clima que parezca real?
+- Hoy depende de ayer | El primer día se sortea. El segundo se sortea **sabiendo** el primero. | El primer día se sortea sin saber nada. Para el segundo, usamos las reglas que salen del clima de ayer.
+- Una semana completa | Cada día mira solo al anterior. Aquí, para llegar a la lluvia hay que pasar por las nubes. | Seguimos igual, un día a la vez. Cada día solo mira al anterior. Eso es una cadena de Markov.
+- Se multiplica | La probabilidad de la historia es el producto de sus pasos. | Cada paso tiene su probabilidad. La de la historia completa es el producto de todas.
+- Muchas semanas | Con las mismas reglas salen historias muy distintas. | Si repetimos el sorteo muchas veces, salen historias muy distintas, todas con las mismas reglas.
+- Más permanencia | Con $q=0.94$ el clima casi no cambia. | Si subimos la probabilidad de que el clima se repita, las historias se alargan. Casi todas son líneas rectas.
++ Encuentra la permanencia que hace más probable la historia marcada. | $q\approx\frac23$. El clima se repitió 4 veces de 6, y eso es justo lo que contesta la máxima verosimilitud.
+@ Regla de la cadena de la probabilidad. | Para cualesquiera variables discretas $S_1,\dots,S_K$, sin suponer nada,
+= \PP(S_1=s_1,\dots,S_K=s_K)=\prod_{k=1}^K\PP(S_k=s_k\mid S_1=s_1,\dots,S_{k-1}=s_{k-1})
+@/
+> De dónde sale
++ Para dos
+Es la definición de probabilidad condicional: $\PP(A_1\cap A_2)=\PP(A_2\mid A_1)\,\PP(A_1)$.
++ Para todas
+Se aplica lo mismo con $A_1\cap\dots\cap A_{k-1}$ en el lugar de $A_1$, y se repite. Cada vez se separa un factor.
+>/
+No hemos ganado nada todavía: el último factor depende de **todas** las variables anteriores. La ganancia viene de suponer que muchas no importan.
+@ Independencia condicional. | $S_j$ es independiente de $S_D$ dado $S_C$ si conocer $S_D$ no agrega nada a lo que ya decía $S_C$:
+= \PP(S_j=s_j\mid S_C=s_C,\,S_D=s_D)=\PP(S_j=s_j\mid S_C=s_C)
+@/
+@ Red bayesiana. | Es una gráfica dirigida sin ciclos, con una distribución condicional en cada nodo, en la que cada variable solo depende de sus padres:
+= \PP(S_1=s_1,\dots,S_K=s_K)=\prod_{k=1}^Kp_k\big(s_k\mid s_{\padres(k)}\big)
+Si cada nodo tiene como único padre al anterior, es una **cadena de Markov**.
+@/
+La comparación con los programas es exacta.
+| En un programa | En una red bayesiana |
+| una función $f_k$ | una distribución condicional $p_k$ |
+| $s_k=f_k(s_{\padres(k)})$ | $S_k\sim p_k(\,\cdot\mid S_{\padres(k)})$ |
+| correr el programa | sortear los nodos en orden |
+| cadena de cómputo | cadena de Markov |
+Sortear los nodos en orden topológico se llama **muestreo ancestral**. Como cada $p_k$ suma 1, la distribución completa suma 1 sin hacer nada más.
+?? ¿Un modelo de lenguaje es una cadena de Markov? | Sí, de orden alto. Cada palabra depende de las últimas $n$, donde $n$ es el tamaño de la ventana. Muestrear es fácil, palabra por palabra. Pero la idea que viene en este capítulo necesita recordar «el estado» en cada paso, y aquí el estado son las últimas $n$ palabras. Son demasiados estados posibles, y por eso en la práctica se usan aproximaciones.
+? Diez variables de sí o no. ¿Cuántos números describen su distribución conjunta si no se supone nada, y cuántos si forman una cadena de Markov? | 1023 y 19 | 1024 y 10 | 20 y 19 | 0 | Sin suponer nada, $2^{10}-1$. En la cadena, 1 para la primera y 2 para cada una de las otras nueve, una por cada valor de la anterior. | Un número por cada configuración, y todas suman 1.
+
+## preguntas | Tres preguntas y un problema | Preguntas | 10.3 | depende, exponencial
+Volvamos a la entrada con lodo. Cuando llueve aparece lodo el 80% de las veces. Con sol, el 25%. Con nubes, el 30%. Con esos números y las reglas de la lección anterior, **cada historia tiene un peso**. ¿Qué se le puede preguntar a todo eso?
+% todas | Todas las historias a la vez | Cada línea es una historia posible. Su grueso es su probabilidad, dado lo que se vio. | ¿Cuántas historias hay, y cuál pasó?
+- Cuatro días | Hay 41 historias posibles. | Con cuatro días ya hay cuarenta y una historias posibles.
+- Seis días | Hay 239. Cada día se multiplican casi por dos y medio. | Con seis días son doscientas treinta y nueve. Crecen muy rápido.
+- No todas pesan igual | Lo que se vio en la entrada engorda unas historias y adelgaza otras. | Ahora usamos lo que vimos. Hubo lodo tres días seguidos. Las historias que lo explican bien se hacen gruesas.
+- ¿Cuál es la mejor? | La historia más gruesa tiene apenas 6% de probabilidad. | Primera pregunta. Cuál es la historia más probable. Es esta, y aun así su probabilidad es muy pequeña.
+- ¿Llovió el día 3? | Se suman todas las historias que pasan por ese punto. | Segunda pregunta. Llovió el tercer día. Para contestar hay que sumar todas las historias que pasan por ahí.
++ Escoge la tercera pregunta y encuentra el punto por el que pasa más probabilidad. | La probabilidad de un punto es la suma de todas las historias que lo cruzan.
+@ Problemas de inferencia. | Sea $p$ una distribución sobre $\cS=\cS_1\times\dots\times\cS_K$.
+* **Verosimilitud**: calcular $p(\s)$ para una $\s$ dada.
+* **Moda**: encontrar $\argmax_{\s\in\cS}p(\s)$, la configuración más probable.
+* **Marginales**: calcular $\PP(S_k=s_k)$, la suma de $p(\s)$ sobre todas las $\s$ que tienen $s_k$ en el lugar $k$.
+* **Esperanza**: calcular $\EE[\phi(S)]=\sum_{\s}p(\s)\,\phi(\s)$ para una función $\phi$.
+@/
+La primera es directa. Las otras tres, hechas sin pensar, recorren $M^K$ configuraciones si cada variable tiene $M$ valores. Con 60 días de clima serían más de $10^{23}$ historias.
+> Por qué 3, 7, 17, 41, 99, 239
++ Se separan según cómo terminan
+Sea $x_k$ el número de historias de $k$ días que terminan en sol. Por simetría es el mismo que para lluvia. Sea $y_k$ el de las que terminan en nubes.
++ Un día más
+A sol se llega desde sol o nubes, y a nubes desde cualquiera: $x_{k+1}=x_k+y_k$, $y_{k+1}=2x_k+y_k$.
++ El total
+Si $c_k=2x_k+y_k$, entonces $y_{k+1}=c_k$ y $c_{k+1}=2c_k+y_k=2c_k+c_{k-1}$. Crece como $(1+\sqrt2)^k$, un factor de 2.41 por día.
+>/
+### Las marginales son una esperanza
+Si $\phi(\s)$ es una lista de ceros y unos que marca por dónde pasa la historia, su promedio es la lista de las probabilidades de cada punto.
+= [\phi(\s)]_{k,i}=\begin{cases}1&\text{si }s_k=v_i\\0&\text{si no}\end{cases}\qquad\Longrightarrow\qquad\EE[\phi(S)]_{k,i}=\PP(S_k=v_i)
+El conjunto de todos los promedios posibles es la envolvente convexa de esas listas. Se llama **politopo marginal**. En la lección [10.7](#marginales) vamos a encontrar ese promedio derivando.
+? Una frase de 20 palabras y 10 etiquetas posibles por palabra. ¿Cuántas maneras hay de etiquetarla? | 200 | $20^{10}$ | $10^{20}$ | 2 | Hay 10 opciones para cada una de las 20 palabras. | Es $M^K$. ¿Quién es $M$ y quién es $K$?
+
+## campos | Vecinos que se parecen | Campos de Markov | 10.6 | preguntas, exponencial
+Los pixeles de una foto también dependen unos de otros, pero ¿cuál va primero? **Ninguno**. A veces no hay un orden natural, y en lugar de flechas conviene decir qué tan bien se llevan los vecinos.
+% vecinos | Una regla entre vecinos y una imagen con ruido | Se sortean imágenes en las que los cuadros vecinos tienden a ser iguales. | ¿Cómo puede limpiar una imagen un modelo que solo compara vecinos?
+- Vecinos parecidos | Dos cuadros iguales valen más que dos distintos. Empiezan a formarse manchas. | La regla es sencilla. Si dos vecinos son iguales, la imagen gana peso. Al subir ese premio, empiezan a formarse manchas.
+- Más parecidos | Las manchas crecen, aunque la regla solo habla de parejas. | Si el premio es mayor, las manchas crecen. Una regla entre parejas ordena toda la imagen.
+- Llega una imagen con ruido | Uno de cada cuatro cuadros está cambiado. | Ahora nos dan esta imagen. Uno de cada cuatro cuadros está equivocado. Están marcados en rojo.
+- Se agrega el dato | Cada cuadro prefiere parecerse a lo que se vio. Con vecinos indiferentes no alcanza. | Agregamos otra regla. Cada cuadro prefiere ser como el que se vio. Pero si los vecinos casi no importan, el resultado sigue lleno de errores.
+- Las dos reglas juntas | Los cuadros sueltos se corrigen con sus vecinos. | Al combinar las dos reglas, los cuadros sueltos se corrigen solos, porque no se parecen a nadie a su alrededor.
++ Con 25% de ruido, consigue una muestra con menos de 60 cuadros equivocados. | Hay un punto medio. Si los vecinos pesan demasiado, los detalles chicos desaparecen.
+@ Campo aleatorio de Markov. | En una gráfica sin direcciones, sea $\mathcal C$ el conjunto de sus grupos completos más grandes, en los que todos están unidos con todos. La distribución es
+= p(\s)=\frac1Z\prod_{C\in\mathcal C}\psi_C(\s_C),\qquad Z=\sum_{\s\in\cS}\ \prod_{C\in\mathcal C}\psi_C(\s_C)
+con **potenciales** $\psi_C\ge0$ cualesquiera. No tienen que ser probabilidades. $Z$ se encarga de que todo sume 1.
+@/
+@ Son familias exponenciales. | Si $\psi_C(\s_C)=\exp\ip{\btheta_C}{\phi_C(\s_C)}$, entonces $p$ es una familia exponencial con parámetro $\btheta=(\btheta_C)_C$, estadístico $\phi(\s)=(\phi_C(\s_C))_C$ y
+= p(\s)=\exp\big(\ip{\btheta}{\phi(\s)}-A(\btheta)\big),\qquad A(\btheta)=\log Z(\btheta)
+@/
+> La cuenta
++ El producto de exponenciales es la exponencial de la suma
+$\prod_C\exp\ip{\btheta_C}{\phi_C(\s_C)}=\exp\sum_C\ip{\btheta_C}{\phi_C(\s_C)}=\exp\ip{\btheta}{\phi(\s)}$.
++ Y la constante entra al exponente
+$\frac1Z=\exp(-\log Z)=\exp(-A(\btheta))$. Es exactamente la forma de la lección [3.3](#exponencial).
+>/
+| Red bayesiana | Campo de Markov |
+| flechas: hay un orden | líneas: no hay orden |
+| cada factor es una probabilidad | cada factor es cualquier número positivo |
+| $Z=1$ sin hacer nada | $Z$ es una suma enorme |
+| se muestrea en una pasada | se muestrea dando muchas vueltas |
+Una cadena de Markov es de los dos tipos a la vez, con $\psi_k(s_{k-1},s_k)=p_k(s_k\mid s_{k-1})$ y $Z=1$. Cuando los potenciales dependen además de una entrada conocida $\x$, por ejemplo a través de una red, el modelo se llama **campo aleatorio condicional**.
+### Muestrear sin conocer Z
+En el **muestreo de Gibbs** se vuelve a sortear un cuadro a la vez, dejando quietos los demás. Al comparar las dos opciones del cuadro, $Z$ se cancela. Para el modelo de Ising, con $y_i\in\{0,1\}$,
+= p(\y)=\exp\Big(\sum_i\theta_iy_i+\sum_{(i,j)}\theta_{ij}\,y_iy_j-A(\btheta)\Big)
+al comparar $y_i=1$ con $y_i=0$ solo quedan los términos que tienen a $y_i$:
+= \PP(Y_i=1\mid\text{los demás})=\logistic\Big(\theta_i+\sum_{j\text{ vecino de }i}\theta_{ij}\,y_j\Big)
+Es una neurona logística que mira a sus vecinos. Con eso se hizo la figura.
+!! Encontrar la mejor imagen puede ser imposible. | En un modelo de Ising cualquiera, encontrar la moda es un problema NP-difícil. Si todas las parejas prefieren parecerse, $\theta_{ij}\ge0$, sí se puede: se convierte en un problema de corte mínimo en una gráfica.
+? ¿Cuántos términos tiene la suma $Z$ para una imagen de $26\times26$ en blanco y negro? | 676 | 1352 | $2^{676}$ | 2 | Un término por cada imagen posible. Es un número con 204 cifras. | Cada uno de los 676 cuadros tiene dos opciones.
+
+## adelante-atras | Mensajes en los dos sentidos | Adelante y atrás | 10.7.1 | preguntas
+Las historias se cuentan por millones, pero **comparten pedazos**. Todas las que pasan por la lluvia del día 3 tienen el mismo futuro disponible. Si se aprovecha eso, la suma gigante se vuelve un recorrido corto.
+% mensajes | Lo que viene del pasado y lo que viene del futuro | En azul, el peso de todo lo que pudo pasar antes. En rosa, el de todo lo que puede pasar después. | ¿Cómo se suman todas las historias sin recorrerlas?
+- El mensaje de ida | Cada punto suma lo que le llega de los puntos de ayer. | Cada punto junta lo que le llega de ayer, multiplicado por el peso de cada vía. Es todo el peso de las historias que terminan ahí.
+- Hasta el último día | Al final, la suma de los tres es $Z$. | Al llegar al último día, la suma de los tres puntos es el peso de todas las historias juntas.
+- El mensaje de vuelta | Ahora desde el final. Cada punto suma lo que puede pasar después. | Hacemos lo mismo desde el final. Cada punto junta el peso de todo lo que puede pasar después de él.
+- Se multiplican | Pasado por futuro, entre $Z$: la probabilidad de cada clima, cada día. | En cada punto multiplicamos el pasado por el futuro. Dividimos entre el total, y ahí está la probabilidad.
+- Una pista cambia otros días | Aparece lodo el día 4, y también cambia lo que pensamos del día 3. | Ahora aparece lodo el cuarto día. Fíjate en el tercero. También cambia, aunque su pista es la misma.
++ Con lodo el día 3, consigue que la lluvia de ese día pase de 90%. | Las pistas de los demás días también cuentan, más mientras mayor sea la permanencia.
+@ Algoritmo hacia adelante y hacia atrás. | Para $p(\s)=\frac1Z\prod_{k=1}^K\psi_k(s_{k-1},s_k)$ con $s_0$ fijo, empezando con $\alpha_1(s_1)=\psi_1(s_0,s_1)$ y $\beta_K(s_K)=1$,
+= \X{\alpha_k(s_k)}=\sum_{s_{k-1}}\X{\alpha_{k-1}(s_{k-1})}\,\psi_k(s_{k-1},s_k)
+= \Y{\beta_k(s_k)}=\sum_{s_{k+1}}\psi_{k+1}(s_k,s_{k+1})\,\Y{\beta_{k+1}(s_{k+1})}
+Entonces $Z=\sum_{s_K}\alpha_K(s_K)$ y
+= \PP(S_k=s_k)=\frac{\X{\alpha_k(s_k)}\,\Y{\beta_k(s_k)}}Z
+= \PP(S_{k-1}=s_{k-1},S_k=s_k)=\frac{\X{\alpha_{k-1}(s_{k-1})}\,\psi_k(s_{k-1},s_k)\,\Y{\beta_k(s_k)}}Z
+@/
+> Por qué se puede
++ Se saca de la suma lo que no cambia
+Es la propiedad distributiva, $ab+ac=a(b+c)$: dos multiplicaciones se vuelven una. En la suma de $Z$, el único factor que tiene $s_1$ además de $\psi_1$ es $\psi_2$, así que
+= Z=\sum_{s_K}\cdots\sum_{s_2}\psi_3(s_2,s_3)\underbrace{\sum_{s_1}\psi_2(s_1,s_2)\,\psi_1(s_0,s_1)}_{\alpha_2(s_2)}
+La suma de adentro ya no depende de $s_1$. Se guarda como $\alpha_2(s_2)$ y se repite con $s_2$.
++ En un punto, el pasado y el futuro se separan
+Si se fija $s_k$, los factores $\psi_1,\dots,\psi_k$ solo tienen variables anteriores, y los demás solo posteriores. La suma sobre las historias que pasan por $s_k$ es un producto de dos sumas: $\alpha_k(s_k)\,\beta_k(s_k)$.
+>/
+Con $M$ estados y $K$ pasos se hacen del orden de $KM^2$ operaciones, no $M^K$. Los dos recorridos no dependen uno del otro, así que se pueden hacer al mismo tiempo.
+$ clima | Mensajes contra fuerza bruta | Seis días y tres climas. Se comparan los mensajes con las 729 historias, una por una. Completa el mensaje de vuelta.
+!! Los números se acaban. | Con mil pasos se multiplican mil números menores que 1, y el resultado es más chico que cualquier número de la máquina. Por eso se trabaja con logaritmos: los productos se vuelven sumas, y las sumas se vuelven el máximo suave de la lección [4.3](#softargmax).
+?? ¿Cómo puede el futuro cambiar el pasado? | No lo cambia. Cambia **lo que sabemos** de él. Si mañana hay lodo, es probable que mañana llueva. Y como el clima suele durar, es un poco más probable que hoy también lloviera. La información viaja en los dos sentidos aunque la causa vaya en uno solo.
+? Con $M=10$ estados y $K=100$ pasos, ¿cuántas multiplicaciones hace, más o menos, el recorrido de ida? | $10^4$ | $10^3$ | $10^{100}$ | 0 | En cada uno de los 99 pasos hay $10\times10$ vías: $99\cdot100\approx10^4$. | Cada paso es multiplicar un vector por una matriz de $M\times M$.
+
+## viterbi | La mejor historia | Viterbi | 10.7.2, 10.8 | adelante-atras
+Ahora queremos una sola historia, la más probable. El truco es el mismo con una operación distinta: **en lugar de sumar, quedarse con el mayor**. Y hay que recordar de dónde vino.
+% mejor | Guardar de dónde conviene venir | Las barras azules son el peso de la mejor historia que llega a cada punto. | ¿Es lo mismo la mejor historia que el mejor clima de cada día?
+- La mejor manera de llegar | A cada punto le basta con recordar una sola llegada, la mejor. | A cada punto se puede llegar desde varios lugares. Solo nos quedamos con la mejor llegada. Las demás ya no pueden ganar.
+- Hasta el final | Sobreviven tres candidatas, una por cada final. | Seguimos hasta el último día. De todas las historias posibles, solo sobreviven tres.
+- Y de regreso | Se escoge el mejor final y se siguen las marcas hacia atrás. | Escogemos el mejor final y caminamos de regreso, siguiendo de dónde vino cada quien. Esa es la mejor historia.
+- Día por día | Los puntos cian marcan el clima más probable de cada día. Juntos piden pasar de sol a lluvia de golpe. | Otra cosa es preguntar por el clima más probable de cada día. Aquí esas respuestas, juntas, forman una historia imposible.
+- Más permanencia | Con $q=0.9$ las dos respuestas coinciden. | Si el clima cambia menos, las dos respuestas se ponen de acuerdo.
++ Cambia **una sola** pista y consigue que la mejor historia sea distinta los seis días. | Con lodo también el día 2, deja de convenir el sol. Un solo dato cambia la historia entera.
+@ Algoritmo de Viterbi. | Con $\delta_1(s_1)=\psi_1(s_0,s_1)$, para $k=2,\dots,K$,
+= \X{\delta_k(s_k)}=\max_{s_{k-1}}\psi_k(s_{k-1},s_k)\,\delta_{k-1}(s_{k-1})
+= q_k(s_k)=\argmax_{s_{k-1}}\psi_k(s_{k-1},s_k)\,\delta_{k-1}(s_{k-1})
+Al final, $\S{s_K^\star}=\argmax\delta_K$ y se regresa con $\S{s_{k-1}^\star}=q_k(s_k^\star)$. La probabilidad de esa historia es $\frac1Z\max\delta_K$.
+@/
+> Por qué se pueden olvidar las demás
++ El máximo también se distribuye
+Para números no negativos, $\max(ab,ac)=a\max(b,c)$. La demostración de la lección anterior funciona igual, con máximos en lugar de sumas.
++ Dicho sin fórmulas
+Supón que la mejor historia pasa por $s_k$, pero su inicio no es la mejor manera de llegar a $s_k$. Se cambia ese inicio por el mejor y el resto se queda igual. La historia nueva pesa más, y eso contradice que la otra fuera la mejor.
+>/
+!! Dos preguntas, dos respuestas. | La secuencia de los estados más probables no es la secuencia más probable. Si importa **acertar en la mayoría de los días**, conviene usar las marginales. Si importa **que la historia completa tenga sentido**, conviene Viterbi.
+### Árboles y mapas con ciclos
+Los mensajes no necesitan que la gráfica sea una cadena. En un árbol se mandan desde las hojas hasta la raíz y luego de regreso, y cada nodo multiplica los mensajes de todas sus ramas. Se llama **propagación de creencias** y también es exacta. En una gráfica con ciclos, como la cuadrícula de la lección [10.3](#campos), un mensaje puede dar la vuelta y contarse dos veces. Ahí solo es una aproximación.
+? Con $M$ estados y $K$ pasos, ¿cuántas marcas «de dónde vino» hay que guardar? | $K$ | Unas $KM$ | $M^K$ | 1 | Una por cada punto de la malla, menos los del primer día: $(K-1)M$. | Cada punto recuerda una sola llegada.
+
+## semianillos | Una receta, muchas preguntas | Semianillos | 10.9.2 | viterbi, softargmax
+El recorrido que suma y el que escoge el máximo son **el mismo programa** con otras dos operaciones. ¿Qué tienen que cumplir esas operaciones para que funcione? Muy poco.
+% semianillos | Cambiar las operaciones y no la receta | La misma malla de cinco días recorrida con cuatro parejas de operaciones. | ¿Qué más se puede calcular con la misma receta?
+- Contar | Si todas las vías valen 1, sumar y multiplicar cuentan las historias. | Ponemos un uno en cada vía. Sumando y multiplicando, la receta cuenta cuántas historias llegan a cada punto. En total, noventa y nueve.
+- Sumar pesos | Con los pesos del modelo sale $Z$. | Con los pesos del modelo, la misma receta da la suma de todas las historias.
+- Escoger | Con logaritmos, se usa máximo en lugar de suma, y suma en lugar de producto. | Ahora trabajamos con logaritmos. Los productos se vuelven sumas, y en lugar de sumar nos quedamos con el máximo. Es Viterbi.
+- Las dos cosas | El máximo suave con $\varepsilon=1$ es el logaritmo de la suma. | Si en lugar del máximo usamos el máximo suave, volvemos a obtener la suma, pero en logaritmos.
+- Bajar la temperatura | Con $\varepsilon$ chica, el máximo suave se vuelve el máximo. | Y si bajamos la temperatura, el máximo suave se acerca al máximo. Una sola perilla nos lleva de una pregunta a la otra.
++ Con el máximo suave, quédate a menos de 0.05 del máximo. | Con $\varepsilon$ chica la diferencia casi desaparece. Siempre está entre 0 y $\varepsilon$ por el logaritmo del número de historias.
+@ Semianillo. | Un conjunto con dos operaciones $\oplus$ y $\otimes$ tales que
+* $\oplus$ es asociativa y conmutativa, con neutro $\bar0$;
+* $\otimes$ es asociativa, con neutro $\bar1$;
+* $\otimes$ se distribuye sobre $\oplus$: $\ a\otimes(b\oplus c)=(a\otimes b)\oplus(a\otimes c)$, y también del otro lado.
+No se pide poder restar ni dividir.
+@/
+@ La receta. | En cualquier semianillo, con $a_1(j)=\psi_1(s_0,j)$ y $\displaystyle a_k(j)=\bigoplus_i a_{k-1}(i)\otimes\psi_k(i,j)$, se cumple
+= \bigoplus_ja_K(j)=\bigoplus_{\text{historias }\s}\ \psi_1(s_0,s_1)\otimes\psi_2(s_1,s_2)\otimes\cdots\otimes\psi_K(s_{K-1},s_K)
+@/
+> Por inducción
++ Lo que guarda cada punto
+$a_k(j)$ es la $\oplus$ de los pesos de todas las historias que llegan a $j$ en el día $k$. Para $k=1$ es la definición.
++ Un día más
+Cada historia que llega a $j$ es una historia que llegó a algún $i$, seguida de la vía $(i,j)$. Al distribuir $\otimes\,\psi_k(i,j)$ sobre todas las que llegaron a $i$ sale justo el término $a_{k-1}(i)\otimes\psi_k(i,j)$. Nunca se usó otra propiedad.
+>/
+| Pregunta | $\oplus$ | $\otimes$ | $\bar0$ | $\bar1$ |
+| ¿cuántas historias hay? | $+$ | $\times$ | 0 | 1 |
+| ¿cuánto pesan todas? | $+$ | $\times$ | 0 | 1 |
+| ¿cuánto pesa la mejor? | $\max$ | $+$ | $-\infty$ | 0 |
+| ¿cuál es el camino más corto? | $\min$ | $+$ | $+\infty$ | 0 |
+| ¿hay algún camino? | o | y | falso | verdadero |
+| máximo suave | $\max_\varepsilon$ | $+$ | $-\infty$ | 0 |
+donde $\max_\varepsilon(a,b)=\varepsilon\log\big(e^{a/\varepsilon}+e^{b/\varepsilon}\big)$. Es asociativo, y la suma se distribuye sobre él: $c+\max_\varepsilon(a,b)=\max_\varepsilon(c+a,\,c+b)$.
+?? ¿Cualquier versión suave del máximo sirve? | No. Hay otras, que veremos en el capítulo 13, que dan respuestas con ceros exactos. Pero no son asociativas: el resultado depende del orden en que se junten los números. Con ellas la receta sigue siendo un programa que se puede derivar, pero ya no es igual a una suma sobre historias completas.
+? En el semianillo $(\min,+)$, ¿cuál es el neutro de $\oplus=\min$? | 0 | $-\infty$ | $+\infty$ | 2 | $\min(a,+\infty)=a$ para toda $a$. | ¿Qué número nunca gana cuando se busca el menor?
+
+## marginales | Las probabilidades son derivadas | Marginales | 10.9.1, 10.9.3 | semianillos, retropropagacion, exponencial
+Tenemos un programa que calcula $A=\log Z$ con un solo recorrido de ida. Para las probabilidades de cada día hacía falta otro recorrido, el de vuelta. **¿Y si solo derivamos el primero?**
+% flujo | El gradiente se reparte por las vías | Primero sube el máximo suave. Luego regresa la derivada de $A$, y se reparte. | ¿Qué es la derivada de $A$ respecto al peso de una vía?
+- De ida | Con el máximo suave se calcula $\X{A}=\log Z$. | Primero el recorrido de ida, con logaritmos. Al final queda una sola cifra, el logaritmo de zeta.
+- Retropropagación | La derivada empieza en 1 y se reparte. Cada día suma 100%. | Ahora la derivamos con retropropagación. Al final hay un uno, y en cada punto se reparte entre las vías que llegaron a él. Son las probabilidades.
+- Se puede comprobar | Se sube un poco el peso de una vía, y $A$ sube en proporción a lo que pasa por ella. | Comprobemos. Si subimos el peso de esta vía, el total sube más o menos en proporción a la probabilidad de pasar por ella.
+- De vuelta a cero | La derivada es la razón entre los dos cambios cuando el empujón es chico. | Mientras más chico el empujón, mejor coinciden los dos números. Eso es una derivada.
+- Bajar la temperatura | El reparto se vuelve una decisión. Queda la historia de Viterbi. | Y si bajamos la temperatura, cada punto deja de repartir y escoge. El gradiente recorre una sola historia, la mejor.
++ Baja la temperatura hasta que cada día tenga más de 95% en un solo clima. | En el límite, el gradiente es una lista de ceros y unos que marca la mejor historia.
+@ Las marginales son el gradiente de $A$. | En una familia exponencial $p_{\btheta}(\s)=\exp(\ip{\btheta}{\phi(\s)}-A(\btheta))$ se tiene $\grad A(\btheta)=\EE[\phi(S)]$. Si $\phi$ es la lista de ceros y unos que marca las vías por las que pasa $\s$, y $\theta_{k,i,j}=\log\psi_k(i,j)$,
+= \Y{\frac{\d A}{\d\theta_{k,i,j}}}=\PP(S_{k-1}=i,\,S_k=j)
+@/
+> Por qué
++ La derivada de $A$ es un promedio
+Es la propiedad de la lección [3.3](#exponencial): $\grad\log\sum_{\s}e^{\ip{\btheta}{\phi(\s)}}=\sum_{\s}\frac{e^{\ip{\btheta}{\phi(\s)}}}Z\,\phi(\s)$.
++ El promedio de un marcador es una probabilidad
+$\EE[\phi(S)]_{k,i,j}=\PP(S_{k-1}=i,S_k=j)\cdot1+(\cdots)\cdot0$.
+>/
+### El regreso, escrito
+En la ida, $a_k(j)=\max_\varepsilon$ sobre $i$ de $\theta_{k,i,j}+a_{k-1}(i)$. La derivada del máximo suave es el softargmax, así que cada punto guarda **un reparto**, $\q_{k,j}=\sam_\varepsilon(\theta_{k,\cdot,j}+\boldsymbol a_{k-1})$. Es una marca suave de «de dónde vino».
+@ Retropropagación en la malla. | Con $\r_K=\sam_\varepsilon(\boldsymbol a_K)$, para $k=K,\dots,2$,
+= \Y{\mu_{k,i,j}}=\Y{r_{k,j}}\,q_{k,j,i},\qquad\Y{r_{k-1,i}}=\sum_j\Y{\mu_{k,i,j}}
+Entonces $\Y{\mu_{k,i,j}}=\frac{\d A}{\d\theta_{k,i,j}}$. Con $\varepsilon=1$, además, $\Y{r_{k,i}}=\PP(S_k=i)=\frac{\alpha_k(i)\,\beta_k(i)}Z$.
+@/
+> Es el mismo algoritmo de antes
++ El reparto, con $\alpha$
+Con $\varepsilon=1$, $a_k=\log\alpha_k$ y $q_{k+1,j,i}=\dfrac{\psi_{k+1}(i,j)\,\alpha_k(i)}{\alpha_{k+1}(j)}$.
++ Se sustituye en el regreso
+$r_{k,i}=\sum_jr_{k+1,j}\,\dfrac{\psi_{k+1}(i,j)\,\alpha_k(i)}{\alpha_{k+1}(j)}$. Al dividir entre $\alpha_k(i)$, los números $b_k(i)=Z\,r_{k,i}/\alpha_k(i)$ cumplen
+= b_k(i)=\sum_j\psi_{k+1}(i,j)\,b_{k+1}(j),\qquad b_K(i)=1
++ Es la recursión de $\beta$
+Por lo tanto $b_k=\beta_k$ y $r_{k,i}=\alpha_k(i)\,\beta_k(i)/Z$.
+>/
+$ marginales | Derivar en lugar de programar el regreso | Solo se escribe el recorrido de ida. `grad` hace lo demás. Completa un paso con el máximo suave.
+! Lo que se gana. | Calcular todas las marginales cuesta lo mismo que calcular $A$, por la regla del modo hacia atrás. Y no hay que demostrar ni programar un segundo algoritmo para cada modelo nuevo: basta con saber calcular $\log Z$.
+?? ¿Qué se obtiene al derivar otra vez? | La hessiana de $A$ es la covarianza de $\phi(S)$. Sus entradas dicen qué tanto cambia la probabilidad de una vía cuando se mueve el peso de otra, es decir, qué tan ligados están dos lugares de la historia. Con productos de hessiana por vector se obtiene al precio de unas cuantas corridas.
+? ¿Cuánto suma $\sum_{i,j}\frac{\d A}{\d\theta_{k,i,j}}$ para un día $k$ fijo? | Depende de $Z$ | 1 | $K$ | 1 | Son las probabilidades de todas las vías entre dos días seguidos. Toda historia usa exactamente una. | ¿Qué son esas derivadas?
+& Red bayesiana | p(\s)=\prod_kp_k(s_k\mid s_{\padres(k)}) | Se muestrea en orden y suma 1 sola.
+& Campo de Markov | p(\s)=\frac1Z\prod_C\psi_C(\s_C) | Calcular $Z$ es el problema.
+& Hacia adelante | \alpha_k(j)=\sum_i\alpha_{k-1}(i)\,\psi_k(i,j)
+& Marginal | \PP(S_k=i)=\frac{\alpha_k(i)\,\beta_k(i)}Z
+& Viterbi | \delta_k(j)=\max_i\delta_{k-1}(i)\,\psi_k(i,j) | Y se guarda de dónde vino.
+& Cualquier semianillo | a_k(j)=\bigoplus_ia_{k-1}(i)\otimes\psi_k(i,j)
+& Derivar es inferir | \frac{\d A}{\d\theta_{k,i,j}}=\PP(S_{k-1}=i,S_k=j) | $A=\log Z$.

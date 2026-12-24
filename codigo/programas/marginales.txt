@@ -1,0 +1,9 @@
+log Z = -4.5389
+probabilidad de cada clima, cada día:
+[[0.575 0.305 0.121]
+ [0.319 0.567 0.114]
+ [0.205 0.402 0.393]
+ [0.166 0.333 0.501]
+ [0.161 0.382 0.457]
+ [0.183 0.616 0.201]]
+la mejor: sol nubes lluvia lluvia lluvia nubes

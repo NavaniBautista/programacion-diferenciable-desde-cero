@@ -160,7 +160,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
    }
    if(zonas)zonas({...S,...destino}).forEach((z,i)=>{
     const b=puestas[i],[W,H,Y]=panelTam(e,z.panel||0),t=b.style;
-    t.left=z.x/W*100+'%';t.top=(z.y-Y)/H*100+'%';
+    b.hidden=!!z.oculta;t.left=z.x/W*100+'%';t.top=(z.y-Y)/H*100+'%';
     if(z.w){t.width=z.w/W*100+'%';t.height=z.h/H*100+'%'}else t.width=2*z.r/W*100+'%';
     if(b.getAttribute('aria-label')!==z.nombre)b.setAttribute('aria-label',z.nombre);
     if('puesta' in z){const v=String(Boolean(z.puesta));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}
