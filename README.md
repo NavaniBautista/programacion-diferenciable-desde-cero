@@ -25,13 +25,13 @@ Sigue los temas y la notación de [*The Elements of Differentiable Programming*]
 
 Son 97 lecciones en 18 capítulos. Cada lección trae
 
-* una figura que se explica en cinco pasos y que se puede tocar. La voz de todas suma una hora,
+* una figura que se explica en cinco pasos, con voz, y que se puede tocar,
 * un reto que se comprueba solo,
 * la definición completa, y la demostración cuando hace falta. Son 92, dobladas para que no estorben,
 * un ejercicio con pista y solución,
 * las palabras nuevas en inglés y en español.
 
-Hay también 38 programas en Python que corren dentro de la página, sin instalar nada. En cada uno falta un renglón, que es el que importa.
+Las explicaciones con voz suman una hora. Hay también 38 programas en Python que corren dentro de la página, sin instalar nada. En cada uno falta un renglón, que es el que importa.
 
 Cada sección del libro tiene su lección, y arriba de cada lección hay un enlace a la página exacta del libro. Solo quedan fuera la introducción editorial y los resúmenes.
 
