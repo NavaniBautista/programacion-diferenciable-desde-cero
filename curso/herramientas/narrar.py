@@ -145,9 +145,10 @@ def main():
             e, m, que, a = min((x for x in tomas if x[0] == limpio), key=lambda x: x[1])
             guarda(a, VOZ / f'{k}.mp3'); indice[k] = [round(len(a) / HZ, 2), huella(t)]
             INDICE.write_text('{\n' + ',\n'.join(f'"{c}":{json.dumps(indice[c])}' for c, _ in pasos if c in indice) + '\n}\n')
-            if e > max(3, .03 * len(sonido(t))): dudas.append(f'{k}: {e} sonidos distintos\n   dice   {t}\n   se oye {que}')
+            if e > max(3, .03 * len(sonido(t))):
+                dudas.append(f'{k}: {e} sonidos distintos\n   dice   {t}\n   se oye {que}'); print('Revisar', dudas[-1], flush=True)
             if n % 10 == 0 or n == len(falta): print(f'{n} de {len(falta)}', flush=True)
-        if dudas: print('\nConviene escuchar estas grabaciones:\n' + '\n'.join(dudas))
+        if dudas: print(f'\nConviene escuchar {len(dudas)} grabaciones: ' + ', '.join(d.split(':')[0] for d in dudas))
     print(f'{sum(v[0] for v in indice.values()) / 60:.1f} minutos, {sum(f.stat().st_size for f in VOZ.glob("*.mp3")) / 1e6:.1f} MB')
     subprocess.run(['node', 'curso/construir.mjs'] + ['--borrador'] * (len(indice) < len(pasos)), cwd=RAIZ, check=True)
 
