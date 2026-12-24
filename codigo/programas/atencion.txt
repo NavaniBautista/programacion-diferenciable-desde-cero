@@ -1,0 +1,9 @@
+pesos con máscara causal:
+[[1.   0.   0.   0.   0.  ]
+ [0.   1.   0.   0.   0.  ]
+ [0.   0.99 0.01 0.   0.  ]
+ [0.01 0.1  0.88 0.01 0.  ]
+ [0.32 0.   0.68 0.   0.  ]]
+cada renglón suma 1: True
+las otras cuatro no cambian: True
+f(PX) = P f(X): True

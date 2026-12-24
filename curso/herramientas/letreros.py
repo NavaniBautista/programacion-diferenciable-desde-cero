@@ -78,7 +78,7 @@ async def main():
     paginas = {f.stem: re.findall(r'<figure class="escena" data-lab="(\w+)"', f.read_text(encoding='utf8')) for f in sorted(DOCS.glob('*.html'))}
     total = cuantas = 0
     async with async_playwright() as p:
-        navegador = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        navegador = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox','--disable-background-networking','--disable-component-update','--disable-sync','--disable-default-apps','--no-first-run','--disable-features=OptimizationHints,MediaRouter,Translate'])
         contexto = await navegador.new_context(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
         await contexto.add_init_script("try{localStorage.setItem('diferenciable:voz','no')}catch{}")
         for hoja, figuras in paginas.items():

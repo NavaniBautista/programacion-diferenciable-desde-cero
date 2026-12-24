@@ -63,8 +63,8 @@ export const laderas=escena({
  controles:[barra('q','Dirección',0,360,2,'T',v=>cifra(v,0)+'°')],sueltos:['a','b'],
  asas:[{nombre:'Punto del terreno',tipo:'X',donde:({a,b})=>[CM().X(a),CM().Y(b)],pon(_,x,y){const [a,b]=CM().de(x,y);return {a:entre(a,-2.1,2.1),b:entre(b,-1.8,1.8)}},tecla:({a,b},dx,dy)=>({a:entre(a+dx*.08,-2.1,2.1),b:entre(b+dy*.08,-1.8,1.8)})}],
  solucion:{a:1.02,b:.55},
- inicio:{a:P0[0],b:P0[1],q:0,m:0,g:0},libre:{m:1,g:1},ajuste:{a:P0[0],b:P0[1],q:0},
- pasos:[{ms:900,a:{m:.001}},{ms:3600,parejo:true,a:{q:360,m:1}},{ms:1500,a:{q:A0,g:1}},{ms:1500,a:{q:A0+90}},{ms:1500,a:{q:A0+180}}],
+ inicio:{a:P0[0],b:P0[1],q:50,m:0,g:0},libre:{m:1,g:1},ajuste:{a:P0[0],b:P0[1],q:0},
+ pasos:[{ms:1100,a:{q:0,m:.001}},{ms:3600,parejo:true,a:{q:360,m:1}},{ms:1500,a:{q:A0,g:1}},{ms:1500,a:{q:A0+90}},{ms:1500,a:{q:A0+180}}],
  dibuja({a,b,q,m,g}){
   const c=CM(),X=c.X(a),Y=c.Y(b),[gx,gy]=gmonte(a,b),v=[Math.cos(q*G),Math.sin(q*G)],D=gx*v[0]+gy*v[1],N=Math.hypot(gx,gy),A=Math.atan2(gy,gx)/G;
   let s=terreno(c,NM)+c.marco();
@@ -162,8 +162,8 @@ const Hv=(l,v)=>{const c=Math.cos(TH),s=Math.sin(TH),u=v[0]*c+v[1]*s,w=-v[0]*s+v
 export const curvatura=escena({
  tam:[700,360],
  controles:[barra('q','Dirección <b><i>v</i></b>',0,180,2,'T',v=>cifra(v,0)+'°'),barra('l','Segunda curvatura λ<sub>2</sub>',-2,2,.1,'R')],
- inicio:{q:0,l:.8,h:0,e:0},libre:{h:1,e:1},ajuste:{q:0,l:.8},
- pasos:[{ms:900,a:{h:.001}},{ms:3000,parejo:true,a:{q:180}},{ms:1800,a:{q:30,h:1,e:.5}},{ms:1600,a:{q:120,e:1}},{ms:2200,a:{l:-1.2}}],
+ inicio:{q:36,l:.8,h:0,e:0},libre:{h:1,e:1},ajuste:{q:0,l:.8},
+ pasos:[{ms:1100,a:{q:0,h:.001}},{ms:3000,parejo:true,a:{q:180}},{ms:1800,a:{q:30,h:1,e:.5}},{ms:1600,a:{q:120,e:1}},{ms:2200,a:{l:-1.2}}],
  dibuja({q,l,h,e}){
   const L=Math.round(l*100)/100,f=formaQ(L),c=relieve('q'+L,f,{x:[-2,2],y:[-2,2],en:[14,16,328,328],n:48}),v=[Math.cos(q*G),Math.sin(q*G)],H=Hv(l,v),k=v[0]*H[0]+v[1]*H[1],o=[c.X(0),c.Y(0)];
   let s=terreno(c,veces(13,i=>-3.6+i*.6))+c.marco();

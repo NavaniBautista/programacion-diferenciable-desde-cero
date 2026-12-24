@@ -24,8 +24,8 @@ const w3=v=>cifra(v);
 export const perillas=escena({
  tam:[680,376],
  controles:[barra('a','w<sub>1</sub>',-2,2,.05,'P',w3),barra('b','w<sub>2</sub>',-2,2,.05,'P',w3),barra('c','w<sub>3</sub>',-2,2,.05,'P',w3)],
- inicio:{a:0,b:0,c:0,e:0,g:0},libre:{e:1,g:1},ajuste:{a:0,b:0,c:0},
- pasos:[{ms:900,a:{e:.001}},{ms:1500,a:{a:1.1}},{ms:1100,a:{e:1}},{ms:1000,a:{g:1}},{ms:4200,parejo:true,a:{a:u=>enRuta(u,0),b:u=>enRuta(u,1),c:u=>enRuta(u,2)}}],
+ inicio:{a:1.6,b:.5,c:-.35,e:0,g:0},libre:{e:1,g:1},ajuste:{a:0,b:0,c:0},
+ pasos:[{ms:1300,a:{a:0,b:0,c:0,e:.001}},{ms:1500,a:{a:1.1}},{ms:1100,a:{e:1}},{ms:1000,a:{g:1}},{ms:4200,parejo:true,a:{a:u=>enRuta(u,0),b:u=>enRuta(u,1),c:u=>enRuta(u,2)}}],
  dibuja({a,b,c,e,g}){
   const w=[a,b,c],G=grad(w),E=error(w);
   let s=perilla(130,62,a,'w_1',G[0],g)+perilla(130,166,b,'w_2',G[1],g)+perilla(130,270,c,'w_3',G[2],g);
@@ -44,15 +44,15 @@ function tiempo(P){const s=10**P/1e6;return s<1e-3?'nada':s<1?cifra(s*1000)+' ms
 export const ciegas=escena({
  tam:[680,356],
  controles:[barra('P','Número de perillas',1,30,1,'P',v=>cifra(v,0))],
- inicio:{P:1,k:0},libre:{k:1},ajuste:{P:4},
- pasos:[{ms:700,a:{P:1.001}},{ms:1300,a:{P:2}},{ms:1300,a:{P:3}},{ms:2600,a:{P:20}},{ms:1200,a:{k:1}}],
- dibuja({P,k}){
+ inicio:{P:1,k:0,r:0},libre:{k:1,r:1},ajuste:{P:4},
+ pasos:[{ms:1500,parejo:true,a:{r:1}},{ms:1300,a:{P:2}},{ms:1300,a:{P:3}},{ms:2600,a:{P:20}},{ms:1200,a:{k:1}}],
+ dibuja({P,k,r}){
   // La cuadrícula: una fila, un cuadro y un cubo de puntos, vistos de lado.
   const d2=fase(P,1,2),d3=fase(P,2,3),mas=fase(P,3.3,4);let s='',v='';
   const cx=54,cy=250,e=19;
   for(let z=9;z>=0;z--)for(let y=0;y<10;y++)for(let x=0;x<10;x++){
    if(z&&d3<=0||y&&d2<=0)continue;if(z&&!(y===9||x===9||z===9))continue;
-   const X=cx+x*e+z*7.4*d3,Y=cy-y*e*d2-z*6.2*d3,o=(z?d3:1)*(y?d2:1);
+   const X=cx+x*e+z*7.4*d3,Y=cy-y*e*d2-z*6.2*d3,o=(z?d3:1)*(y?d2:1)*(.16+.84*entre(r*10.5-x));
    if(o>.02)v+=`<circle cx="${n2(X)}" cy="${n2(Y)}" r="${z?3.6:4.2}" fill="${z?C.P:C.Pt}" stroke="${C.lamina}" stroke-width="1"${o<1?` opacity="${n2(o)}"`:''}/>`;
   }
   s+=op(1-mas*.72,v)+op(mas,rotulo(cx+118,cy-104,'y así con cada',C.Pt,19)+rotulo(cx+118,cy-80,'perilla nueva',C.Pt,19));

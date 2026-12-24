@@ -1,0 +1,6 @@
+paso    1   pérdida 1.5178
+paso   10   pérdida 0.2600
+paso  100   pérdida 0.0550
+paso 1000   pérdida 0.0002
+parámetros: 49
+mayor error en los 60 datos: 0.04

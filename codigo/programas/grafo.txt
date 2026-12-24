@@ -1,0 +1,6 @@
+s3 = 1.6487   usa x1
+s4 = 1.6487   usa x2 s3
+s5 = 2.1487   usa x1 s4
+s6 = 1.4659   usa s5
+s7 = 2.4168   usa s4 s6
+salida: 2.416781
