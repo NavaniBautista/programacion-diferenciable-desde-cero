@@ -1,0 +1,95 @@
+=== Tercera parte. Derivar a través de los programas | Cómo se calculan las derivadas de verdad: hacia adelante, hacia atrás, a través de ecuaciones, del azar y del tiempo.
+# diferencias | 7 | Derivar restando | Diferencias | Q | La manera más directa de calcular una derivada es mover un poco la entrada y ver qué pasa. Sirve para comprobar, pero tiene dos defectos que no se pueden arreglar.
+~ Antes de los métodos buenos conviene conocer el obvio. No hace falta saber qué hay dentro del programa. Basta con **correrlo dos veces**. Este capítulo explica cuánto se equivoca, por qué, y por qué nadie entrena una red así.
+
+## adelante | Mover un poco y restar | Restar | 7.1, 7.2, 7.3, 7.7 | derivada, taylor
+La derivada es un límite. Si en lugar de tomar el límite nos quedamos con una separación pequeña, sale una aproximación. La pregunta es **qué tan buena**.
+% restas | Dos puntos en lugar de uno | La recta naranja pasa por dos puntos de la curva. La verde es la tangente. | ¿Cuánto se equivoca la recta de dos puntos?
+- Mover un poco | Se evalúa el programa en $w$ y en $w+\delta$, y se divide la diferencia entre $\delta$. | Corremos el programa dos veces, en dos puntos cercanos. La pendiente de la recta que los une se parece a la derivada.
+- Comparar | La diferencia con la tangente es el error de truncamiento. | La tangente es la verde. La diferencia entre las dos pendientes es el error.
+- La mitad de la separación | Con $\delta$ a la mitad, el error también baja más o menos a la mitad. | Si acercamos los puntos a la mitad, el error también baja más o menos a la mitad.
+- De los dos lados | Con un punto a cada lado, el error baja a la cuarta parte. | Si tomamos un punto de cada lado, la recta queda casi paralela a la tangente. Ahora, con la mitad de la separación, el error baja a la cuarta parte.
+- Un parámetro a la vez | Para un gradiente con 64 parámetros hacen falta 65 corridas. | Pero esto da una sola derivada. Si hay sesenta y cuatro parámetros, hay que mover cada uno por separado. Con un millón, hay que correr el programa un millón de veces.
++ Con la forma centrada y $\delta$ de al menos 0.3, consigue un error menor que 0.01. | Depende del punto. Donde la tercera derivada es casi cero, la forma centrada casi no se equivoca.
+@ Diferencias finitas. | Para una separación $\T{\delta}>0$,
+= \text{hacia adelante: }\ \frac{f(\w+\delta\v)-f(\w)}{\delta}=\d f(\w)[\v]+O(\delta)
+= \text{centrada: }\ \frac{f(\w+\delta\v)-f(\w-\delta\v)}{2\delta}=\d f(\w)[\v]+O(\delta^2)
+La fórmula hacia atrás usa $f(\w)-f(\w-\delta\v)$ y tiene el mismo error que la primera. $O(\delta^k)$ es una cantidad que, dividida entre $\delta^k$, se queda acotada.
+@/
+> De dónde salen los dos errores
++ Taylor hacia los dos lados
+= f(\w\pm\delta\v)=f(\w)\pm\delta\,\d f(\w)[\v]+\tfrac{\delta^2}2\d^2f(\w)[\v,\v]
+= \phantom{f(\w)}\pm\tfrac{\delta^3}6\d^3f(\w)[\v,\v,\v]+O(\delta^4)
++ Hacia adelante
+Al restar $f(\w)$ y dividir entre $\delta$, lo primero que sobra es $\frac\delta2\d^2f(\w)[\v,\v]$.
++ Centrada
+Al restar las dos expresiones se cancelan todos los términos de grado par. Lo primero que sobra es $\frac{\delta^2}6\d^3f(\w)[\v,\v,\v]$.
+>/
+### El precio
+| | Una dirección | El gradiente completo |
+| hacia adelante o hacia atrás | 2 corridas | $P+1$ |
+| centrada | 2 | $2P$ |
+Cada corrida da **un solo número** sobre cada parámetro. Para un modelo con mil millones de parámetros, un solo gradiente costaría mil millones de corridas.
+! Para qué sí sirve. | Para comprobar que otro cálculo está bien. Se escoge una dirección $\v$ al azar y se compara $\ip{\grad f(\w)}{\v}$ con la diferencia centrada. Son dos corridas, sin importar cuántos parámetros haya. Todos los programas de este curso que calculan un gradiente se comprobaron así.
+?? ¿La forma centrada siempre es mejor? | Casi siempre, si la función es suave. Pero cuesta el doble para un gradiente completo, y en una esquina puede engañar: para $\abs w$ en 0, la centrada da exactamente 0 y la que va hacia adelante da 1. Ninguna avisa que ahí no hay derivada.
+? Una diferencia centrada tiene un error de 0.04 con $\delta=0.2$. ¿Qué error se espera con $\delta=0.1$? | 0.02 | 0.01 | 0.004 | 1 | El error es proporcional a $\delta^2$. A la mitad de $\delta$ le toca la cuarta parte del error. | ¿Qué le pasa a $\delta^2$ cuando $\delta$ se divide entre 2?
+
+## error | Demasiado cerca también es malo | Dos errores | 7.1, 7.4, 7.5 | adelante
+Si el error baja al hacer $\delta$ más chica, hagámosla chiquitita. En una computadora eso es un desastre. Al restar dos números casi iguales **se cancelan justo las cifras que importaban**.
+% precision | Las cifras que se pierden | Arriba, los dos números que se restan. Abajo, el error según $\delta$, medido de verdad en esta página. | ¿Cuál es la mejor separación?
+- El error baja | Al principio, con $\delta$ diez veces menor el error es diez veces menor. | Al hacer la separación más chica, el error baja, como esperábamos. Arriba están los dos números que se restan. En gris, las cifras que tienen iguales.
+- Y luego sube | Cuando casi todas las cifras coinciden, la resta solo conserva unas cuantas. | Pero de pronto empieza a subir. Los dos números ya son casi iguales. Al restarlos se cancelan casi todas las cifras y lo que queda es puro redondeo.
+- El mejor punto | Está donde los dos errores empatan, cerca de $10^{-8}$. | El mejor lugar está en medio, donde los dos errores empatan. Y ni ahí se consigue más de la mitad de las cifras.
+- Centrada | Baja más rápido, así que permite una $\delta$ más grande y llega más abajo. | La forma centrada baja más rápido. No necesita acercarse tanto, y por eso pierde menos cifras.
+- Con cuatro puntos | Con más corridas se cancelan más términos de Taylor. | Con cuatro puntos se cancelan más términos y llega todavía más abajo. Cuesta el doble de corridas.
++ Con la fórmula de 4 puntos, encuentra una $\delta$ con error menor que $10^{-12}$. | Cerca de $10^{-3}$. Mejor lejos y con más puntos que cerca y con pocos.
+@ Los dos errores. | El **truncamiento** es lo que se deja fuera al cortar Taylor. El **redondeo** aparece porque la computadora guarda cada número con unas 16 cifras: $f(\w)$ se calcula con un error de tamaño $\varepsilon\abs{f(\w)}$, con $\varepsilon\approx2.2\times10^{-16}$. Al dividir entre $\delta$, ese error se agranda.
+= \text{error}\ \lesssim\ \underbrace{A\,\delta^p}_{\text{truncamiento}}+\underbrace{B\,\frac{\varepsilon}{\delta}}_{\text{redondeo}}
+@/
+> La mejor separación
++ Se minimiza la suma
+La derivada respecto a $\delta$ es $pA\delta^{p-1}-B\varepsilon/\delta^2=0$, así que $\delta^\star=\big(\frac{B\varepsilon}{pA}\big)^{1/(p+1)}$.
++ Hacia adelante, $p=1$
+$\delta^\star\sim\varepsilon^{1/2}\approx10^{-8}$ y el error es del orden de $10^{-8}$. Se pierde la mitad de las cifras.
++ Centrada, $p=2$
+$\delta^\star\sim\varepsilon^{1/3}\approx10^{-5}$ y el error es del orden de $\varepsilon^{2/3}\approx10^{-11}$.
+>/
+### Más puntos y más derivadas
+Se pueden combinar más evaluaciones, $\frac1\delta\sum_ta_t\,f(\w+t\delta\v)$, y escoger los coeficientes para que se cancelen todos los términos de Taylor que estorban. Para eso hay que resolver un sistema de ecuaciones: $\sum_ta_t=0$, $\sum_tt\,a_t=1$ y $\sum_tt^j\,a_t=0$ para las demás potencias.
+| Se aproxima | Fórmula | Error |
+| $f'$ | $\dfrac{-f(w+2\delta)+8f(w+\delta)-8f(w-\delta)+f(w-2\delta)}{12\,\delta}$ | $O(\delta^4)$ |
+| $f''$ | $\dfrac{f(w+\delta)-2f(w)+f(w-\delta)}{\delta^2}$ | $O(\delta^2)$ |
+| $f''$, solo hacia adelante | $\dfrac{f(w)-2f(w+\delta)+f(w+2\delta)}{\delta^2}$ | $O(\delta)$ |
+?? ¿Y si se usan números con más cifras? | El valle se recorre hacia la izquierda y baja. Con 32 cifras la fórmula hacia adelante llegaría a un error de $10^{-16}$. Pero en aprendizaje profundo se hace lo contrario: se usan números de 8 o hasta 4 cifras para ir más rápido. Con 8 cifras, la mejor diferencia hacia adelante acierta apenas 4.
+? Con $\delta=10^{-14}$, $f(w)\approx1$ y números de 16 cifras, ¿cuántas cifras buenas quedan al restar $f(w+\delta)-f(w)$? | Unas 14 | Unas 2 | 16 | 1 | Los dos números coinciden en unas 14 cifras. Al restarlos sobreviven las últimas 2. | ¿En cuántas cifras coinciden dos números que difieren en $10^{-14}$?
+
+## complejo | Un paso en otra dirección | Paso complejo | 7.6 | error
+El problema es la resta. ¿Se puede medir un cambio sin restar? Sí, con un truco precioso: moverse en una dirección en la que **no había nada**. La dirección imaginaria.
+% complejo | Moverse hacia arriba | A la izquierda, un paso imaginario de tamaño $\delta$. En medio, a dónde lo manda la función. | ¿Cómo se mide un cambio sin hacer una resta?
+- Un paso imaginario | $w$ es real. El paso $i\delta$ sube, y la imagen también. | Todos los números reales están en esta línea. En lugar de movernos sobre ella, subimos un poco. La función también manda ese punto hacia arriba.
+- Cuánto subió | La parte imaginaria es casi $\delta$ por la derivada. | Lo que subió es, casi exactamente, la separación por la derivada. Antes ahí había un cero, así que no hay nada que restar.
+- Con pasos más chicos | El error baja como $\delta^2$. | Con un paso más chico, el parecido mejora.
+- La comparación | La curva verde es el paso complejo. Las otras son las del tema anterior. | Comparemos con las fórmulas de antes. El paso complejo baja igual que la forma centrada.
+- Nunca empeora | Se puede usar $\delta=10^{-14}$ sin perder cifras. | Pero cuando las otras empiezan a subir, esta se queda abajo. Se puede usar un paso tan chico como se quiera.
++ ¿Cuál es la $\delta$ más grande que da un error menor que $10^{-10}$? | Alrededor de $10^{-4}$. De ahí para abajo todas funcionan.
+@ Paso complejo. | Si $f$ se puede evaluar en números complejos y es analítica,
+= \d f(\w)[\v]=\frac{\operatorname{Im}f(\w+i\delta\v)}{\delta}+O(\delta^2)
+@/
+> Otra vez Taylor
++ Un paso $i\delta$
+Las potencias de $i$ se turnan: $i^2=-1$, $i^3=-i$. Entonces
+= f(\w+i\delta\v)=f(\w)+i\delta\,\d f(\w)[\v]-\tfrac{\delta^2}2\d^2f(\w)[\v,\v]
+= \phantom{f(\w)}-i\tfrac{\delta^3}6\d^3f(\w)[\v,\v,\v]+\cdots
++ Se separan las partes
+Los términos pares quedan en la parte real y los impares en la imaginaria. Al dividir la parte imaginaria entre $\delta$ queda $\d f(\w)[\v]-\frac{\delta^2}6\d^3f(\w)[\v,\v,\v]+\cdots$.
+>/
+$ diferencias | El error de tres métodos | Completa el paso complejo. La tabla muestra el tamaño del error para cada separación. Un 0 quiere decir que acertó todas las cifras.
+### Lo que anuncia
+Aquí el valor y su derivada viajan juntos en un solo número: uno en la parte real y otro en la imaginaria. Si en lugar de $i$, con $i^2=-1$, se usa un símbolo $\varepsilon$ con $\varepsilon^2=0$, el término de error **desaparece por completo**. Esa es la idea del próximo capítulo.
+!! Cuándo falla. | Todas las operaciones del programa tienen que aceptar números complejos y ser analíticas. El valor absoluto, el máximo, la conjugación y las comparaciones no lo son. Y sigue haciendo falta una corrida por cada parámetro.
+?? ¿Por qué la parte imaginaria se calcula sin perder cifras aunque $\delta=10^{-14}$? | Porque un número de punto flotante guarda sus 16 cifras sin importar qué tan pequeño sea. La parte real vale 1.3 y la imaginaria, $7\times10^{-15}$, pero se guardan por separado, cada una con sus cifras. Lo que destruye cifras es sumar o restar números de tamaños muy distintos, y aquí nunca se mezclan.
+? Para $f(z)=z^2$, ¿cuánto da el paso complejo en $w$ con cualquier $\delta$? | $2w$ exacto | $2w+\delta$ | $2w-\delta^2$ | 0 | $(w+i\delta)^2=w^2-\delta^2+2iw\delta$. La parte imaginaria entre $\delta$ es exactamente $2w$, porque la tercera derivada de $z^2$ es cero. | Desarrolla $(w+i\delta)^2$.
+& Hacia adelante | \frac{f(\w+\delta\v)-f(\w)}{\delta} | Error $O(\delta)$.
+& Centrada | \frac{f(\w+\delta\v)-f(\w-\delta\v)}{2\delta} | Error $O(\delta^2)$.
+& El balance | \text{error}\lesssim A\,\delta^p+B\,\varepsilon/\delta,\qquad\delta^\star\sim\varepsilon^{1/(p+1)}
+& Paso complejo | \operatorname{Im}f(\w+i\delta\v)/\delta | Sin restas.

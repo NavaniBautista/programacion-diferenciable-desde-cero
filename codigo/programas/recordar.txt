@@ -1,0 +1,3 @@
+todo     derivada 1.133713 63 llamadas, 64 guardados
+mitades  derivada 1.133713 192 llamadas, 6 guardados
+K/2 log2 K = 192

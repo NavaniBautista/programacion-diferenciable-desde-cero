@@ -1,0 +1,3 @@
+valor 1.817016   derivada 2.331873
+a mano: 2.331873
+derivada 14.107192   con diferencias 14.107192

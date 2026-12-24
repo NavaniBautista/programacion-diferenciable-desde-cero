@@ -1,0 +1,236 @@
+# automatica | 8 | Diferenciación automática | Automática | Y | Las derivadas exactas de un programa, calculadas por otro programa, al precio de unas cuantas corridas. Este es el corazón del curso.
+~ No es derivar fórmulas con reglas de escuela, que explotan de tamaño. Tampoco es aproximar con restas. Es algo más simple y más poderoso: **cada operación sabe derivarse a sí misma**, y la regla de la cadena las conecta. Lo único que hay que decidir es en qué orden.
+
+## modo-adelante | Cada valor viaja con su tangente | Hacia adelante | 8.1.1 | jvp-vjp, cadena, graficas
+Queremos saber cómo cambia la salida si la entrada se mueve en una dirección $\T{\v}$. Lo haremos sin esperar al final: en cada paso del programa se calcula el valor **y también cuánto cambia**.
+% duales | Dos números por paso | Arriba, el programa. Abajo, cómo se mueve cada valor. | ¿Se puede derivar un programa mientras corre?
+- Una pareja | La entrada lleva pegada la dirección en la que se mueve. | Empezamos con una pareja. El valor de la entrada, en azul, y en naranja la dirección en la que la vamos a mover.
+- La primera operación | Calcula el valor nuevo. Su derivada, $2w$, multiplica a la tangente. | La primera operación eleva al cuadrado. Al mismo tiempo, su derivada multiplica a la tangente. Usa el mismo valor que ya tenía a la mano.
+- Las demás | Cada operación hace su parte. Al final está el JVP. | Cada operación hace lo mismo con la pareja que recibe. Cuando el programa termina, la derivada también está lista.
+- Casi no usa memoria | Al calcular una pareja, la anterior ya se puede olvidar. | Y no hay que guardar nada. Al calcular una pareja, la anterior ya no hace falta.
+- Otra dirección | Con $\T{v}=2$, todas las tangentes se duplican. | Si duplicamos la dirección de entrada, todas las tangentes se duplican. La derivada es lineal en la dirección.
++ Sin poner $v$ en cero, encuentra un $w$ con el que la salida no cambie. | En $w=\sqrt{\pi/2}\approx1.25$. Un solo factor en cero detiene todo lo que viene después.
+@ Modo hacia adelante. | Para la cadena $\s_k=f_k(\s_{k-1})$ y una dirección $\T{\v}$,
+= \T{\t_0}=\v,\qquad\T{\t_k}=\d f_k(\s_{k-1})[\T{\t_{k-1}}]\ \text{ para }k=1,\dots,K,\qquad\d f(\s_0)[\T{\v}]=\T{\t_K}
+Se calcula junto con los $\s_k$. Cuesta más o menos lo mismo que correr el programa dos veces, y usa el doble de memoria.
+@/
+### Números duales
+Hay una manera elegante de escribirlo. Se inventa un símbolo $\varepsilon$ que cumple $\varepsilon^2=0$ y se guarda la pareja como un solo número, $s+\varepsilon t$. Entonces la aritmética deriva sola.
+= (s_1+\varepsilon t_1)(s_2+\varepsilon t_2)=s_1s_2+\varepsilon\,(t_1s_2+s_1t_2),\qquad f(s+\varepsilon t)=f(s)+\varepsilon\,f'(s)\,t
+La primera es la regla del producto. La segunda es Taylor, que se corta exactamente en el segundo término porque $\varepsilon^2=0$. Compáralo con el paso complejo de la lección [7.3](#complejo): ahí el error venía de que $i^2=-1$.
+$ duales | Tu primera diferenciación automática | Una clase con dos números y tres operaciones basta para derivar programas con ciclos y condiciones. Completa el producto.
+! Es exacta. | No hay ninguna $\delta$ que escoger ni error de truncamiento. El resultado tiene las mismas cifras correctas que el valor del programa.
+?? ¿Cuántas corridas hacen falta para el gradiente de una función con un millón de entradas? | Un millón. Cada corrida contesta una sola pregunta: cómo cambia la salida en **una** dirección. Es la misma limitación de las diferencias finitas, solo que sin error. Por eso hace falta el modo hacia atrás.
+? ¿Cuánto vale la tangente de $s_1\cdot s_2$ si $s_1=3$, $t_1=1$, $s_2=4$ y $t_2=2$? | 2 | 10 | 14 | 1 | $t_1s_2+s_1t_2=1\cdot4+3\cdot2=10$. | Usa la regla del producto.
+
+## modo-atras | De regreso, con lo que se guardó | Hacia atrás | 8.1.2 | modo-adelante
+La pregunta que de verdad importa al entrenar es otra: hay **una** salida, el error, y millones de entradas. Conviene empezar por la salida y preguntar **de qué depende**. El precio es que hay que acordarse de todo.
+% regreso | La memoria sube y baja | A la ida se calculan los valores y se guardan. Al regreso se usan, en orden contrario. | ¿Por qué entrenar una red gasta tanta memoria?
+- De ida | Cada operación guarda el valor que recibió. | Primero corremos el programa hacia adelante. Cada operación guarda el valor que le llegó, porque lo va a necesitar.
+- La memoria se llena | Al llegar a la salida están guardados todos los valores intermedios. | Al llegar al final, la memoria está llena. Hay un valor guardado por cada operación.
+- Empezar por el final | La cotangente de la salida es 1. La última operación la multiplica por su derivada. | Ahora se empieza por la salida, con un uno. La última operación saca su valor guardado, calcula su derivada y multiplica.
+- Todo el regreso | Cada paso usa un valor guardado y lo suelta. | Y así, de regreso. Cada operación usa su valor y ya lo puede soltar. La memoria se va vaciando.
+- La derivada completa | Cuando se llega a la entrada, $\Y{r_0}$ es la derivada. | Al llegar a la entrada tenemos la derivada completa. Es el mismo número que da el modo hacia adelante, calculado en el orden contrario.
++ Lleva el recorrido al instante en el que hay más valores guardados. | Justo al terminar la ida. Mientras más larga la cadena, más memoria.
+@ Modo hacia atrás. | Para la cadena $\s_k=f_k(\s_{k-1})$ y una cotangente $\Y{\u}$, primero se calculan y guardan $\s_0,\dots,\s_{K-1}$. Después,
+= \Y{\r_K}=\u,\qquad\Y{\r_{k-1}}=\d f_k(\s_{k-1})^*[\Y{\r_k}]\ \text{ para }k=K,\dots,1
+= \d f(\s_0)^*[\Y{\u}]=\Y{\r_0}
+@/
+Es la regla de la cadena para adjuntas: $\d f(\s_0)^*=\d f_1(\s_0)^*\circ\cdots\circ\d f_K(\s_{K-1})^*$. La última función es la primera en actuar, y para eso necesita $\s_{K-1}$, que solo se conoce después de la ida.
+| | Hacia adelante | Hacia atrás |
+| calcula | $\d f(\s_0)[\T{\v}]$, un JVP | $\d f(\s_0)^*[\Y{\u}]$, un VJP |
+| orden | el del programa | el contrario |
+| operaciones | unas 2 corridas | unas 2 o 3 corridas |
+| memoria | la de una pareja | crece con el largo $K$ |
+| de una pasada sale | una columna de la jacobiana | un renglón |
+### Separar la ida de la vuelta
+Una vez guardados los $\s_k$, se puede regresar muchas veces con cotangentes distintas sin repetir la ida. Las bibliotecas aprovechan esto: calcular `vjp(f, w)` corre el programa y devuelve **una función** que trae adentro los valores guardados y espera una $\Y{\u}$.
+?? ¿Todas las operaciones necesitan guardar su entrada? | No. Una suma tiene derivada 1 sin importar los valores, y no guarda nada. La exponencial puede guardar su salida en lugar de su entrada, porque son la misma derivada. $\relu$ solo necesita un sí o no por cada entrada. Las bibliotecas bien hechas usan estos ahorros.
+? En una red de 100 capas iguales, ¿cuánta más memoria usa el modo hacia atrás que solo correr la red? | El doble | Unas 100 veces más | La misma | 1 | Hay que guardar los valores intermedios de las 100 capas. Para solo correrla basta con el de la capa actual. | ¿Cuántos valores hay guardados al terminar la ida?
+
+## costo | ¿Por qué lado conviene empezar? | El costo | 8.1.3 | modo-atras
+La jacobiana de una cadena es un producto de matrices. El resultado no depende de por dónde se empiece a multiplicar, pero **el trabajo sí**.
+% productos | Un producto en dos órdenes | Las cuatro jacobianas de una cadena, dibujadas a escala. | ¿Cuánto cuesta la jacobiana completa en cada modo?
+- Un producto de matrices | $\d f=\d f_4\,\d f_3\,\d f_2\,\d f_1$. El ancho es el número de entradas y el alto, el de salidas. | La jacobiana de una cadena es el producto de las jacobianas de cada paso. El ancho de la última es el número de entradas. El alto de la primera, el número de salidas.
+- Por columnas | El modo hacia adelante manda una columna a la vez, de derecha a izquierda. | El modo hacia adelante empieza por la derecha y lleva una columna a la vez. Hace falta una pasada por cada entrada.
+- Por renglones | El modo hacia atrás manda un renglón a la vez, de izquierda a derecha. | El modo hacia atrás empieza por la izquierda y lleva un renglón a la vez. Hace falta una pasada por cada salida.
+- Una sola salida | Un renglón es todo. Es el caso de cualquier función de pérdida. | Si hay una sola salida, un renglón es todo. Una pasada basta, sin importar cuántas entradas haya. Este es el caso cuando se entrena.
+- Una sola entrada | Entonces conviene el modo hacia adelante. | Si hay una sola entrada y muchas salidas, es al revés. Conviene ir hacia adelante.
++ Encuentra tamaños con los que los dos modos cuesten lo mismo. | Cuando hay tantas entradas como salidas. Si son pocas entradas, hacia adelante. Si son pocas salidas, hacia atrás.
+@ Costo de la jacobiana completa. | Sea $f\colon\RR^D\to\RR^M$ una cadena de $K$ pasos con estados intermedios de tamaño $D$.
+@/
+| | Hacia adelante | Hacia atrás |
+| pasadas | $D$ | $M$ |
+| operaciones | $O(MD^2+KD^3)$ | $O(M^2D+KMD^2)$ |
+| memoria | $O(\max(D,M))$ | $O(KD+M)$ |
+El caso $M=1$ es el que sostiene al aprendizaje profundo: el gradiente completo sale con **una sola pasada hacia atrás**.
+?? ¿Se puede empezar por en medio? | Sí, y a veces es lo óptimo. Encontrar el orden más barato para un producto de matrices de distintos tamaños es un problema clásico que se resuelve con programación dinámica. Para una gráfica de cómputo cualquiera, encontrar la mejor manera de acumular la jacobiana es un problema NP-completo.
+? $f\colon\RR^{10}\to\RR^{10\,000}$. Para la jacobiana completa, ¿qué modo conviene? | Hacia adelante, con 10 pasadas | Hacia atrás, con 10 000 pasadas | Da lo mismo | 0 | Hay una columna por entrada. Son 10 pasadas contra 10 000. | ¿Hay menos columnas o menos renglones?
+
+## retropropagacion | Retropropagación | Retropropagación | 8.2 | modo-atras, capas, entropia
+En una red, cada capa recibe dos cosas: lo que viene de la capa anterior y **sus propios parámetros**. Al regresar, cada capa contesta dos cosas: qué mandarle a la capa anterior y **cómo corregir sus parámetros**. Eso es todo.
+% retropropaga | Los números de una red pequeña | Dos entradas, tres neuronas y una salida. Todos los números son de verdad. | ¿Cómo sabe cada peso cuánto tiene que cambiar?
+- La ida | Cada capa multiplica por su matriz. La primera además aplica $\tanh$. | Primero la ida. La entrada pasa por la primera matriz, luego por la tangente hiperbólica, y después por la segunda matriz.
+- El error | La red contestó 1.53 y debía contestar 0.30. La diferencia empieza el regreso. | La salida se compara con la meta. De ahí sale la pérdida, y su derivada es simplemente la diferencia. Con ella empieza el regreso.
+- Dos respuestas | La capa 2 contesta $\Y{\r_1}$ para la capa anterior y $\Y{\g_2}$ para sus pesos. | La segunda capa contesta dos cosas. Una lista que le manda a la capa anterior. Y una matriz del tamaño de sus pesos, que dice cuánto influyó cada uno.
+- La primera capa | Hace lo mismo con lo que le llegó. | La primera capa hace lo mismo con lo que recibió. Ya tenemos el gradiente de todos los pesos con un solo regreso.
+- Corregir | A cada peso se le resta un poco de su gradiente. La pérdida baja. | Por último, a cada peso se le resta una parte de su gradiente. Se vuelve a calcular la salida, y la pérdida bajó.
++ Encuentra un tamaño de paso que deje la pérdida casi en cero. | Cerca de 0.6. Con un paso más grande se pasa de largo y el error vuelve a subir.
+@ Retropropagación. | Para una red $\s_k=f_k(\s_{k-1},\P{\w_k})$ con pérdida $\ell(\s_K;\y)$, se hace la ida guardando los $\s_k$, y luego
+= \Y{\r_K}=\grad\ell(\s_K;\y),\qquad(\Y{\r_{k-1}},\Y{\g_k})=\d f_k(\s_{k-1},\P{\w_k})^*[\Y{\r_k}]\ \text{ para }k=K,\dots,1
+El gradiente es $\grad_{\w}L=(\Y{\g_1},\dots,\Y{\g_K})$.
+@/
+> En una capa $\s_k=a(\W_k\s_{k-1}+\b_k)$
++ Primero la activación
+Con $\q=a'(\W_k\s_{k-1}+\b_k)\odot\r_k$ se regresa a través de $a$, porque su jacobiana es diagonal.
++ Después la función afín
+Como la adjunta de $\V\mapsto\V\s$ es $\q\mapsto\q\s\tp$ (lección [2.5](#jvp-vjp)),
+= \Y{\r_{k-1}}=\W_k\tp\q,\qquad\Y{\G_k}=\q\,\s_{k-1}\tp,\qquad\Y{\g_k^{\b}}=\q
+>/
+Mira la segunda fórmula. El gradiente de un peso es **lo que entró por él multiplicado por la culpa de la neurona a la que llega**. Si la entrada fue cero, ese peso no tuvo nada que ver y no se corrige.
+: ¿Y $\r_0$? | Es el gradiente respecto a la entrada $\x$. Para entrenar no hace falta. Sirve para saber qué partes de una imagen influyeron más en la respuesta.
+?? Si todos los pesos de una capa empiezan iguales, ¿qué pasa? | Todas las neuronas de esa capa calculan lo mismo y reciben el mismo gradiente. Se corrigen igual y siguen iguales para siempre, como si hubiera una sola. Por eso los pesos se inicializan al azar.
+? Una capa recibe $\s=(2,0)$ y a su única neurona le llega $q=3$. ¿Cuál es el gradiente de sus dos pesos? | $(6,0)$ | $(3,3)$ | $(2,0)$ | 0 | $q\,\s\tp=3\cdot(2,0)=(6,0)$. El segundo peso no participó porque su entrada fue cero. | Es el producto de $q$ por cada entrada.
+
+## grafica-atras | Cuando los caminos se juntan | En una gráfica | 8.3 | modo-atras, graficas
+En un programa cualquiera, un mismo valor puede usarse varias veces. Entonces le llega cotangente de varios lados y **hay que esperar a tenerlas todas** antes de seguir.
+% repartir | Todas las respuestas que le tocan | Es el programa de la lección 4.1, ahora de regreso. | ¿Qué hace un nodo que se usó dos veces?
+- El último nodo | La cotangente de la salida es 1. | Este es el mismo programa del capítulo cuatro. Los valores ya están calculados. Empezamos por la salida, con un uno.
+- Hacia atrás | Cada nodo multiplica por sus derivadas y reparte a sus padres. | Cada nodo multiplica lo que recibió por sus derivadas, y le manda a cada padre lo que le toca.
+- Esperar a todos | El nodo $s_4$ se usó en dos operaciones. Recibe de las dos y suma. | Este nodo se usó dos veces, así que le llega de dos lados. No puede seguir hasta tener las dos partes. Luego las suma.
+- Hasta las entradas | A $x_1$ también le llega de dos lados. | Con la suma ya puede seguir. A la primera entrada también le llega por dos caminos.
+- Todo el gradiente | Cada flecha se recorrió una vez a la ida y otra al regreso. | Cada flecha se recorrió una vez de ida y una de regreso. Con eso salieron todas las derivadas.
++ Pulsa los nodos en un orden que permita regresar el gradiente completo. | Es un orden topológico leído al revés. Es exactamente lo que hace `loss.backward()`.
+@ Modo hacia atrás en una gráfica. | Con los nodos en orden topológico, se hace la ida y luego se empieza con $\Y{\r_K}=\u$ y los demás $\Y{\r_k}=\zero$. Para $k=K,\dots,1$, si los padres de $k$ son $i_1,\dots,i_p$,
+= (\Y{\q_1},\dots,\Y{\q_p})=\d f_k(\s_{i_1},\dots,\s_{i_p})^*[\Y{\r_k}],\qquad\Y{\r_{i_j}}\leftarrow\Y{\r_{i_j}}+\Y{\q_j}
+Al terminar, $\Y{\r_0}=\d f(\s_0)^*[\u]$.
+@/
+> Por qué se suma y por qué el orden importa
++ Usar dos veces es copiar
+Si $\s$ se usa en $c$ lugares, se puede pensar que primero se hacen $c$ copias, $\operatorname{dup}(\s)=(\s,\dots,\s)$, y que cada uso toma la suya.
++ La adjunta de copiar es sumar
+$\ip{(\u_1,\dots,\u_c)}{\operatorname{dup}(\v)}=\sum_j\ip{\u_j}{\v}=\ip{\sum_j\u_j}{\v}$, así que $\operatorname{dup}^*[\u_1,\dots,\u_c]=\sum_j\u_j$.
++ El orden
+Al recorrer los nodos al revés, todos los hijos de $k$ se procesan antes que $k$. Cuando toca su turno, $\r_k$ ya está completo.
+>/
+### Lo que cuesta
+Hacia adelante, la tangente de cada nodo es la suma de lo que llega de sus padres, $\T{\t_k}=\sum_j\d_jf_k(\cdot)[\T{\t_{i_j}}]$. Hacia atrás, cada flecha se recorre una vez. En los dos casos el trabajo es proporcional al del programa.
+@ Teorema de Baur y Strassen. | Sea $f\colon\RR^P\to\RR$ un polinomio y $S(f)$ el menor número de aristas de un circuito de sumas y productos que lo calcula. Entonces
+= S(\grad f)\le5\,S(f)
+@/
+**No importa cuánto valga $P$.** Calcular un millón de derivadas parciales cuesta a lo más unas cuantas veces lo que cuesta calcular la función. Para programas con más operaciones que sumas y productos vale un resultado parecido.
+?? ¿Qué pasaría si $s_4$ mandara su parte dos veces, una por cada cotangente que recibe, en lugar de esperar? | El resultado sería el mismo, porque todo es lineal. Pero el trabajo de atrás se haría dos veces. En una gráfica profunda en la que cada nodo se usa dos veces, el trabajo se duplicaría en cada nivel y crecería como $2^K$. Esperar y sumar es lo que evita esa explosión.
+? Un nodo $\s$ tiene tres hijos y le llegan $\u_1$, $\u_2$ y $\u_3$. ¿Cuántas veces se llama a su VJP? | 3 | 1 | 6 | 1 | Una sola, con $\u_1+\u_2+\u_3$, después de recibir las tres. | Primero se suma y luego se manda.
+
+## biblioteca | Una biblioteca en treinta líneas | Una biblioteca | 8.4 | grafica-atras
+¿Cómo le hace una biblioteca para derivar un programa que tú escribiste y ella no conoce? **Anotando**. Cada operación escribe un renglón en una cinta, y al final se lee la cinta de abajo hacia arriba.
+% cinta | La cinta | Cada operación anota su valor, de quién salió y con qué derivada. | ¿Qué tiene que recordar una computadora para poder derivar?
+- Correr y anotar | Mientras el programa corre, cada operación agrega un renglón. | El programa corre normal. Pero cada operación, además de calcular, anota un renglón: cuánto dio y de quiénes salió.
+- Las derivadas locales | Cada operación conoce las suyas. La del producto son los factores volteados. | También anota sus derivadas. Son muy sencillas, porque cada operación solo se deriva a sí misma.
+- De abajo hacia arriba | El último renglón recibe un 1 y reparte a sus padres. | Ahora se lee al revés. El último renglón empieza con un uno y les reparte a sus padres.
+- Cada renglón reparte | Multiplica su cotangente por sus derivadas. | Cada renglón multiplica lo que tiene por sus derivadas, y se lo manda a los de arriba.
+- Se acumula | A $x_1$ le llega de dos renglones. | A la primera entrada le llegó de dos renglones, porque se usó dos veces. Se suma y listo.
++ Encuentra entradas con las que $\partial y/\partial x_1$ sea cero. | Hace falta que $x_2=-\cos x_1$.
+Una biblioteca de este tipo tiene tres piezas.
+* **Primitivas.** Un conjunto de operaciones básicas, cada una con su JVP y su VJP escritos por alguien. Algunas podrían armarse con otras, como $\LSE$, pero se incluyen porque así son más precisas y más rápidas.
+* **Composición.** Cualquier función hecha con primitivas también se puede derivar. No hay que registrarla.
+* **Derivar lo derivado.** Si los VJP están escritos con las mismas primitivas, también se pueden derivar, y salen segundas derivadas.
+| Primitiva | JVP | VJP |
+| $\W\mapsto\W\bX$ | $\V\bX$ | $\U\bX\tp$ |
+| $\s\mapsto a(\s)$ entrada por entrada | $a'(\s)\odot\t$ | $a'(\s)\odot\r$ |
+| $(\s_1,\s_2)\mapsto\s_1\odot\s_2$ | $\t_1\odot\s_2+\s_1\odot\t_2$ | $(\s_2\odot\r,\ \s_1\odot\r)$ |
+| $\s\mapsto\sum_is_i$ | $\sum_it_i$ | $r\,\one$ |
+| $\s\mapsto\sam(\s)=\bpi$ | $\bpi\odot(\t-\ip{\bpi}{\t}\one)$ | $\bpi\odot(\r-\ip{\bpi}{\r}\one)$ |
+### ¿Hay que escribir las dos reglas?
+No hace falta. Un VJP es una función **lineal** de $\Y{\u}$. La adjunta de una función lineal $l$ se puede obtener derivándola: como $l$ es su propia derivada, $l^*=\d l(\cdot)^*$. Entonces, si ya se tienen los VJP, un JVP sale de aplicarle un VJP a otro VJP.
+= \d f(\s)[\T{\v}]=\d\big(\u\mapsto\d f(\s)^*[\u]\big)(\zero)^*[\T{\v}]
+En el otro sentido también se puede, y es lo que hace JAX: solo pide los JVP y **transpone** programas lineales de manera automática.
+$ cinta | Escribe tu propia biblioteca | Es una biblioteca de verdad, con el modo hacia atrás completo. Te tocan las dos líneas más importantes: las derivadas de un producto y la acumulación.
+La biblioteca `deriva` que usan los demás programas de este curso está hecha con la misma idea, con arreglos de NumPy y los dos modos. Su código está en el repositorio.
+?? Si el programa tiene un `if`, ¿qué queda en la cinta? | Solo la rama que se ejecutó. La cinta no sabe que había otra. Por eso la derivada que sale es la de esa rama, y la condición no recibe nada, como en la lección [5.4](#si-no). Si se corre otra vez con otros datos, la cinta puede ser distinta.
+? La operación $y=x_1/x_2$ se agrega como primitiva. ¿Cuáles son sus derivadas locales? | $x_2$ y $x_1$ | $1/x_2$ y $-x_1/x_2^2$ | $1/x_2$ y $1/x_1$ | 1 | Son $\partial_{x_1}(x_1/x_2)=1/x_2$ y $\partial_{x_2}(x_1/x_2)=-x_1/x_2^2$. | Deriva respecto a cada entrada dejando fija la otra.
+
+## recordar | Recordar o volver a calcular | Memoria | 8.5 | modo-atras
+El modo hacia atrás necesita los valores intermedios, y a veces no caben. Pero un valor que no se guardó **se puede volver a calcular**. Se trata de cambiar memoria por tiempo, y hay maneras muy buenas y muy malas de hacerlo.
+% guardar | Cuatro maneras de regresar | Azul es calcular, dorado es tener guardado y rosa es regresar. El tiempo avanza hacia la derecha. | ¿Cuánto cuesta ahorrar memoria?
+- Guardar todo | Se sube una vez y se baja una vez. Pide 8 valores guardados. | Si guardamos todo, se sube una vez y se baja una vez. Es lo más rápido, pero cada raya dorada es un valor ocupando memoria.
+- No guardar nada | Para cada paso de regreso se empieza otra vez desde el principio. | El otro extremo es no guardar. Para cada paso de regreso hay que volver a empezar. Usa muy poca memoria, y muchísimo tiempo.
+- Partir a la mitad | Se guarda el punto de en medio, se resuelve la segunda mitad y luego la primera. | Una idea mejor es guardar la mitad. Se resuelve la segunda mitad empezando desde ahí, y luego la primera. Y cada mitad se parte de la misma manera.
+- El mejor plan | Con 3 lugares de memoria, este plan hace la menor cantidad posible de llamadas. | Si sabemos cuánta memoria hay, se puede calcular el mejor plan de todos. Los cortes no quedan exactamente a la mitad.
+- Una cadena más larga | Con 16 pasos y los mismos 3 lugares, apenas se duplica el trabajo de la ida. | Con una cadena del doble de largo y la misma memoria, sigue siendo barato. Con un poco de memoria se ahorra muchísimo tiempo.
++ Con 16 pasos y 4 lugares de memoria, encuentra el plan con menos llamadas. | Son 27, contra 15 si se guardan los 16 valores.
+@ Los dos extremos. | Para una cadena de $K$ pasos, sea $C$ el número de llamadas a las $f_k$ y $M$ el número de valores guardados.
+@/
+| Estrategia | Llamadas $C$ | Memoria $M$ |
+| guardar todo | $K-1$ | $K$ |
+| guardar solo la entrada | $\frac{K(K-1)}2$ | 1 |
+| partir a la mitad | $\frac K2\log_2K$ | $\log_2K$ |
+> La cuenta de partir a la mitad, cuando $K$ es potencia de 2
++ El trabajo
+Llegar a la mitad cuesta $\frac K2$ llamadas y luego hay dos problemas de tamaño $\frac K2$. Entonces $C(K)=\frac K2+2\,C(\frac K2)$ con $C(1)=0$.
++ Se resuelve
+En cada nivel se gastan $\frac K2$ llamadas en total, y hay $\log_2K$ niveles.
++ La memoria
+Al bajar a la segunda mitad se conserva un valor más. Al pasar a la primera, el valor de en medio ya no hace falta. Nunca hay más de $\log_2K$ guardados.
+>/
+@ El plan óptimo. | Con $s$ lugares de memoria, el menor número de llamadas $C^\star(k,s)$ para una cadena de $k$ pasos cumple
+= C^\star(k,s)=\min_{1\le l\le k-1}\big\{\,l+C^\star(k-l,\,s-1)+C^\star(l,\,s)\,\big\}
+con $C^\star(1,s)=0$ y $C^\star(k,1)=\frac{k(k-1)}2$.
+@/
+Los tres sumandos son avanzar hasta el corte, resolver lo que sigue con un lugar menos, y resolver lo de antes con todos los lugares. Se llena una tabla y se recuerda el mejor corte. También existe una fórmula directa, y versiones para cuando no se sabe de antemano cuántos pasos habrá.
+$ recordar | Ahorrar memoria partiendo a la mitad | Con 64 pasos, compara guardar todo con partir a la mitad. Completa el orden en el que se resuelven las dos mitades.
+?? ¿Por qué se resuelve primero la segunda mitad? | Porque el regreso empieza por el final. Para jalar a través de la primera mitad hace falta la cotangente que sale de la segunda. A la ida se va en un sentido y al regreso en el otro, y ese cruce es lo que obliga a guardar o a repetir.
+? Una cadena de 1024 pasos se parte a la mitad de manera recursiva. ¿Cuántos valores se guardan a la vez? | 1024 | 512 | 10 | 2 | $\log_2 1024=10$. El precio son $512\cdot10=5120$ llamadas en lugar de 1023, unas 5 veces más. | ¿Cuántas veces se puede partir 1024 a la mitad?
+
+## reversibles | Capas que se deshacen | Reversibles | 8.6 | recordar
+Hay una tercera opción además de guardar o repetir: **deshacer**. Si de la salida de una capa se puede recuperar su entrada, no hay nada que guardar. Se puede regresar con las manos vacías.
+% reversible | Ida y vuelta | 105 puntos pasan por ocho capas y luego se intenta regresarlos. | ¿Cuándo se puede deshacer lo que hizo una red?
+- Ocho capas | Cada capa desliza los puntos en una dirección. | Esta figura está hecha de puntos. Cada capa los desliza un poco, primero hacia un lado y luego hacia arriba. Después de ocho capas ya no se reconoce.
+- Sin guardar nada | Solo se conserva el resultado final. | No guardamos ninguno de los pasos intermedios. Solo tenemos el resultado final.
+- De regreso | Cada deslizamiento se deshace con una resta. La figura vuelve intacta. | Pero cada capa se puede deshacer. Donde sumó, ahora resta. Y la figura vuelve a aparecer, completa.
+- Capas que recortan | Si una capa aplica un recorte como $\relu$, algunos puntos quedan aplastados. | Ahora agreguemos un recorte en cada capa. Los puntos que se pasan de la orilla se aplastan contra ella.
+- No hay regreso | Lo que se recortó no se puede recuperar. | Al intentar regresar, la figura sale rota. El recorte borró información y ya no hay manera de saber dónde estaban.
++ Con recorte, encuentra la primera capa en la que ya se alteró más de la tercera parte de los puntos. | En la capa 3. Basta con que una sola capa pierda información para que haya que guardar algo.
+@ Modo hacia atrás en una cadena reversible. | Si cada $f_k$ tiene inversa y es fácil de calcular, no se guarda nada a la ida. Al regreso, para $k=K,\dots,1$,
+= \s_{k-1}=f_k^{-1}(\s_k),\qquad\Y{\r_{k-1}}=\d f_k(\s_{k-1})^*[\Y{\r_k}]
+@/
+¿Y cómo se construye una capa reversible que haga algo interesante? Se parte el estado en dos mitades y se modifica una usando la otra.
+@ Bloque residual reversible. | Con $h$ y $g$ **funciones cualesquiera**, por ejemplo redes,
+= \s_1'=\s_1+h(\s_2),\qquad\s_2'=\s_2+g(\s_1')
+se deshace restando en el orden contrario: $\s_2=\s_2'-g(\s_1')$ y $\s_1=\s_1'-h(\s_2)$.
+@/
+No hace falta que $h$ ni $g$ tengan inversa. Eso es lo que lo vuelve tan útil.
+: Un caso curioso | Si además cada $\d f_k(\s_{k-1})$ es una transformación ortogonal, su adjunta es su inversa. Entonces $\d f(\s_0)^*[\u]=\d(f^{-1})(\s_K)[\u]$: el modo hacia atrás de $f$ es el modo hacia adelante de $f^{-1}$.
+?? Restar lo que se sumó, ¿recupera el valor exacto en la computadora? | No del todo. $(a+b)-b$ puede diferir de $a$ en la última cifra, y el error se acumula capa tras capa. En redes de cientos de capas suele ser aceptable. Si alguna capa encoge mucho las diferencias, su inversa las agranda y el error crece.
+? ¿Cuál de estas funciones de $\RR^2$ en $\RR^2$ se puede deshacer? | $(x,y)\mapsto(\relu(x),y)$ | $(x,y)\mapsto(x+y^2,\ y)$ | $(x,y)\mapsto(x+y,\ x+y)$ | 1 | De $(x',y')$ se recupera $y=y'$ y $x=x'-y'^2$. Las otras dos mandan puntos distintos al mismo lugar. | ¿Se puede despejar $x$ y $y$ a partir de la salida?
+
+## azar-adelante | Preguntar en direcciones al azar | Al azar | 8.7 | modo-adelante, verosimilitud
+El modo hacia adelante no guarda nada, pero necesita una pasada por parámetro. ¿Y si solo hacemos unas cuantas, en **direcciones escogidas al azar**? En promedio aciertan. El problema es qué tan lejos queda cada intento del promedio.
+% direcciones | Muchas respuestas a medias | En naranja, direcciones al azar. En cian, lo que cada una dice sobre el gradiente. | ¿Se puede adivinar un gradiente con unas cuantas preguntas?
+- Una dirección | Se escoge $\T{\z}$ con números normales al azar. | Escogemos una dirección completamente al azar. No sabe nada del gradiente, la flecha rosa.
+- Lo que dice | El JVP da un número. La estimación es $\T{\z}$ estirada por ese número. | Con un JVP preguntamos cuánto sube la función en esa dirección. Multiplicamos la dirección por la respuesta. Es una estimación bastante mala.
+- El promedio de ocho | Mejora, porque los errores empiezan a cancelarse. | Pero si promediamos varias, los errores se cancelan entre sí.
+- El promedio de mil | Ya casi coincide con el gradiente. | Con mil, el promedio ya casi es el gradiente. Y nunca tuvimos que guardar nada ni ir hacia atrás.
+- Con muchos parámetros | El error crece como $\sqrt{P/M}$. Con un millón de parámetros hacen falta cientos de millones de direcciones. | El problema llega con muchos parámetros. Con un millón de ellos, mil direcciones no sirven de nada. Harían falta cientos de millones.
++ Con 1000 parámetros, ¿cuántas direcciones hacen falta para un error del 10 %? | Unas $10^5$. Cien veces más que las que pide el modo hacia adelante exacto.
+@ Estimador con JVP al azar. | Si $\T{\bZ}\sim\Normal(\zero,\I)$ en $\RR^P$,
+= \grad f(\w)=\EE\big[\,\d f(\w)[\T{\bZ}]\ \T{\bZ}\,\big]
+@/
+> Que en promedio acierta, y cuánto se dispersa
++ El promedio
+$\d f(\w)[\bZ]\,\bZ=\ip{\g}{\bZ}\bZ=\bZ\bZ\tp\g$, con $\g=\grad f(\w)$. Como $\EE[\bZ\bZ\tp]=\I$, la esperanza es $\g$.
++ El error cuadrático
+Se puede girar el espacio para que $\g=\nrm{\g}\e_1$, sin cambiar la distribución de $\bZ$. Entonces $\EE\nrm{Z_1\bZ}^2=\EE[Z_1^4]+\sum_{j\ge2}\EE[Z_1^2]\,\EE[Z_j^2]=3+(P-1)=P+2$.
++ El error relativo
+$\EE\nrm{\ip{\g}{\bZ}\bZ-\g}^2=(P+2)\nrm{\g}^2-\nrm{\g}^2=(P+1)\nrm{\g}^2$. Al promediar $M$ direcciones independientes se divide entre $M$.
+>/
+Con $M=P$ direcciones, el error es tan grande como el propio gradiente. Con las mismas $P$ pasadas, el modo hacia adelante con los ejes da el gradiente **exacto**. El método solo tiene sentido cuando la memoria es un problema serio y se acepta mucho ruido.
+?? ¿Entonces nadie lo usa? | Se usa con cuidado. Aquí estimamos una *flecha* de $P$ números, y por eso sale caro. En el capítulo 9 la misma idea sirve para estimar **un solo número**, como la suma de la diagonal de una hessiana, y ahí funciona de maravilla. Además es pariente de los métodos del capítulo 14, que solo necesitan evaluar $f$, sin ninguna derivada.
+? Se estima un gradiente de 100 parámetros promediando 10 000 direcciones. ¿Cuál es el error relativo típico? | 1 % | 10 % | 100 % | 1 | $\sqrt{(P+1)/M}=\sqrt{101/10\,000}\approx0.10$. | Usa $\sqrt{(P+1)/M}$.
+& Hacia adelante | \T{\t_k}=\d f_k(\s_{k-1})[\T{\t_{k-1}}] | Una pasada por cada entrada. Casi no usa memoria.
+& Hacia atrás | \Y{\r_{k-1}}=\d f_k(\s_{k-1})^*[\Y{\r_k}] | Una pasada por cada salida. Guarda todo.
+& Retropropagación | (\Y{\r_{k-1}},\Y{\g_k})=\d f_k(\s_{k-1},\P{\w_k})^*[\Y{\r_k}]
+& En una gráfica | \Y{\r_i}\leftarrow\Y{\r_i}+\d_if_k(\cdot)^*[\Y{\r_k}] | Quien se usa varias veces, suma.
+& Baur y Strassen | S(\grad f)\le5\,S(f)
+& Partir a la mitad | C=\tfrac K2\log_2K,\qquad M=\log_2K
+& Al azar | \grad f(\w)=\EE[\d f(\w)[\bZ]\,\bZ],\qquad\text{error relativo}=\sqrt{(P+1)/M}
