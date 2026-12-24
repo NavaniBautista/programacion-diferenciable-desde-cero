@@ -91,7 +91,7 @@ export const nivelcero=escena({
   q+=mat(x0,46,'F(w, λ) = w^3 − w − λ',{t:20,ancla:'start'})+texto(x0,76,'λ = '+fija(l),C.Pt,17,'start')+texto(x0+96,76,'w = '+fija(w),C.St,17,'start');
   q+=op(g,mat(x0,122,'∂_1F = 3w^2 − 1 =',{t:19,color:C.Rt,ancla:'start'})+fuerte(700,122,fija(F1),mal?C.Qt:C.Rt,18,'end')+mat(x0,152,'∂_2F =',{t:19,color:C.Rt,ancla:'start'})+fuerte(700,152,'−1',C.Rt,18,'end'));
   q+=op(t,rect(x0-10,184,212,mal?96:86,mal?C.Qs:C.Ts,'none',0,10)+mat(x0+2,214,'∂w = −∂_2F / ∂_1F',{t:20,color:mal?C.Qt:C.Tt,ancla:'start'})+fuerte(x0+2,248,mal?'no existe':fija(1/F1),mal?C.Qt:C.Tt,23,'start'));
-  q+=op(v,texto(x0,320,mal?'aquí dos soluciones':D>0&&Math.abs(w)<1.155?'hay otras soluciones,':'',C.grafito,15.5,'start')+texto(x0,342,mal?'se juntan y desaparecen':D>0&&Math.abs(w)<1.155?'pero fuera del cuadro':'',C.grafito,15.5,'start'));
+  q+=op(v,texto(x0,320,mal?'aquí dos soluciones':D>0&&Math.abs(w)<1.155?'hay otras soluciones,':'',C.grafito,15.5,'start')+texto(x0,342,mal?'se juntan y desaparecen':D>0&&Math.abs(w)<1.155?'pero fuera de la ventana':'',C.grafito,15.5,'start'));
   return [lamina(q,720,396,'La curva en la que una función de dos variables vale cero, con su gradiente y su tangente')];
  },
  lee({s:w}){const F1=3*w*w-1;return Math.abs(F1)<.05?'La curva se dobla: ∂<sub>1</sub>F es casi cero y w deja de ser una función de λ.':`Si λ sube un poco, la solución se mueve <b class="tT">${fija(1/F1)}</b> por unidad. Arrastra el punto por la curva.`},
