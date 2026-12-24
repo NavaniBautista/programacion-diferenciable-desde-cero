@@ -58,10 +58,10 @@ El número que multiplica a $\delta$ es la derivada.
 Si llamamos $x=f(w)$ y $y=h(x)$, la regla se escribe como un cociente que parece simplificarse.
 = \frac{\dd y}{\dd w}=\frac{\dd y}{\dd x}\,\frac{\dd x}{\dd w}
 Es cómoda porque nombra las variables intermedias, y un programa está lleno de ellas. Tiene un defecto: no dice **en qué punto** se evalúa cada derivada. La primera va en $x=f(w)$, no en $w$.
-| Función | Derivada | | Función | Derivada |
-| $w^k$ | $k\,w^{k-1}$ | | $\operatorname{sen}w$ | $\cos w$ |
-| $e^w$ | $e^w$ | | $\cos w$ | $-\operatorname{sen}w$ |
-| $\ln w$ | $1/w$ | | $\tanh w$ | $1-\tanh^2w$ |
+| Función | Derivada | Función | Derivada |
+| $w^k$ | $k\,w^{k-1}$ | $\operatorname{sen}w$ | $\cos w$ |
+| $e^w$ | $e^w$ | $\cos w$ | $-\operatorname{sen}w$ |
+| $\ln w$ | $1/w$ | $\tanh w$ | $1-\tanh^2w$ |
 ?? Una red profunda compone cien funciones, y cada una multiplica los cambios por 0.8. ¿Qué le pasa a un cambio que entra? | Sale multiplicado por $0.8^{100}\approx2\times10^{-10}$. Prácticamente desaparece. Si el factor fuera 1.2, saldría multiplicado por 80 millones. A eso se le llama gradientes que se desvanecen o que explotan, y en la lección [4.4](#normalizar) veremos cómo se controla.
 ? ¿Cuál es la derivada de $\ln(1+e^{w})$? | $\dfrac{1}{1+e^{w}}$ | $\dfrac{e^{w}}{1+e^{w}}$ | $e^{w}\ln(1+e^{w})$ | 1 | La de afuera es $\ln$, con derivada $1/x$ en $x=1+e^w$. La de adentro tiene derivada $e^w$. El producto es $e^w/(1+e^w)$, la función logística. | La derivada del logaritmo se evalúa en $1+e^w$.
 
@@ -92,7 +92,7 @@ Sea $\gamma(t)$ una curva derivable que se queda en el mismo nivel, $f(\gamma(t)
 !! Tener todas las derivadas direccionales no basta. | Toma $f(w_1,w_2)=\dfrac{w_1^2\,w_2}{w_1^2+w_2^2}$, con $f(0,0)=0$. En el origen existe la derivada en todas las direcciones y vale $f(\v)$. Pero $f(\v)$ no es lineal en $\v$: en $(1,0)$ y en $(0,1)$ vale 0, y en $(1,1)$ vale $\tfrac12$. Ningún vector puede ser su gradiente, así que $f$ no es diferenciable ahí. Lo que sí basta es que **las derivadas parciales existan cerca de $\w$ y sean continuas** en $\w$.
 ### Cómo se calcula de un jalón
 Conviene evitar las entradas una por una. Se calcula $f(\w+\v)$, se separa lo que es lineal en $\v$ y se escribe como un producto interno. Por ejemplo, para mínimos cuadrados, $f(\w)=\tfrac12\nrm{\bX\w-\y}^2$.
-= f(\w+\v)=f(\w)+\ip{\bX\w-\y}{\bX\v}+\tfrac12\nrm{\bX\v}^2\quad\Longrightarrow\quad\Y{\grad f(\w)=\bX\tp(\bX\w-\y)}
+= f(\w+\v)=f(\w)+\ip{\bX\w-\y}{\bX\v}+\tfrac12\nrm{\bX\v}^2,\qquad\Y{\grad f(\w)=\bX\tp(\bX\w-\y)}
 ?? ¿El gradiente depende de cómo midamos los ángulos? | Sí. La derivada direccional no usa ningún producto interno, solo un límite. En cambio, el gradiente es el vector que representa esa derivada **a través de** un producto interno. Si se escoge otro, cambia el gradiente, aunque la función y sus pendientes sean las mismas. Esa libertad se aprovecha en la lección [17.3](#natural), con el gradiente natural.
 ? En un punto, $\grad f(\w)=(3,4)$. ¿Cuál es la mayor pendiente posible al caminar una unidad desde ahí? | 7 | 5 | 4 | 1 | Es la norma del gradiente, $\sqrt{3^2+4^2}=5$, y se alcanza en la dirección $(3,4)/5$. | ¿Cuánto mide el gradiente?
 
@@ -112,7 +112,8 @@ Cuando un programa recibe varios números y contesta varios números, ya no hay 
 = f(\w+\T{\v})=f(\w)+\R{\d f(\w)}[\T{\v}]+o(\nrm{\T{\v}})
 @/
 Cuando $\cE=\RR^P$ y $\cF=\RR^M$, esa transformación se escribe con una matriz de $M$ renglones y $P$ columnas, la **matriz jacobiana**.
-= \R{\J_f(\w)}=\begin{pmatrix}\d_1f_1(\w)&\cdots&\d_Pf_1(\w)\\\vdots&\ddots&\vdots\\\d_1f_M(\w)&\cdots&\d_Pf_M(\w)\end{pmatrix},\qquad\d f(\w)[\v]=\J_f(\w)\,\v,\qquad\d f(\w)^*[\u]=\J_f(\w)\tp\u
+= \R{\J_f(\w)}=\begin{pmatrix}\d_1f_1(\w)&\cdots&\d_Pf_1(\w)\\\vdots&\ddots&\vdots\\\d_1f_M(\w)&\cdots&\d_Pf_M(\w)\end{pmatrix}
+= \d f(\w)[\v]=\J_f(\w)\,\v,\qquad\d f(\w)^*[\u]=\J_f(\w)\tp\u
 ### Por qué no quedarse con la matriz
 Porque muchas veces la matriz es enorme y la transformación es muy sencilla.
 * **Una función entrada por entrada.** Si $f(\w)=(\sigma(w_1),\dots,\sigma(w_P))$, su jacobiana es una matriz diagonal. Con $P=10^6$ tendría $10^{12}$ entradas, casi todas cero. Aplicarla es multiplicar entrada por entrada: $\d f(\w)[\v]=\sigma'(\w)\odot\v$.
@@ -139,7 +140,8 @@ En matrices, un JVP es $\J_f(\w)\,\v$ y un VJP es $\J_f(\w)\tp\u$. Un JVP con $\
 ! El gradiente es un VJP. | Si $f$ contesta un solo número, su jacobiana tiene un solo renglón. Un solo VJP la da completa: $\Y{\grad f(\w)=\d f(\w)^*[1]}$. Con JVP habría que pedir una columna por cada parámetro.
 ### Un ejemplo que se usa en todas las redes
 Sea $f(\W)=\W\x$, con $\x$ fija. Ya sabemos que $\d f(\W)[\T{\V}]=\T{\V}\x$. Para encontrar la adjunta se escribe el producto interno y se despeja $\T{\V}$.
-= \ip{\Y{\u}}{\T{\V}\x}=\tr(\u\tp\V\x)=\tr\big((\u\x\tp)\tp\V\big)=\ip{\Y{\u\x\tp}}{\T{\V}}\quad\Longrightarrow\quad\d f(\W)^*[\Y{\u}]=\Y{\u}\,\x\tp
+= \ip{\Y{\u}}{\T{\V}\x}=\tr(\u\tp\V\x)=\tr\big((\u\x\tp)\tp\V\big)=\ip{\Y{\u\x\tp}}{\T{\V}}
+= \d f(\W)^*[\Y{\u}]=\Y{\u}\,\x\tp
 La jacobiana completa de esa función tiene $M\cdot(M\cdot D)$ entradas. El VJP cuesta lo mismo que multiplicar $M\cdot D$ números. **La matriz nunca se construye.**
 $ jvp_vjp | Comprobar que hacen pareja | Una capa calcula $f(\w)=\tanh(\A\w)$. Completa su VJP. El programa revisa la igualdad de los productos internos con direcciones al azar.
 ?? Si alguien te da un programa que calcula JVP, ¿puedes comprobar que su VJP es correcto sin calcular ninguna matriz? | Sí. Escoge $\u$ y $\v$ al azar y compara los dos productos internos. Si no coinciden, hay un error. Si coinciden con varias direcciones al azar, casi seguro está bien. Es la prueba que usan las bibliotecas de verdad.
@@ -154,7 +156,8 @@ Con transformaciones lineales, la regla de la cadena cabe en una frase: **la der
 > Por qué
 + La derivada
 Escribe $f(\w+\v)=f(\w)+\r$, con $\r=\d f(\w)[\v]+o(\nrm{\v})$. Entonces
-= g(f(\w)+\r)=g(f(\w))+\d g(f(\w))[\r]+o(\nrm{\r})=g(f(\w))+\d g(f(\w))\big[\d f(\w)[\v]\big]+o(\nrm{\v})
+= g(f(\w)+\r)=g(f(\w))+\d g(f(\w))[\r]+o(\nrm{\r})
+= \phantom{g(f(\w)+\r)}=g(f(\w))+\d g(f(\w))\big[\d f(\w)[\v]\big]+o(\nrm{\v})
 En el último paso se usa que una transformación lineal en dimensión finita está acotada, así que $\nrm{\r}\le C\nrm{\v}$ cerca de cero.
 + La adjunta
 Para dos transformaciones lineales, $\ip{\u}{m[l[\v]]}=\ip{m^*[\u]}{l[\v]}=\ip{l^*[m^*[\u]]}{\v}$. O sea que $(m\circ l)^*=l^*\circ m^*$.

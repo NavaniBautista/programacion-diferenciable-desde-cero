@@ -1,0 +1,8 @@
+paso 0 error 0.6931 gradiente 0.7063
+paso 100 error 0.1660 gradiente 0.0060
+paso 200 error 0.1648 gradiente 0.0017
+paso 300 error 0.1647 gradiente 0.0006
+paso 400 error 0.1646 gradiente 0.0002
+aciertos: 76 de 80
+promedio de las probabilidades: 0.5
+promedio de los datos:          0.5

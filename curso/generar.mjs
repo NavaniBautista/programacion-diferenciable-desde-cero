@@ -79,14 +79,17 @@ function lector(cap){
   const k=lec.nej=(lec.nej||0)+1,id=unico('ej-'+lec.id+(k>1?'-'+k:''));ejercicios++;
   return `<form class="ejercicio" id="${id}" data-respuesta="${r}"><fieldset><legend><span class="ejercicio-titulo">Ejercicio ${lec.numero}${k>1?'bcd'[k-2]:''}${icono('check')}</span>${F(q)}</legend><div class="opciones">${[a,b,c].map((t,i)=>`<label><input type="radio" value="${i}" name="op"><span>${F(t)}</span></label>`).join('')}</div><div class="ejercicio-botones"><button type="submit" class="boton">Comprobar</button><button class="texto-boton pide-pista" type="button" aria-expanded="false" aria-controls="p-${id}">Pista</button><button class="texto-boton pide-solucion" type="button" aria-expanded="false" aria-controls="s-${id}">Ver solución</button><small role="status"></small></div><div class="pista" id="p-${id}" hidden><b>Pista.</b> ${F(pista)}</div><div class="porque" id="s-${id}" hidden><b>Solución.</b> ${F(por)}</div></fieldset></form>`;
  }
+ // En la ventana del editor caben 66 letras. Las instrucciones largas se reparten en varios renglones.
+ const LARGO=66,enRenglones=(t,n)=>t.split(' ').reduce((v,p)=>{const u=v.at(-1);if(u!==undefined&&u.length+1+p.length<=n)v[v.length-1]=u+' '+p;else v.push(p);return v},[]);
  // Un programa vive en codigo/programas. Lo que va entre «#? instrucción => renglón» y «#/» se deja como hueco.
  function taller(s){
   const [id,titulo,consigna]=campos(s),archivo=`../codigo/programas/${id}.py`,filas=lee(archivo).trimEnd().split('\n');
   const inicio=[],solucion=[],antes=[],despues=[];let hueco=null;
   for(const l of filas){
    const m=/^(\s*)#\? (.+?) => (.+)$/.exec(l);
-   if(m){if(hueco)throw Error('Hueco dentro de otro en '+id);inicio.push(m[1]+'# Te toca: '+m[2]);inicio.push(...m[3].split(' // ').map(x=>m[1]+x));antes.push([inicio.length-m[3].split(' // ').length,inicio.length]);hueco=solucion.length+1;continue}
+   if(m){if(hueco)throw Error('Hueco dentro de otro en '+id);inicio.push(...enRenglones('Te toca: '+m[2],LARGO-m[1].length-2).map(x=>m[1]+'# '+x));inicio.push(...m[3].split(' // ').map(x=>m[1]+x));antes.push([inicio.length-m[3].split(' // ').length,inicio.length]);hueco=solucion.length+1;continue}
    if(/^\s*#\/$/.test(l)){despues.push([hueco,solucion.length]);hueco=null;continue}
+   if([...l].length>LARGO)throw Error(`En ${id}.py hay un renglón de más de ${LARGO} letras: ${l}`);
    solucion.push(l);if(!hueco)inicio.push(l);
   }
   const esperado=lee(`../codigo/programas/${id}.txt`);programas++;

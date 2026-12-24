@@ -1,0 +1,9 @@
+suma de las probabilidades: 1.0
+media de phi:   [0.795508 0.424953]
+gradiente de A: [0.795508 0.424953]
+covarianza de phi:
+ [[ 0.20295  -0.157867]
+ [-0.157867  0.284643]]
+hessiana de A:
+ [[ 0.20295  -0.157867]
+ [-0.157867  0.284643]]

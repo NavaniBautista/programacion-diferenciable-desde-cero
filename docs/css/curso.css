@@ -414,7 +414,7 @@ legend{max-width:100%;font-weight:540}
 .juego .marcador{color:var(--grafito);min-height:1.6em}
 .juego .jugadas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0 0}
 .leyenda{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.5rem 1.4rem;margin:1.3rem 0}
-.leyenda span{display:flex;align-items:baseline;gap:.65rem;line-height:1.4}
+.leyenda>span{display:flex;align-items:baseline;gap:.65rem;line-height:1.4}
 .leyenda i{flex:none;width:1.7rem;height:.42rem;border-radius:9px;background:var(--c);transform:translateY(-.15em)}
 /* Mapa */
 .mapa{margin:5rem 0 2rem;width:min(var(--ancho),calc(100vw - 3.2rem));position:relative;left:50%;transform:translateX(-50%)}
@@ -422,8 +422,8 @@ legend{max-width:100%;font-weight:540}
 .rutas{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 .4rem;align-items:center}
 .rutas button{color:var(--tinta);min-height:2.6rem}
 .rutas [aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.destino{display:flex;align-items:center;gap:.6rem;font-weight:580;flex-wrap:wrap}
-.destino select{font:inherit;font-weight:500;color:inherit;background:var(--papel);border:1.5px solid var(--tinta);border-radius:8px;min-height:2.6rem;padding:.2rem .6rem;max-width:min(24rem,100%)}
+.destino{display:flex;align-items:center;gap:.6rem;font-weight:580;flex-wrap:wrap;max-width:100%}
+.destino select{font:inherit;font-weight:500;color:inherit;background:var(--papel);border:1.5px solid var(--tinta);border-radius:8px;min-height:2.6rem;padding:.2rem .6rem;max-width:min(24rem,100%);min-width:0;width:100%}
 .plano{display:grid;gap:.45rem;margin:1.3rem 0 0}
 .tramo-parte{padding:1.5rem 0 .3rem;display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:.2rem 1.6rem;align-items:baseline}
 .tramo-parte h3{font:400 1.55rem/1.2 LMTitulo,var(--rm);padding:0;margin:0}
@@ -432,7 +432,7 @@ legend{max-width:100%;font-weight:540}
 .via .mini{display:block}
 .via-nombre{font-weight:650;color:var(--tinta);text-decoration:none;line-height:1.25}
 .via-nombre span{font:700 1.35rem/1 var(--rm);color:var(--capt);margin-right:.15rem}
-.paradas{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.55rem 0;list-style:none;position:relative;padding:.5rem 0 .3rem}
+.paradas{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr));gap:.55rem 0;list-style:none;position:relative;padding:.6rem 0 .3rem;overflow:hidden}
 .paradas li{position:relative;min-width:0}
 .paradas li:not(:last-child):before{content:"";position:absolute;top:.62rem;left:50%;width:100%;height:3px;background:var(--cap);opacity:.32}
 .paradas a{display:grid;justify-items:center;gap:.28rem;text-decoration:none;color:var(--grafito);font-size:.93rem;line-height:1.22;text-align:center;position:relative;padding:0 .3rem;transition:opacity .2s}
@@ -528,7 +528,7 @@ dialog::backdrop{background:#10131f73}
  #menuBtn{font-size:0;gap:0;width:2.75rem;justify-content:center}
  #buscarBtn span,#buscarBtn kbd{display:none}
  .portada{min-height:0}
- .cartela{margin:15rem 1.3rem 5.6rem;width:auto}
+ .cartela{margin:15rem 1.3rem 7.4rem;width:auto}
  .firma{padding-inline:1.1rem}
  .cabeza-dentro{grid-template-columns:minmax(0,1fr);padding-inline:1.1rem;gap:1rem}
  .ventanita{width:7.4rem;margin:.4rem}
@@ -549,6 +549,9 @@ dialog::backdrop{background:#10131f73}
  .explora,.reto{grid-template-columns:minmax(0,1fr)}
  :is(.explora,.reto) h4{margin:0}
  .leccion{margin-top:4rem}
+ .pensar>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem}
+ .pensar>summary>span{grid-column:1/-1}
+ .sigue a:nth-child(2):not(:last-child){display:none}
  .definicion{padding-inline:1rem;font-size:1.12rem}
  .paradas a{font-size:.78rem;padding:0 .1rem}
  #visor{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}

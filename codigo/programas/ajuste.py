@@ -10,11 +10,12 @@ def error(a, b):
 
 a, b = 0.0, 0.0
 for paso in range(2001):
-    falta = a + b * x - y          # lo que sobra o falta en cada dato
-    da = np.mean(2 * falta)        # derivada del error respecto a la altura
+    falta = a + b * x - y           # lo que sobra o falta
+    da = np.mean(2 * falta)         # derivada respecto a a
     #? La derivada respecto a la pendiente. ¿Qué multiplica a b en cada dato? => db = np.mean(2 * falta)
     db = np.mean(2 * falta * x)
     #/
     if paso % 500 == 0:
-        print(f"paso {paso:4d}  a={a:6.3f}  b={b:6.3f}  error={error(a, b):.4f}")
+        e = error(a, b)
+        print(f"paso {paso:4d} a={a:.3f} b={b:.3f} error={e:.4f}")
     a, b = a - 0.02 * da, b - 0.02 * db

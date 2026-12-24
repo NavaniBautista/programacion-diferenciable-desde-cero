@@ -127,7 +127,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   // no lo necesitan, porque pasan de una opción a la otra poco a poco. Una escena puede avisar de otros cambios de
   // golpe con salto: da una clave por panel, y el panel cuya clave cambia también se disuelve.
   const lugares=()=>vectores.map(q=>{const w=S[q],i=cual(w);return w[i]>.02?i:-1}),salto=()=>e.salto?e.salto(S):[];
-  const narra=()=>{const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}};
+  const relee=()=>{const l=e.lee({...S,...destino});if(l!==leido){leido=l;lee.innerHTML=l}};
   function pinta(listo=false){
    const h=lugares(),j=salto();
    if(!listo){
@@ -140,7 +140,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
      cose(x,a[i],escrito[i]);
     });
     // Durante la explicación la lectura está oculta: no se toca hasta que haga falta.
-    if(modo!=='guion')narra();
+    if(modo!=='guion')relee();
    }
    huella=h;brinco=j;fresco=false;
    for(const b of barras){
@@ -283,7 +283,7 @@ export function montar(catalogo,almacen,{alEmpezar=()=>{}}={}){
   function reinicia(){suelta();alto();funde();S={...e.reposo};k=-1;modo='reposo';lab.classList.remove('libre','en-guion');muestra(-1);marcas.forEach(x=>x.style.setProperty('--u',0));luz('no');acaba();pinta()}
   function reclama(){if(activo&&activo!==yo)activo.pausa();dormido=null;alEmpezar();activo=yo}
   // En papel no hay ▶: la figura que nadie ha tocado se imprime con su cuadro más completo.
-  function imprime(si){if(modo==='reposo'&&k<0){S={...(si?e.base:e.reposo)};fresco=true;pinta()}if(si)narra()}
+  function imprime(si){if(modo==='reposo'&&k<0){S={...(si?e.base:e.reposo)};fresco=true;pinta()}if(si)relee()}
 
   boton.addEventListener('click',alterna);
   antes.addEventListener('click',()=>paso(-1));despues.addEventListener('click',()=>paso(1));

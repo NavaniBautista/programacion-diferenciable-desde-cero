@@ -1,5 +1,7 @@
-<u, df[v]> =  0.36943   <df*[u], v> =  0.36943   coinciden
-<u, df[v]> = -1.19717   <df*[u], v> = -1.19717   coinciden
-<u, df[v]> =  0.77635   <df*[u], v> =  0.77635   coinciden
-<u, df[v]> = -0.05697   <df*[u], v> = -0.05697   coinciden
-la misma jacobiana, de (3, 5) por los dos caminos: True
+  <u, df[v]>   <df*[u], v>
+    0.369435      0.369435  ok
+   -1.197172     -1.197172  ok
+    0.776347      0.776347  ok
+   -0.056973     -0.056973  ok
+jacobiana de (3, 5)
+igual por los dos caminos: True

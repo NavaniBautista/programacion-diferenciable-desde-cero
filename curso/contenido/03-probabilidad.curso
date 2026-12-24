@@ -1,0 +1,164 @@
+# probabilidad | 3 | Aprender con probabilidades | Probabilidad | Z | Un programa que contesta «8» no dice qué tan seguro está. Uno que contesta una distribución sí lo dice, y además su error se puede derivar.
+~ Los errores que se usan para entrenar redes parecen salir de la nada: cuadrados, logaritmos, entropías cruzadas. Aquí se ve que casi todos son **la misma idea** aplicada a distintas distribuciones: escoger los parámetros que hacen más probables los datos que ya vimos.
+
+## verosimilitud | La distribución que mejor explica los datos | Verosimilitud | 3.1, 3.2 | gradiente
+Tenemos unos cuantos números y queremos adivinar de dónde salieron. Proponemos una familia de distribuciones con perillas y buscamos la que **les da más probabilidad a los datos que sí ocurrieron**.
+% verosimil | Mover una campana hasta que explique los datos | Los puntos verdes son los datos. Cada línea mide qué tan probable era ese dato según la campana. | ¿Qué valores de las perillas explican mejor estos datos?
+- Qué tan probable era | Con la campana en este lugar, los datos de la derecha eran casi imposibles. | Los puntos verdes son los datos. La campana es nuestra propuesta. La altura de cada línea dice qué tan probable era ese dato. Los de la derecha eran casi imposibles.
+- Un solo número | Se promedia $-\log p_{\blambda}(y_i)$. Un dato muy improbable cuesta mucho. | Para juntar todo en un número se toma el logaritmo, se le cambia el signo y se promedia. Mientras más improbable era un dato, más cuesta.
+- Mover el centro | El menor error se alcanza cuando $\mu$ es el promedio de los datos. | Al mover el centro, el error baja como por un valle. El fondo está justo en el promedio de los datos.
+- Ajustar el ancho | Con el ancho correcto el error baja todavía más. Es la desviación de los datos. | Falta el ancho. Muy angosta deja datos afuera. Muy ancha reparte la probabilidad donde no hay nada. La mejor tiene el mismo ancho que los datos.
+- Más datos | Con 400 datos, la campana ajustada casi coincide con la verdadera. | Con nueve datos la campana se equivoca un poco. Al llegar más datos se va pegando a la distribución verdadera, la línea punteada.
++ Lleva el error promedio a su mínimo. | Con $\mu\approx3.68$ y $\sigma\approx1.28$, la media y la desviación de los datos.
+@ Distribución de probabilidad. | Una distribución discreta sobre $\cY$ está dada por una función $p\colon\cY\to[0,1]$ con $\sum_{y\in\cY}p(y)=1$. Una continua, por una **densidad** $p\ge0$ con $\int_{\cY}p(y)\,\dd y=1$. Si $Y\sim p$ y $\phi\colon\cY\to\RR^M$, la **esperanza** y, en una dimensión, la **varianza** son
+= \EE[\phi(Y)]=\sum_{y\in\cY}p(y)\,\phi(y),\qquad\VV[\phi(Y)]=\EE\big[(\phi(Y)-\EE[\phi(Y)])^2\big]
+con integrales en lugar de sumas en el caso continuo. La **moda** es el valor donde $p$ es más grande.
+@/
+@ Máxima verosimilitud. | Dados datos independientes $\S{y_1},\dots,\S{y_N}$ y una familia $p_{\blambda}$ con parámetros $\P{\blambda}\in\Lambda$, el **estimador de máxima verosimilitud** es
+= \widehat{\blambda}_N\in\argmax_{\P{\blambda}\in\Lambda}\prod_{i=1}^Np_{\blambda}(y_i)=\argmin_{\P{\blambda}\in\Lambda}\ \sum_{i=1}^N-\log p_{\blambda}(y_i)
+@/
+El logaritmo es creciente, así que no cambia dónde está el máximo. A cambio convierte un producto de miles de números chiquitos, que en la computadora se redondea a cero, en una suma.
+> Para la distribución normal salen la media y la varianza de los datos
++ Lo que hay que minimizar
+Con $p_{\mu,\sigma}(y)=\frac1{\sigma\sqrt{2\pi}}\exp\!\big(-\frac{(y-\mu)^2}{2\sigma^2}\big)$, el promedio de $-\log p$ es
+= L(\mu,\sigma)=\log\sigma+\frac1{2\sigma^2}\,\frac1N\sum_i(y_i-\mu)^2+\tfrac12\log2\pi
++ La media
+$\d_\mu L=-\frac1{\sigma^2}\frac1N\sum_i(y_i-\mu)=0$ da $\widehat\mu=\frac1N\sum_iy_i$, sin importar cuánto valga $\sigma$.
++ La varianza
+Sea $s^2=\frac1N\sum_i(y_i-\widehat\mu)^2>0$. Entonces $\d_\sigma L=\frac1\sigma-\frac{s^2}{\sigma^3}=0$ da $\widehat\sigma^2=s^2$. Es un mínimo, porque $\d_\sigma L$ es negativa antes y positiva después.
+>/
+@ Divergencia de Kullback–Leibler. | Mide qué tan distinta es $q$ de $p$ cuando los datos salen de $p$.
+= \KL(p,q)=\EE_{Y\sim p}\Big[\log\frac{p(Y)}{q(Y)}\Big]\ \ge\ 0
+Vale cero solo si $p=q$. No es una distancia, porque en general $\KL(p,q)\neq\KL(q,p)$.
+@/
+> Por qué la máxima verosimilitud es razonable
++ El promedio se acerca a una esperanza
+Por la ley de los grandes números, si los datos salen de $p$, entonces $\frac1N\sum_i-\log p_{\blambda}(y_i)\to\EE_{Y\sim p}[-\log p_{\blambda}(Y)]$.
++ Esa esperanza es la divergencia más una constante
+= \EE_{p}[-\log p_{\blambda}(Y)]=\KL(p,p_{\blambda})+\EE_p[-\log p(Y)]
+El segundo término no depende de $\blambda$. Con muchos datos, minimizar el error promedio es buscar la $p_{\blambda}$ **más cercana a la verdadera** en el sentido de Kullback–Leibler.
++ Por qué nunca es negativa
+$-\log$ es convexa. Por la desigualdad de Jensen, $\KL(p,q)=\EE_p[-\log\frac{q(Y)}{p(Y)}]\ge-\log\EE_p\big[\frac{q(Y)}{p(Y)}\big]\ge-\log1=0$.
+>/
+: Un límite que hay que leer con cuidado | Que el error promedio converja para cada $\blambda$ no basta para que el mínimo converja. Hacen falta condiciones extra, como convergencia uniforme y un mínimo bien separado. Las familias de este curso las cumplen.
+?? ¿Qué pasa si un solo dato tiene probabilidad cero según el modelo? | El error es $-\log0=\infty$. Un modelo que declara imposible algo que sí ocurrió queda descartado por completo. Por eso las salidas de una red se construyen con funciones que nunca dan cero exacto.
+? Se lanza una moneda 10 veces y salen 7 águilas. ¿Cuál es la estimación de máxima verosimilitud de la probabilidad de águila? | 0.5 | 0.7 | 1 | 1 | Hay que maximizar $\pi^7(1-\pi)^3$. Al derivar $7\log\pi+3\log(1-\pi)$ queda $\frac7\pi=\frac3{1-\pi}$, o sea $\pi=0.7$. | Escribe la probabilidad de los 10 lanzamientos y deriva su logaritmo.
+
+## predecir | Contestar una distribución | Predecir | 3.3 | verosimilitud, perillas
+Una red neuronal contesta números cualesquiera, de $-\infty$ a $\infty$. Una probabilidad tiene que estar entre 0 y 1. Una cantidad de clientes no puede ser negativa. El último paso de la red es una función que **convierte sus números en parámetros válidos**.
+% salidas | Del número de la red a una distribución | La red contesta $\theta$. Una función lo convierte en los parámetros de la distribución. | ¿Cómo se convierte un número cualquiera en una probabilidad?
+- Sí o no | La función logística manda cualquier número a uno entre 0 y 1. | Para una pregunta de sí o no hace falta una probabilidad. Esta curva toma cualquier número y lo manda a uno entre cero y uno.
+- Varias opciones | Softargmax convierte varios números en probabilidades que suman 1. | Si hay varias opciones, la red contesta un número por cada una. Esta función los vuelve positivos y hace que sumen uno. Al subir el primero, bajan los demás.
+- Un número real | El centro de una normal puede ser cualquier número. No hay nada que convertir. | Si se quiere predecir una temperatura, el número de la red ya sirve como centro de la campana.
+- Contar cosas | La media de una Poisson debe ser positiva. Se usa la exponencial. | Para contar cosas, la media tiene que ser positiva. La exponencial se encarga de eso.
+- El error | Es $-\log p$ del dato que salió. Su mínimo está donde la media del modelo coincide con el dato. | Luego llega el dato verdadero, en verde. El error es menos el logaritmo de la probabilidad que le dimos. En los cuatro casos tiene un solo valle, y el fondo está donde el modelo le atina a la media.
++ Con la Poisson, pon $\theta$ donde la media sea 4. | $\theta=\log4\approx1.39$. Ahí el error por haber visto un 4 es el menor posible.
+@ Predicción con probabilidades. | Un modelo $f\colon\cX\times\cW\to\Lambda$ no contesta un elemento de $\cY$ sino los parámetros de una distribución sobre $\cY$.
+= \PP(Y=y\mid X=\X{\x})=p_{\blambda}(y),\qquad\blambda=f(\X{\x},\P{\w})
+@/
+Con la distribución completa se puede contestar mucho más que un número: la probabilidad de un conjunto, la esperanza, la varianza o la moda.
+| Lo que se predice | Distribución | Parámetro | Error, $-\log p$ |
+| sí o no | $\Bern(\pi)$ | $\pi=\logistic(\theta)$ | $\softplus(\theta)-y\theta$ |
+| una de $M$ opciones | $\Cat(\bpi)$ | $\bpi=\sam(\btheta)$ | $\LSE(\btheta)-\theta_y$ |
+| un número real | $\Normal(\mu,1)$ | $\mu=\theta$ | $\frac12(y-\theta)^2+$ constante |
+| cuántas veces | $\Poisson(\lambda)$ | $\lambda=e^\theta$ | $e^\theta-y\theta+\log y!$ |
+= \logistic(\theta)=\frac1{1+e^{-\theta}},\qquad\sam(\btheta)_j=\frac{e^{\theta_j}}{\sum_ke^{\theta_k}}
+= \softplus(\theta)=\log(1+e^\theta),\qquad\LSE(\btheta)=\log\sum_ke^{\theta_k}
+> De dónde sale el error de clasificación
++ Con dos clases
+$p(y)=\pi^y(1-\pi)^{1-y}$, así que $-\log p(y)=-y\log\pi-(1-y)\log(1-\pi)$.
++ Se sustituye $\pi=\logistic(\theta)$
+$\log\pi=-\softplus(-\theta)=\theta-\softplus(\theta)$ y $\log(1-\pi)=-\softplus(\theta)$. Al juntar, queda $\softplus(\theta)-y\theta$.
++ Con $M$ clases
+$-\log\pi_y=-\log\frac{e^{\theta_y}}{\sum_ke^{\theta_k}}=\LSE(\btheta)-\theta_y$. Se le llama **pérdida logística** o **entropía cruzada**.
+>/
+### Por qué no entrenar con los aciertos
+Lo natural sería contar cuántas veces se equivoca el programa. Pero ese conteo es un escalón: si se mueven un poco los parámetros, casi nunca cambia, y su derivada vale cero en casi todas partes. En cambio, la probabilidad que se le da a la respuesta correcta cambia de manera continua. **Predecir distribuciones es lo que vuelve derivable la clasificación.**
+$ logistica | Clasificar dos nubes de puntos | Regresión logística desde cero. Completa el gradiente. Fíjate en lo que pasa al final con el promedio de las probabilidades.
+: El nombre | A $\sam$ casi todos le dicen *softmax*. Aquí se usa el nombre del libro, *softargmax*, porque lo que suaviza no es el máximo sino **el lugar donde se alcanza**. El máximo suave es $\LSE$. En la lección [4.3](#softargmax) se ve con calma.
+?? ¿Cómo haría una red para predecir también la incertidumbre de una cantidad real? | Contesta dos números, $\mu$ y $\rho$, y se usa $\sigma=e^\rho$ o $\sigma=\softplus(\rho)$ para que sea positiva. El error es $\log\sigma+\frac{(y-\mu)^2}{2\sigma^2}$. El primer término castiga dudar de más, y el segundo, estar demasiado seguro. En varias dimensiones se usa $\bSigma=\bS\bS\tp$, que siempre es simétrica y semidefinida positiva.
+? En clasificación con 3 clases la red contesta $\btheta=(2,2,2)$. ¿Qué probabilidades da? | $(\tfrac13,\tfrac13,\tfrac13)$ | $(2,2,2)$ | $(1,1,1)$ | 0 | $\sam$ solo depende de las diferencias. Si todas las entradas son iguales, reparte la probabilidad por igual. | Divide $e^2$ entre la suma de las tres.
+
+## exponencial | Una sola fórmula para casi todas | Familia exponencial | 3.4.1, 3.4.2 | predecir, hessiana
+Las cuatro distribuciones de la lección pasada parecen distintas, pero sus errores tienen la misma forma: una función de $\theta$ menos $\theta$ por el dato. No es casualidad. Todas son **la misma distribución** con distintas piezas.
+% inclina | Inclinar siete barras | Se empieza con unas barras $h(y)$ y se multiplican por $e^{\theta y}$. | ¿Qué información guarda la suma de las barras?
+- Unas barras cualesquiera | $h(y)$ es el punto de partida. El triángulo marca la media, donde se equilibran. | Estas barras son una distribución cualquiera. El triángulo verde está en su media. Ahí se equilibran, como en una balanza.
+- Multiplicar por una exponencial | Con $\theta>0$ crecen más las de la derecha. Ya no suman 1. | Multiplicamos cada barra por una exponencial. Las de la derecha crecen más. Ahora la suma ya no es uno.
+- Dividir entre la suma | El logaritmo de esa suma es $\P{A(\theta)}$. | Hay que dividir entre la suma para que vuelvan a ser probabilidades. Parece un trámite. Pero el logaritmo de esa suma, la curva dorada, guarda mucha información.
+- Su pendiente es la media | Al mover $\theta$, la pendiente de $A$ siempre coincide con el triángulo. | Mira la pendiente de esa curva. Vale exactamente lo mismo que la media de las barras. Siempre.
+- Su curvatura es la varianza | Por eso $A$ siempre es convexa: una varianza no puede ser negativa. | Y su curvatura es la varianza, qué tan dispersas están las barras. Como una varianza nunca es negativa, la curva siempre se dobla hacia arriba.
++ Encuentra la $\theta$ con la que la media vale 4. | $\theta\approx0.48$. Acabas de invertir $\grad A$: de la media al parámetro.
+@ Familia exponencial. | Es la familia de distribuciones
+= p_{\btheta}(y)=h(y)\,\exp\big(\ip{\P{\btheta}}{\phi(y)}-\P{A(\btheta)}\big),\qquad\P{A(\btheta)}=\log\sum_{y\in\cY}h(y)\,\exp\ip{\P{\btheta}}{\phi(y)}
+donde $\btheta$ son los **parámetros naturales**, $\phi(y)\in\RR^M$ es el **estadístico suficiente**, $h\ge0$ es la **medida base** y $A$ es la **función log-partición**. Los parámetros válidos son $\Theta=\{\btheta:A(\btheta)<\infty\}$. En el caso continuo la suma es una integral.
+@/
+| Distribución | $\btheta$ | $\phi(y)$ | $A(\btheta)$ | $h(y)$ |
+| $\Bern(\pi)$ | $\log\frac{\pi}{1-\pi}$ | $y$ | $\softplus(\theta)$ | 1 |
+| $\Cat(\bpi)$ | $\log\bpi$ | $\e_y$ | $\LSE(\btheta)$ | 1 |
+| $\Normal(\mu,1)$ | $\mu$ | $y$ | $\frac12\theta^2$ | $e^{-y^2/2}/\sqrt{2\pi}$ |
+| $\Normal(\mu,\sigma^2)$ | $\big(\frac{\mu}{\sigma^2},-\frac1{2\sigma^2}\big)$ | $(y,y^2)$ | $\frac{\mu^2}{2\sigma^2}+\log\sigma$ | $1/\sqrt{2\pi}$ |
+| $\Poisson(\lambda)$ | $\log\lambda$ | $y$ | $e^\theta$ | $1/y!$ |
+@ Las derivadas de la log-partición. | En el interior de $\Theta$,
+= \grad A(\btheta)=\EE_{Y\sim p_{\btheta}}[\phi(Y)]=:\bmu(\btheta)
+= \hess A(\btheta)=\EE_{Y\sim p_{\btheta}}\big[(\phi(Y)-\bmu)(\phi(Y)-\bmu)\tp\big]
+En particular $A$ es convexa.
+@/
+> La demostración, para $\cY$ finito
++ La primera derivada
+Con $Z(\btheta)=\sum_yh(y)e^{\ip{\btheta}{\phi(y)}}$ y $A=\log Z$,
+= \grad A=\frac{\grad Z}{Z}=\sum_y\frac{h(y)e^{\ip{\btheta}{\phi(y)}}}{Z}\,\phi(y)=\sum_yp_{\btheta}(y)\,\phi(y)
++ La derivada de cada probabilidad
+$\grad p_{\btheta}(y)=p_{\btheta}(y)\,(\phi(y)-\grad A(\btheta))=p_{\btheta}(y)\,(\phi(y)-\bmu)$.
++ La segunda
+$\hess A=\sum_y\phi(y)\,\grad p_{\btheta}(y)\tp=\EE[\phi(Y)(\phi(Y)-\bmu)\tp]$. Como $\EE[\bmu(\phi(Y)-\bmu)\tp]=0$, se puede restar $\bmu$ y queda la covarianza.
++ Convexa
+$\ip{\v}{\hess A(\btheta)\,\v}=\VV[\ip{\v}{\phi(Y)}]\ge0$ para toda $\v$.
+>/
+A $\grad A$ se le llama la **función media**. Es la que aparece al final de las redes: la logística es la derivada de $\softplus$, y $\sam$ es el gradiente de $\LSE$.
+$ particion | Derivar la suma | Comprueba con `deriva` que el gradiente y la hessiana de $A$ son la media y la covarianza. Completa la distribución.
+?? ¿Dos $\btheta$ distintos pueden dar la misma distribución? | En la categórica sí. Si a todas las $\theta_j$ se les suma la misma constante, $\sam(\btheta)$ no cambia. En esa dirección $A$ es una recta y su curvatura es cero. Cuando no pasa eso se dice que la familia es **mínima**, y entonces $\grad A$ es una biyección entre $\btheta$ y las medias alcanzables en el interior.
+? Para la Poisson, $A(\theta)=e^\theta$. ¿Cuánto valen su media y su varianza cuando $\lambda=e^\theta=5$? | Media 5, varianza 25 | Media 5, varianza 5 | Media $\log5$, varianza 5 | 1 | $A'(\theta)=e^\theta=5$ y $A''(\theta)=e^\theta=5$. En una Poisson la media y la varianza siempre son iguales. | Deriva $A$ una y dos veces.
+
+## entropia | Lo menos que se puede suponer | Entropía | 3.4.3, 3.4.4, 3.4.5 | exponencial
+Alguien lanzó un dado muchas veces y solo te dice que el promedio fue 4.5. Un dado justo da 3.5, así que está cargado. ¿Cuál es la probabilidad de cada cara? Hay infinitas respuestas. Una es especial porque **no supone nada más**.
+% incierta | Muchos dados con la misma media | Todas estas distribuciones tienen media 4.5. | De todas las que cumplen, ¿cuál conviene escoger?
+- Todas cumplen | Las barras cambian y la media no se mueve. | Todos estos dados tienen el mismo promedio. El triángulo no se mueve. Con lo que nos dijeron, no hay manera de distinguirlos.
+- Medir la duda | La entropía es grande cuando la probabilidad está repartida. | Para escoger se mide la entropía, qué tan repartida está la probabilidad. Una entropía baja significa que estamos suponiendo cosas que nadie nos dijo.
+- La más repartida | Entre todas las que tienen media 4.5 hay una sola con la mayor entropía. | De todas las que cumplen, una sola tiene la entropía más grande. Es la más prudente.
+- Su logaritmo es una recta | $\log p(y)=\theta y-A(\theta)$. Es de la familia exponencial. | Si dibujamos el logaritmo de sus probabilidades, sale una recta. Es una distribución de la familia exponencial. No la escogimos por comodidad. Apareció sola.
+- Aprender es igualar medias | El gradiente es la media del modelo menos la de los datos. Se detiene cuando coinciden. | Y así aprende. Empieza con el dado justo. La flecha rosa es el gradiente, lo que le falta a la media del modelo para llegar a la de los datos. Cuando coinciden, ya no hay nada que corregir.
++ Mueve las dos deformaciones hasta tener la mayor entropía posible. | Cuando los puntos del logaritmo quedan en línea recta, no hay ninguna suposición de más.
+@ Entropía de Shannon. | Para una distribución discreta, $H(p)=-\sum_yp(y)\log p(y)$, con $0\log0=0$. Es máxima, $\log\abs{\cY}$, en la uniforme, y vale 0 si toda la probabilidad está en un solo valor.
+@/
+@ Principio de máxima entropía. | Entre las distribuciones con $\EE_{Y\sim p}[\phi(Y)]=\widehat{\bmu}$, la de mayor entropía es la de la familia exponencial $p_{\btheta}$ con estadístico $\phi$ y $h=1$ que cumple $\grad A(\btheta)=\widehat{\bmu}$, si esa $\btheta$ existe.
+@/
+> Una demostración corta
++ Se compara con cualquier otra
+Sea $p$ otra distribución con la misma media $\widehat{\bmu}$. Como $\log p_{\btheta}(y)=\ip{\btheta}{\phi(y)}-A(\btheta)$,
+= \KL(p,p_{\btheta})=-H(p)-\EE_p[\log p_{\btheta}(Y)]=-H(p)-\ip{\btheta}{\widehat{\bmu}}+A(\btheta)
++ La misma cuenta con $p=p_{\btheta}$
+$0=-H(p_{\btheta})-\ip{\btheta}{\widehat{\bmu}}+A(\btheta)$, porque también tiene media $\widehat{\bmu}$.
++ Se restan
+$H(p_{\btheta})-H(p)=\KL(p,p_{\btheta})\ge0$, y es cero solo si $p=p_{\btheta}$.
+>/
+Los números $\btheta$ son los multiplicadores de Lagrange de la condición sobre la media.
+@ El error y sus derivadas. | En una familia exponencial,
+= -\log p_{\btheta}(y)=A(\btheta)-\ip{\btheta}{\phi(y)}-\log h(y)
+= \Y{\grad_{\btheta}\big(-\log p_{\btheta}(y)\big)}=\EE_{Y\sim p_{\btheta}}[\phi(Y)]-\S{\phi(y)},\qquad\hess_{\btheta}\big(-\log p_{\btheta}(y)\big)=\hess A(\btheta)
+Es convexo en $\btheta$ y su curvatura no depende del dato.
+@/
+! El residuo. | El gradiente siempre es **lo que el modelo espera menos lo que pasó**. Es lo primero que recibe la red cuando el error empieza a regresar, sea cual sea la distribución de salida.
+### Con una red en medio
+Se escoge $\btheta=f(\x,\w)$ y se minimiza en $\w$ la suma de los errores. Por la regla de la cadena, el gradiente respecto a $\w$ es $\d_{\w}f(\x,\w)^*[\bmu(\btheta)-\phi(y)]$: el residuo, jalado a través de la red. Si $f$ es lineal en $\w$ el problema es convexo, y se le llama **modelo lineal generalizado**. Si $f$ es una red, en general no es convexo.
+| Para saber | Se calcula |
+| lo que se espera, $\EE[\phi(Y)]$ | $\grad A(f(\x,\w))$ |
+| la probabilidad de $y$ | $p_{\btheta}(y)$ con $\btheta=f(\x,\w)$ |
+| la varianza u otra cosa | se pasa de $\btheta$ a $\blambda$ y se usa la fórmula conocida |
+?? ¿Por qué la normal aparece en todos lados? | Porque es la distribución de máxima entropía cuando solo se fijan la media y la varianza. Con $\phi(y)=(y,y^2)$, el exponente es un polinomio de grado 2 en $y$. Suponer una normal es decir: conozco el centro y el ancho, y no quiero suponer nada más.
+? Un modelo de Poisson contesta $\lambda=7$ y el dato fue $y=4$. ¿Cuánto vale la derivada del error respecto a $\theta$? | $-3$ | $3$ | $\log7-\log4$ | 1 | Es la media del modelo menos el dato, $7-4=3$. Como es positiva, hay que bajar $\theta$. | Lo que el modelo espera menos lo que pasó.
+& Máxima verosimilitud | \widehat{\blambda}_N\in\argmin_{\blambda}\ \sum_i-\log p_{\blambda}(\S{y_i})
+& Con muchos datos | \EE_p[-\log p_{\blambda}(Y)]=\KL(p,p_{\blambda})+\text{constante}
+& Familia exponencial | p_{\btheta}(y)=h(y)\exp\big(\ip{\btheta}{\phi(y)}-A(\btheta)\big)
+& Media y covarianza | \grad A(\btheta)=\EE[\phi(Y)],\qquad\hess A(\btheta)=\operatorname{Cov}[\phi(Y)]
+& El gradiente es el residuo | \Y{\grad_{\btheta}(-\log p_{\btheta}(y))}=\EE_{p_{\btheta}}[\phi(Y)]-\S{\phi(y)}
+& Máxima entropía | H(p_{\btheta})-H(p)=\KL(p,p_{\btheta})\ge0 | Para toda $p$ con la misma media.
