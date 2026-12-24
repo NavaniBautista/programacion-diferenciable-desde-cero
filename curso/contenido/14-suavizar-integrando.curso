@@ -1,0 +1,193 @@
+# suavizar-integrando | 14 | Suavizar integrando | Integrando | Z | En lugar de buscar el mejor valor cercano, se promedian todos los valores cercanos. Basta con agregar ruido a la entrada.
+~ Si entrecierras los ojos, los escalones se ven como rampas y los hoyos chicos desaparecen. Ese es el truco de este capítulo. No hace falta conocer la función por dentro: **se consulta en varios lugares cercanos y se promedia**.
+
+## convolucion | Mirar por una ventana borrosa | Convolución | 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.1.5, 14.3 | bajo-integral, comparar
+Cada punto se cambia por el promedio de su vecindario. Lo que está cerca pesa mucho y lo que está lejos casi nada. Un salto se convierte en una subida gradual, porque **cerca del salto se promedian los dos lados**.
+% borrosa | El promedio del vecindario | En cian, la ventana: cuánto pesa cada lugar. En verde, el promedio que se ve por ella. | ¿Cómo se deriva un escalón?
+- La ventana se abre | El promedio junta un poco de cada lado del salto. | Ponemos la ventana junto a un escalón. Mientras más se abre, más se mezclan los dos lados.
+- La ventana se mueve | El promedio en cada lugar dibuja una curva suave. | Al mover la ventana, el promedio dibuja esta curva verde. Donde había un salto ahora hay una subida.
+- Es lo mismo que agregar ruido | Se mueve la entrada al azar y se promedian las respuestas. | Hay otra manera de verlo. Movemos la entrada un poquito al azar, muchas veces, y promediamos lo que responde la función.
+- Ya tiene derivada | La derivada del escalón suave es la ventana misma. | Y ahora sí hay derivada. La del escalón suave es la ventana misma.
+- Quitar los rizos | Los rizos rápidos se cancelan y el valle se queda. | Con una función llena de rizos, las subidas y bajadas rápidas se cancelan entre sí. El valle grande se queda.
++ Con la función con rizos, encuentra un ancho que los quite casi por completo sin levantar el valle más de 0.04. | Los rizos bajan muy rápido con $\sigma$, y el valle sube despacio. Hay lugar para los dos.
+@ Convolución. | Para $f,\kappa\colon\RR^M\to\RR$,
+= (f*\kappa)(\bmu)=\int f(\u)\,\kappa(\bmu-\u)\,d\u
+La ventana que más se usa es la **gaussiana**, $\ \kappa_\sigma(\z)=(2\pi\sigma^2)^{-M/2}\,e^{-\nrm{\z}^2/2\sigma^2}$, que integra 1.
+@/
+Se puede leer de dos maneras, y las dos sirven.
+| Lectura | Fórmula |
+| se promedia $f$ alrededor de $\bmu$ | $\EE[f(\U)]$ con $\U\sim\Normal(\bmu,\sigma^2\I)$ |
+| se agrega ruido a la entrada | $\EE[f(\bmu+\sigma\bZ)]$ con $\bZ\sim\Normal(\zero,\I)$ |
+@ La derivada se la queda la ventana. | Si $f$ es acotada y $\kappa_\sigma$ es gaussiana, $f*\kappa_\sigma$ es infinitamente diferenciable, aunque $f$ tenga saltos, y
+= \grad(f*\kappa_\sigma)=f*\grad\kappa_\sigma
+Si $f$ es Lipschitz, como la ReLU, también es $(\grad f)*\kappa_\sigma$.
+@/
+> Por qué
++ La variable solo está en la ventana
+En $\int f(\u)\,\kappa_\sigma(\bmu-\u)\,d\u$, la $\bmu$ aparece solo en $\kappa_\sigma$. Se deriva bajo la integral, lección [12.1](#bajo-integral): las derivadas de la gaussiana son integrables y $f$ está acotada. Se puede repetir cuantas veces se quiera.
++ Con un cambio de variable
+También es $\int f(\bmu-\z)\,\kappa_\sigma(\z)\,d\z$. Aquí la $\bmu$ está en $f$, y si $f$ es Lipschitz, se deriva ahí.
++ Con saltos no
+Para el escalón, $f'=0$ casi siempre, y $f'*\kappa_\sigma=0$. Pero la derivada correcta es $\kappa_\sigma(\mu)$. El salto se perdió al derivar $f$.
+>/
+Con la ventana gaussiana hay fórmula para varias funciones. $\Phi$ es la función de distribución de la normal estándar.
+| $f(u)$ | $(f*\kappa_\sigma)(\mu)$ |
+| $\step(u)$ | $\Phi(\mu/\sigma)$ |
+| $\relu(u)$ | $\mu\,\Phi(\mu/\sigma)+\sigma^2\kappa_\sigma(\mu)$ |
+| $u^2$ | $\mu^2+\sigma^2$ |
+| $\cos(\omega u)$ | $e^{-\omega^2\sigma^2/2}\cos(\omega\mu)$ |
+La última explica la figura: una onda sigue siendo la misma onda, pero más bajita. Mientras más rápida, más se apaga.
+Si no hay fórmula y la entrada tiene pocas dimensiones, se calcula sobre una rejilla: se evalúa la ventana en unos cuantos puntos, se ajusta para que sume 1 y se promedia. En una imagen es el filtro de desenfoque. Con muchas dimensiones se usan muestras, como en la lección [14.3](#caja-negra).
+?? ¿En qué se distingue de la envolvente de Moreau? | Si $f$ es convexa, el promedio queda **arriba** de $f$ y la envolvente de Moreau queda **abajo**. La envolvente conserva el valor mínimo, y el promedio no. A cambio, el promedio sirve para cualquier función, con saltos o con salidas vectoriales, y siempre se puede estimar con muestras.
+? ¿Cuánto vale el promedio de $f(u)=u^2$ en $\mu=1$ con $\sigma=0.5$? | 1 | 1.25 | 1.5 | 1 | $\mu^2+\sigma^2=1+0.25$. | $\EE[(\mu+\sigma Z)^2]=\mu^2+2\mu\sigma\EE[Z]+\sigma^2\EE[Z^2]$.
+
+## fourier | Dos mundos con las mismas reglas | Fourier y Legendre | 14.1.6, 14.1.7, 14.1.8, 14.2 | convolucion, dual, semianillos
+Ya hay dos maneras de suavizar: buscar el mejor vecino o promediar a los vecinos. Se parecen demasiado para ser casualidad. Cada una tiene su propia **transformación que la vuelve sencilla**, y las dos cuentan la misma historia con otras operaciones.
+% dosmundos | Arriba lo difícil, abajo lo fácil | En cada mundo, la operación complicada de arriba se vuelve una sencilla abajo. | ¿Qué tienen en común una onda y una tangente?
+- Una señal y sus ondas | La transformada de Fourier dice cuánto hay de cada frecuencia. | Esta señal está hecha de tres ondas, una lenta y dos rápidas. Abajo se ve cuánto hay de cada una.
+- La ventana | También tiene su transformada: es grande en las frecuencias bajas y casi cero en las altas. | La ventana también se puede ver así. Deja pasar las ondas lentas y casi no deja pasar las rápidas.
+- La convolución es un producto | Arriba se promedia. Abajo solo se multiplica cada barra. | Promediar con la ventana, arriba, es lo mismo que multiplicar cada barra, abajo. Las ondas rápidas desaparecen.
+- El otro mundo | Una función con esquinas, una parábola y su envolvente de Moreau. | Ahora el otro mundo. Una función con esquinas y una parábola que rueda por debajo.
+- La conjugada los suma | Arriba se minimiza. Abajo solo se suman dos funciones. | La conjugada convierte esa operación en una suma. Lo complicado de arriba es sencillo abajo.
++ En el primer mundo, deja pasar más del 70% de la onda lenta y menos del 5% de la de 4 vueltas. | Es un filtro: se escoge qué frecuencias se quedan.
+@ Teorema de la convolución. | Sea $\hat f(s)=\int f(t)\,e^{-2\pi ist}\,dt$ la transformada de Fourier de una función integrable. Si $f$ y $g$ son integrables,
+= \widehat{f*g}(s)=\hat f(s)\,\hat g(s)
+@/
+> Se separa el exponente
++ Se cambia el orden de las integrales
+$\displaystyle\widehat{f*g}(s)=\int\!\!\int f(u)\,g(t-u)\,e^{-2\pi ist}\,du\,dt=\int f(u)\Big(\int g(t-u)\,e^{-2\pi ist}\,dt\Big)du$.
++ Con $v=t-u$
+$e^{-2\pi ist}=e^{-2\pi isu}\,e^{-2\pi isv}$. La integral de adentro es $e^{-2\pi isu}\,\hat g(s)$, y lo que queda es $\hat f(s)\,\hat g(s)$. Es la misma cuenta que $(f\,\square\,R)^*=f^*+R^*$, con productos en lugar de sumas y con integrales en lugar de máximos.
+>/
+La transformada de $\kappa_\sigma$ es $e^{-2\pi^2\sigma^2s^2}$: otra campana, más angosta mientras más ancha sea la original. Por eso promediar con una ventana ancha borra más.
+| | Promediar | Buscar el mejor |
+| operaciones | $+$ y $\times$ | $\min$ y $+$ |
+| combinar dos funciones | $\int f(u)\,g(\mu-u)\,du$ | $\inf_uf(u)+g(\mu-u)$ |
+| transformación | Fourier, $\hat f$ | Legendre, $f^*$ |
+| se convierte en | $\hat f\,\hat g$ | $f^*+g^*$ |
+| se queda igual a sí misma | la campana $e^{-\pi t^2}$ | la parábola $\frac12t^2$ |
+| al mover $f$ una distancia $t_0$ | se multiplica por $e^{-2\pi ist_0}$ | se suma $s\,t_0$ |
+| suavizar es | convolucionar con una campana | rodar una parábola |
+### Un puente entre los dos
+Son los semianillos de la lección [10.6](#semianillos), y entre ellos hay un camino: el mínimo suave.
+@ Convolución ínfima suave. | Para $\varepsilon>0$,
+= (f\,\square_\varepsilon\,g)(\mu)=-\varepsilon\log\int\exp\Big(-\frac{f(u)+g(\mu-u)}\varepsilon\Big)du
+Cuando $\varepsilon\to0$ se vuelve la convolución ínfima. Y si $F=e^{-f/\varepsilon}$ y $G=e^{-g/\varepsilon}$, entonces $\ e^{-(f\square_\varepsilon g)/\varepsilon}=F*G$.
+@/
+Es decir: se pasa a exponenciales, se hace una convolución común y corriente y se regresa con un logaritmo. Con la transformada rápida de Fourier eso cuesta $O(n\log n)$ sobre una rejilla de $n$ puntos, en lugar de $O(n^2)$. Así se aproximan envolventes de Moreau y conjugadas en una tarjeta gráfica.
+!! No es lo mismo que la gaussiana. | Con $g(z)=\frac12z^2$, la versión suave de la envolvente de Moreau promedia $e^{-f/\varepsilon}$ y luego saca el logaritmo. La convolución de la lección anterior promedia directamente $f$. Dan resultados distintos.
+? Si $\sigma$ se duplica, ¿qué le pasa al ancho de $\hat\kappa_\sigma(s)=e^{-2\pi^2\sigma^2s^2}$? | Se duplica | Queda a la mitad | No cambia | 1 | Lo que cuenta es el producto $\sigma s$: con el doble de $\sigma$ se llega al mismo valor en la mitad de $s$. | ¿Para qué $s$ se obtiene el mismo exponente?
+
+## caja-negra | Una nube que baja sin ver la pendiente | Caja negra | 14.4 | convolucion, puntaje, azar-adelante
+No siempre se puede derivar. A veces $f$ es un simulador, un experimento o un programa ajeno: solo contesta cuánto vale. Pero con **una nube de consultas** alrededor de un punto se puede saber hacia dónde bajar, y de paso ignorar los hoyos chicos.
+% nube | Bajar por un terreno lleno de hoyos | En rojo, el camino que sigue la pendiente. En rosa, el que siguen los promedios de una nube. | ¿Cómo se baja sin atorarse en el primer hoyo?
+- La pendiente se atora | Baja hasta el primer hoyo y ahí se queda. | Si seguimos la pendiente, bajamos muy bien, hasta el primer hoyo. De ahí ya no salimos.
+- Una nube de consultas | Veinte puntos al azar alrededor. En cada uno se pregunta cuánto vale la función. | Mejor lancemos una nube de veinte puntos y preguntemos cuánto vale la función en cada uno. Nada más.
+- La nube baja | Se mueve hacia donde los valores fueron menores que en el centro. | La nube se mueve hacia donde le fue mejor. Como es ancha, los hoyos chicos se promedian y no la detienen.
+- Cuánto ruido hay | Usar el valor directamente es muy ruidoso. Restar el del centro ayuda mucho. | Hay varias maneras de usar las consultas. Usar los valores tal cual es muy ruidoso. Restarles el valor del centro ayuda muchísimo.
+- Por parejas | Se consultan dos puntos opuestos y se comparan. | También se puede consultar por parejas, en lados opuestos, y comparar uno con el otro.
++ Encuentra un ancho con el que la nube llegue al fondo. | Con una nube muy chica se ven todos los hoyos.
+@ Gradiente de una función perturbada. | Sea $f_\sigma(\bmu)=\EE[f(\bmu+\sigma\bZ)]$ con $\bZ\sim\Normal(\zero,\I)$. Entonces
+= \grad f_\sigma(\bmu)=\frac1\sigma\,\EE\big[\,f(\bmu+\sigma\bZ)\,\Z{\bZ}\,\big]
+Solo se necesitan valores de $f$. Se conoce como **lema de Stein**. Si $f$ es Lipschitz, además $\grad f_\sigma(\bmu)=\EE[\grad f(\bmu+\sigma\bZ)]$.
+@/
+> Dos caminos conocidos
++ Con el puntaje
+$\U=\bmu+\sigma\bZ$ tiene densidad normal, y su puntaje respecto a $\bmu$ es $\frac{\U-\bmu}{\sigma^2}=\frac{\bZ}\sigma$. Es la lección [12.2](#puntaje).
++ Con la trayectoria, y de uno al otro
+Si $f$ es Lipschitz, se deriva adentro del promedio. Al integrar por partes, la derivada pasa de $f$ a la densidad de $\bZ$, cuyo gradiente es $-\z\,p(\z)$. Así, una fórmula se convierte en la otra.
++ Con otro ruido
+Si la densidad es $p(\z)=e^{-\nu(\z)}/C$, en lugar de $\bZ$ queda $\grad\nu(\bZ)$.
+>/
+### Usar mejor las consultas
+Como $\EE[\bZ]=\zero$, se le puede restar a $f$ cualquier constante. La mejor a la mano es $f(\bmu)$. También se puede promediar la muestra $\bZ$ con su opuesta.
+| Estimador | Con una dirección $\bZ$ |
+| directo | $\frac1\sigma f(\bmu+\sigma\bZ)\,\bZ$ |
+| con diferencia | $\frac1\sigma\big(f(\bmu+\sigma\bZ)-f(\bmu)\big)\,\bZ$ |
+| por parejas | $\frac1{2\sigma}\big(f(\bmu+\sigma\bZ)-f(\bmu-\sigma\bZ)\big)\,\bZ$ |
+Los dos últimos son diferencias finitas, como las del capítulo 7, en direcciones al azar. Cuando $\sigma\to0$, los dos tienden a $\d f(\bmu)[\bZ]\,\bZ$, el estimador de la lección [8.9](#azar-adelante). El primero, en cambio, explota: divide entre $\sigma$ un número que no se hace chico.
+Usar esto una y otra vez para bajar se conoce como **estrategia evolutiva**. Cada consulta se puede hacer en una máquina distinta, y solo hay que comunicar un número.
+$ evolucion | Entrenar con puras preguntas | Se comparan los tres estimadores y luego se minimiza una función de diez variables llena de hoyos. Completa el estimador por parejas.
+!! Es el gradiente de otra función. | El estimador es insesgado para $\grad f_\sigma$, no para $\grad f$. Casi siempre es una ventaja, porque $f_\sigma$ tiene menos hoyos. Pero si $\sigma$ es muy grande, el fondo de $f_\sigma$ puede quedar lejos del fondo de $f$.
+?? ¿Conviene más ir por parejas? | Depende. Al restar los dos lados se cancela la curvatura y el estimado de cada dirección es mejor. Pero cada dirección cuesta dos consultas, así que con el mismo presupuesto se exploran la mitad de las direcciones. Con funciones muy curvas o ventanas anchas suele ganar. En la figura, con $\sigma$ chica, gana la diferencia con el centro.
+? Sea $f(u)=3u$, $\mu=0$ y $\sigma=1$. Con una sola muestra, $Z=2$, ¿qué da el estimador directo? | 3 | 6 | 12 | 2 | $\frac1\sigma f(\mu+\sigma Z)\,Z=6\cdot2=12$. La derivada verdadera es 3: una sola muestra puede quedar muy lejos. | Evalúa $f$ en 2 y multiplica por $Z$.
+
+## gumbel | Una carrera con ruido | Gumbel | 14.5.1, 14.5.2, 14.5.3, 14.5.4, 14.5.5 | convolucion, argmax, trayectoria
+¿Qué pasa si a cada calificación se le suma un poco de suerte y luego gana la mayor? A veces gana la segunda. **Con el ruido correcto**, las proporciones de victorias son exactamente las del softargmax. Es una de esas coincidencias que no lo son.
+% carrera | Cuatro opciones y un poco de suerte | Cada opción corre con su calificación más un número al azar. | ¿Cuántas veces gana cada quien?
+- Una carrera | A cada calificación se le suma ruido. Esta vez ganó la tercera. | Cada opción tiene su calificación, y le sumamos un número al azar. Gana la que quede más a la derecha. Esta vez ganó la tercera.
+- Otras más | La primera gana seguido, pero no siempre. | Corremos otras más. La primera gana seguido, porque su calificación es la mayor. Pero no siempre.
+- Seiscientas | Las barras son las victorias. La marca negra es el softargmax. | Después de seiscientas carreras, las proporciones se acercan a las marcas negras. Esas marcas son el softargmax.
+- No es una aproximación | Con ruido de Gumbel la proporción es exacta. Lo que falta es solo suerte. | Y no es un parecido. Con este tipo de ruido, llamado de Gumbel, las probabilidades son exactamente esas.
+- Con ruido normal | Las proporciones se parecen, pero son otras y no tienen fórmula. | Si usamos ruido normal, del mismo ancho, las proporciones se parecen, pero son otras, y no hay una fórmula sencilla.
++ Con ruido de Gumbel, encuentra una $\sigma$ con la que la favorita gane más o menos 90% de las veces. | Con menos ruido manda la calificación. El ancho del ruido es la temperatura.
+@ Ruido de Gumbel. | Si $\Pi\sim\Unif(0,1)$, entonces $Z=-\log(-\log\Pi)-\gamma$ tiene la distribución de Gumbel estándar, centrada con la constante de Euler $\gamma\approx0.577$. Su media es 0 y su función de distribución es
+= \PP(Z\le t)=\exp\big(-e^{-(t+\gamma)}\big)
+@/
+@ El truco de Gumbel. | Sean $Z_1,\dots,Z_M$ independientes, con distribución de Gumbel estándar, y $\sigma>0$. Entonces
+= \PP\Big(\argmax_i\ (\mu_i+\sigma Z_i)=k\Big)=\frac{e^{\mu_k/\sigma}}{\sum_ie^{\mu_i/\sigma}}
+= \EE\Big[\max_i\ (\mu_i+\sigma Z_i)\Big]=\sigma\log\sum_ie^{\mu_i/\sigma}
+La primera es el softargmax y la segunda es el softmax, con temperatura $\sigma$.
+@/
+> Es una carrera de relojes exponenciales
++ Se cambia de variable
+Sea $E_i=e^{-(\mu_i/\sigma+Z_i)}$. Gana el que tenga la **menor** $E_i$. De la función de distribución de $Z$ sale $\PP(E_i>x)=e^{-\lambda_ix}$ con $\lambda_i=e^{\mu_i/\sigma-\gamma}$: es una variable exponencial con tasa $\lambda_i$.
++ Quién suena primero
+Entre relojes exponenciales independientes, el $k$ suena primero con probabilidad
+= \int_0^\infty\lambda_ke^{-\lambda_kx}\prod_{i\ne k}e^{-\lambda_ix}\,dx=\frac{\lambda_k}{\sum_i\lambda_i}
+Al sustituir $\lambda_i$, el factor $e^{-\gamma}$ se cancela.
++ La mayor
+$\min_iE_i$ también es exponencial, con tasa $\sum_i\lambda_i=e^{A-\gamma}$, donde $A=\log\sum_ie^{\mu_i/\sigma}$. Es decir, $\max_i(\mu_i/\sigma+Z_i)$ se distribuye como $A+Z$ con $Z$ de Gumbel, cuya media es $A$.
+>/
+Con dos opciones se cumple lo que se anunció en el capítulo 5: la diferencia de dos ruidos de Gumbel tiene distribución **logística**, y por eso
+= \PP(\mu_1+\sigma Z_1\ge\mu_2+\sigma Z_2)=\logistic\Big(\frac{\mu_1-\mu_2}\sigma\Big)
+### Para qué sirve
+Para **sacar muestras** de un softargmax sin calcular la suma del denominador. Se recorre la lista una vez, se suma ruido a cada calificación y se recuerda la mayor. Sirve incluso si la lista es tan larga que no cabe en la memoria.
+| Tres caminos al mismo softargmax |  |
+| capítulo 4 | la derivada del logaritmo de la suma de exponenciales |
+| capítulo 13 | escoger lo mejor premiando la entropía de Shannon |
+| aquí | escoger lo mejor después de agregar ruido de Gumbel |
+?? ¿Toda manera de suavizar un argmax viene de un ruido? | Al revés sí: a cada ruido con densidad positiva le corresponde una función $\Omega$ que da el mismo resultado al optimizar, aunque casi nunca se pueda escribir. Pero no toda $\Omega$ viene de un ruido. Por ejemplo, con un ruido que puede tomar cualquier valor, toda opción gana alguna vez, así que nunca saldrán ceros exactos como los del sparseargmax.
+? Dos opciones con calificaciones 1 y 0, con ruido de Gumbel y $\sigma=1$. ¿Con qué probabilidad gana la primera? | 0.73 | 1 | 0.5 | 0 | $\logistic(1)=\frac1{1+e^{-1}}\approx0.73$. | Es la logística de la diferencia.
+
+## gumbel-softargmax | Un ganador a medias | Gumbel suave | 14.5.6, 14.5.7 | gumbel, estocasticas
+Ya sabemos escoger al azar con ruido por fuera, así que la derivada debería pasar. No pasa: al final hay un $\argmax$, que **salta**. La salida es cambiar ese último salto por uno suave, y aceptar un pequeño engaño a cambio de una derivada.
+% relajada | Muestras duras y muestras suaves | Cada punto es una muestra. En las esquinas ganó una sola opción. | ¿Se puede sacar una muestra que tenga derivada?
+- Muestras duras | Solo hay tres resultados posibles. Al mover las calificaciones, no pasa nada, o hay un salto. | Una muestra de verdad cae en alguna de las esquinas. Si movemos un poco las calificaciones, casi siempre cae en la misma, o de pronto salta a otra.
+- Muestras suaves | Con softargmax en lugar de argmax, cada muestra es un reparto y se mueve poco a poco. | Si en el último paso usamos el softargmax, cada muestra se vuelve un reparto. Y al mover las calificaciones, se desliza.
+- Temperatura alta | Todas se amontonan cerca del centro. Ya no se parecen a las duras. | Con una temperatura alta, todas las muestras se amontonan. Se mueven con suavidad, pero ya no se parecen a las de verdad.
+- Temperatura baja | Casi todas están en las orillas y las esquinas. | Con una temperatura baja casi todas están en las esquinas o en las orillas. Se parecen mucho a las de verdad.
+- El precio | Con $\tau$ baja hay poco sesgo y mucho ruido. Con $\tau$ alta, al revés. | Cada extremo tiene su precio. Con temperatura baja, la derivada es correcta en promedio, pero muy ruidosa. Con temperatura alta es tranquila, pero está equivocada.
++ Encuentra una temperatura con sesgo menor que 0.06 y ruido menor que 1. | Hay una franja entre las dos curvas, alrededor de $\tau=0.4$.
+Queremos derivar $h(\bmu)=\EE[g(\phi(Y))]$, donde $Y$ es la opción que gana y $\phi(Y)=\e_Y$ es su marca de ceros y un 1.
+@ Gumbel-softargmax. | Con $\bZ$ de Gumbel y $\tau>0$, se cambia la marca del ganador por
+= \bT=\sam\Big(\frac{\bmu+\bZ}\tau\Big),\qquad h_\tau(\bmu)=\EE\big[g(\bT)\big]
+Si $g$ es diferenciable en todo el triángulo, $\ \grad h_\tau(\bmu)=\EE\big[\grad_{\bmu}\,g(\bT)\big]$. Cuando $\tau\to0$, $\ h_\tau\to h$.
+@/
+Suaviza de las dos maneras a la vez: con ruido, como este capítulo, y con entropía, como el anterior. El estimador no tiene sesgo respecto a $h_\tau$, pero sí respecto a $h$.
+| | Puntaje | Gumbel-softargmax |
+| de $g$ necesita | valores en las opciones | su derivada en todo el triángulo |
+| sesgo | ninguno | más, mientras mayor sea $\tau$ |
+| ruido | mucho | más, mientras menor sea $\tau$ |
+$ gumbel | La carrera, la fórmula y la derivada | Se comprueba el truco con doscientas mil carreras. Luego se deriva con cuatro temperaturas. Completa el ganador suave.
+!! $g$ tiene que entender mezclas. | Al programa que sigue ya no le llega «la opción 2», sino «20% de la 1, 70% de la 2 y 10% de la 3». Si $g$ solo sabe qué hacer con una opción, este método no se puede usar.
+### Escoger entre millones
+A veces lo que se escoge no es una de cuatro opciones, sino una ruta en un mapa o la mejor secuencia de etiquetas. Hay tantas que no se pueden escribir en una lista, pero sí existe un algoritmo que encuentra la mejor:
+= \y(\u)=\argmax_{\y\in\cY}\ip{\y}{\u},\qquad f(\u)=\max_{\y\in\cY}\ip{\y}{\u}
+@ Perturbar y optimizar. | Sean $f_\sigma(\bmu)=\EE[f(\bmu+\sigma\bZ)]$ y $\y_\sigma(\bmu)=\EE[\y(\bmu+\sigma\bZ)]$, con ruido de densidad $e^{-\nu(\z)}/C$. Entonces
+= \grad f_\sigma(\bmu)=\y_\sigma(\bmu),\qquad\d\y_\sigma(\bmu)=\frac1\sigma\,\EE\big[\,\y(\bmu+\sigma\bZ)\,\grad\nu(\bZ)\tp\,\big]
+@/
+> Dos ideas que ya tenemos
++ El primero
+$f$ es un máximo de funciones lineales, así que su gradiente es el ganador $\y(\u)$, por el teorema de la envolvente. Y si $\cY$ es acotado, $f$ es Lipschitz: se puede derivar adentro del promedio.
++ El segundo
+$\y$ sí tiene saltos, así que se usa el puntaje, igual que en la lección [14.3](#caja-negra).
+>/
+En palabras: se corre el algoritmo varias veces con ruido en la entrada y se promedian las respuestas. **El algoritmo no se abre ni se cambia**. Sirve para el camino más corto, para Viterbi, o para un programa que nadie sabe cómo funciona.
+? ¿Qué pasa con la derivada del Gumbel-softargmax al bajar $\tau$? | Menos sesgo y más ruido | Más sesgo y menos ruido | Menos sesgo y menos ruido | 0 | Las muestras se parecen más a las verdaderas, pero cerca de un salto la pendiente es enorme y lejos es casi cero. | Piensa en la pendiente de un escalón casi perfecto.
+& Convolución | f_\sigma(\bmu)=(f*\kappa_\sigma)(\bmu)=\EE[f(\bmu+\sigma\bZ)] | Promediar es agregar ruido.
+& Fourier y Legendre | \widehat{f*g}=\hat f\,\hat g,\qquad(f\,\square\,g)^*=f^*+g^*
+& Lema de Stein | \grad f_\sigma(\bmu)=\frac1\sigma\EE\big[(f(\bmu+\sigma\bZ)-f(\bmu))\,\bZ\big] | Solo consulta valores.
+& Truco de Gumbel | \argmax_i(\mu_i+\sigma Z_i)\sim\Cat\big(\sam(\bmu/\sigma)\big)
+& Máximo con ruido | \EE[\max_i(\mu_i+\sigma Z_i)]=\sigma\log\sum_ie^{\mu_i/\sigma}
+& Gumbel-softargmax | \bT=\sam\big((\bmu+\bZ)/\tau\big) | Menos $\tau$: menos sesgo, más ruido.

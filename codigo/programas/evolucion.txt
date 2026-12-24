@@ -1,0 +1,10 @@
+error con 50 muestras   s=0.3   s=0.1  s=0.01
+directo                 2.23    6.01   62.21
+con diferencia          0.55    0.71    0.75
+por parejas             0.48    0.72    0.77
+vuelta   0  con la nube  8.272   con la pendiente  8.272
+vuelta  60  con la nube  0.002   con la pendiente  3.413
+vuelta 120  con la nube  0.000   con la pendiente  3.413
+vuelta 180  con la nube  0.000   con la pendiente  3.413
+vuelta 240  con la nube  0.000   con la pendiente  3.413
+vuelta 300  con la nube  0.000   con la pendiente  3.413
