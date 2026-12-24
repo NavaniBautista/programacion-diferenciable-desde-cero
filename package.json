@@ -1,0 +1,18 @@
+{
+  "name": "programacion-diferenciable-desde-cero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Curso animado y riguroso de programación diferenciable, en español",
+  "homepage": "https://navanibautista.github.io/programacion-diferenciable-desde-cero/",
+  "author": "NeoCats",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "construir": "node curso/construir.mjs",
+    "borrador": "node curso/construir.mjs --borrador",
+    "comprobar": "node curso/construir.mjs --comprobar",
+    "ver": "node curso/servir.mjs",
+    "test": "node curso/pruebas/escenas.mjs && python3 codigo/pruebas/programas.py && python3 codigo/pruebas/biblioteca.py",
+    "publicar": "node curso/publicar.mjs"
+  }
+}

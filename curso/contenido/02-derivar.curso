@@ -1,0 +1,283 @@
+# derivar | 2 | Derivar | Derivar | X | Una derivada es la mejor aproximación lineal de una función cerca de un punto. Vista así, la misma idea sirve para números, vectores, matrices y programas completos.
+~ En la escuela, la derivada es la pendiente de una recta. Aquí esa recta se va a convertir en algo más útil: **una transformación lineal** que recibe un cambio en la entrada y contesta el cambio en la salida. Todo lo que viene después, incluida la retropropagación, sale de componer esas transformaciones.
+
+## derivada | La recta que mejor se pega | La derivada | 2.1.1 | perillas
+Escoge un punto de una curva y acércate con una lupa. Si la curva no tiene picos ahí, al aumentar la imagen se ve cada vez más recta. La derivada es la pendiente de esa recta.
+% tangente | De cerca, casi todo es una recta | El punto azul está fijo. El naranja se acerca a él. | ¿Cuál es la recta que mejor se parece a la curva en un punto?
+- Dos puntos, una recta | Con una separación $\delta$ grande, la recta que une los dos puntos corta a la curva. | Dos puntos de la curva definen una recta. Con los puntos separados, la recta y la curva no se parecen mucho.
+- Acercar | Al hacer $\delta$ más chica, la pendiente deja de cambiar y se acerca a un número. | Ahora el punto naranja se acerca al azul. La pendiente de la recta cambia cada vez menos y se acerca a un número. Ese número es la derivada.
+- La tangente | Esa recta límite es la tangente. Su pendiente es $\T{f'(w)}$. | La recta que queda se llama tangente.
+- Con lupa | A un aumento de 37 veces, la curva y la tangente ya no se distinguen. | Si acercamos la vista al punto, la curva se endereza. Con suficiente aumento ya no se distingue de su tangente.
+- Lo que sobra | La recta se equivoca un poco. Ese error, dividido entre $\delta$, se va a cero. | La recta no es exacta. Pero lo que le falta se hace chico mucho más rápido que la separación. Eso es lo que la vuelve la mejor recta posible.
++ Encuentra un punto donde la tangente sea horizontal. | Hay dos, en $w\approx\pm1.07$. Donde la derivada vale cero la función deja de subir o de bajar por un instante.
+@ Derivada. | Una función $f\colon\RR\to\RR$ es **derivable** en $w$ si existe el límite
+= \T{f'(w)}:=\lim_{\delta\to0}\frac{f(w+\delta)-f(w)}{\delta}
+Es equivalente decir que hay un número $\T{a}$ con el que
+= f(w+\delta)=f(w)+\T{a}\,\delta+o(\delta)
+donde $o(\delta)$ es cualquier cantidad que cumple $o(\delta)/\delta\to0$ cuando $\delta\to0$. Ese número es $\T{f'(w)}$.
+@/
+La segunda forma es la que vamos a usar siempre. No habla de cocientes, y por eso sobrevive cuando $\delta$ deja de ser un número y se vuelve un vector, que no se puede pasar dividiendo.
+> Las dos definiciones dicen lo mismo, y derivable implica continua
++ Del límite a la aproximación
+Si el límite existe y vale $a$, define $r(\delta)=f(w+\delta)-f(w)-a\delta$. Entonces $r(\delta)/\delta=\frac{f(w+\delta)-f(w)}{\delta}-a\to0$, que es la definición de $r(\delta)=o(\delta)$.
++ De la aproximación al límite
+Si $f(w+\delta)=f(w)+a\delta+o(\delta)$, al pasar $f(w)$ restando y dividir entre $\delta$ queda $a+o(\delta)/\delta$, que tiende a $a$.
++ Es continua
+Al hacer $\delta\to0$ en $f(w+\delta)=f(w)+a\delta+o(\delta)$, los dos últimos términos se van a cero, así que $f(w+\delta)\to f(w)$.
+>/
+El regreso no es cierto. Una función continua puede no ser derivable, como el valor absoluto en 0. De eso trata la lección [2.10](#esquinas).
+?? ¿Puede haber dos números $a$ distintos que cumplan la segunda definición? | No. Si $a$ y $b$ la cumplen, al restar las dos igualdades queda $0=(a-b)\delta+o(\delta)$. Dividiendo entre $\delta$ y haciendo $\delta\to0$ sale $a=b$. La mejor aproximación lineal es única, y ese argumento se repetirá igual con vectores.
+? Si $f(3)=5$ y $f'(3)=-2$, ¿cuánto vale aproximadamente $f(3.1)$? | 4.8 | 5.2 | 4.9 | 0 | $f(3+0.1)\approx f(3)+f'(3)\cdot0.1=5-0.2=4.8$. | Usa $f(w+\delta)\approx f(w)+f'(w)\,\delta$.
+
+## reglas | Las reglas y la cadena | Las reglas | 2.1.2, 2.1.3 | derivada
+Nadie calcula derivadas con límites. Se derivan una vez las operaciones básicas y luego se usan **reglas para combinarlas**. La más importante es la que dice qué pasa cuando una función se aplica después de otra.
+% estira | Un cambio que se estira dos veces | La flecha naranja es un cambio pequeño en $w$. Primero pasa por $w^2$ y después por el seno. | Si una función duplica los cambios y la siguiente los triplica, ¿qué hacen las dos juntas?
+- Un cambio pequeño | Movemos $w$ un poco hacia la derecha. | Esta flecha es un cambio pequeño en la entrada.
+- La primera función | $f(w)=w^2$ lo multiplica por $\R{f'(w)}=2w=1.6$. | La primera función eleva al cuadrado. Cerca de este punto, estira los cambios. Los multiplica por uno punto seis.
+- La segunda | El seno lo encoge. Lo multiplica por $\R{g'(f(w))}=0.80$. | La segunda función es el seno. Aquí los encoge. Los multiplica por ocho décimas.
+- Las dos juntas | El cambio total es el producto de los dos factores. | El efecto de las dos juntas es el producto de los dos factores. Eso es la regla de la cadena.
+- Un factor en cero | Con $w=1.25$ la segunda función casi no deja pasar nada, y el producto se anula. | Si uno de los factores vale cero, no pasa nada. No importa cuánto haya estirado el otro. Esto va a causar problemas en las redes muy profundas.
++ Haz que el cambio total sea 0. | En $w=\sqrt{\pi/2}\approx1.25$ el seno está en su punto más alto y su derivada vale 0.
+@ Reglas de derivación. | Si $f$ y $g$ son derivables en $w$, y $h$ lo es en $f(w)$, entonces
+* **Combinación lineal.** $(af+bg)'(w)=a\,f'(w)+b\,g'(w)$
+* **Producto.** $(fg)'(w)=f'(w)\,g(w)+f(w)\,g'(w)$
+* **Cociente.** $(f/g)'(w)=\dfrac{f'(w)\,g(w)-f(w)\,g'(w)}{g(w)^2}$, si $g(w)\neq0$
+* **Cadena.** $(h\circ f)'(w)=\R{h'(f(w))}\;\T{f'(w)}$
+@/
+> La regla de la cadena
++ Se aproxima la de adentro
+Escribe $f(w+\delta)=f(w)+\epsilon$ con $\epsilon=f'(w)\delta+o(\delta)$. Cuando $\delta\to0$, también $\epsilon\to0$.
++ Se aproxima la de afuera
+= h(f(w)+\epsilon)=h(f(w))+h'(f(w))\,\epsilon+o(\epsilon)
++ Se juntan
+Como $\epsilon=f'(w)\delta+o(\delta)$, el término $o(\epsilon)$ también es $o(\delta)$, porque $\abs{\epsilon}\le(\abs{f'(w)}+1)\abs{\delta}$ cuando $\delta$ es chica. Queda
+= h(f(w+\delta))=h(f(w))+h'(f(w))\,f'(w)\,\delta+o(\delta)
+El número que multiplica a $\delta$ es la derivada.
+>/
+### La notación de Leibniz
+Si llamamos $x=f(w)$ y $y=h(x)$, la regla se escribe como un cociente que parece simplificarse.
+= \frac{\dd y}{\dd w}=\frac{\dd y}{\dd x}\,\frac{\dd x}{\dd w}
+Es cómoda porque nombra las variables intermedias, y un programa está lleno de ellas. Tiene un defecto: no dice **en qué punto** se evalúa cada derivada. La primera va en $x=f(w)$, no en $w$.
+| Función | Derivada | | Función | Derivada |
+| $w^k$ | $k\,w^{k-1}$ | | $\operatorname{sen}w$ | $\cos w$ |
+| $e^w$ | $e^w$ | | $\cos w$ | $-\operatorname{sen}w$ |
+| $\ln w$ | $1/w$ | | $\tanh w$ | $1-\tanh^2w$ |
+?? Una red profunda compone cien funciones, y cada una multiplica los cambios por 0.8. ¿Qué le pasa a un cambio que entra? | Sale multiplicado por $0.8^{100}\approx2\times10^{-10}$. Prácticamente desaparece. Si el factor fuera 1.2, saldría multiplicado por 80 millones. A eso se le llama gradientes que se desvanecen o que explotan, y en la lección [4.4](#normalizar) veremos cómo se controla.
+? ¿Cuál es la derivada de $\ln(1+e^{w})$? | $\dfrac{1}{1+e^{w}}$ | $\dfrac{e^{w}}{1+e^{w}}$ | $e^{w}\ln(1+e^{w})$ | 1 | La de afuera es $\ln$, con derivada $1/x$ en $x=1+e^w$. La de adentro tiene derivada $e^w$. El producto es $e^w/(1+e^w)$, la función logística. | La derivada del logaritmo se evalúa en $1+e^w$.
+
+## gradiente | La pendiente en cada dirección | El gradiente | 2.2.1, 2.2.2 | derivada
+En un cerro no hay una pendiente. Hay una por cada dirección en la que puedes caminar. Lo sorprendente es que basta con conocer **dos números** para saberlas todas.
+% laderas | Caminar en cualquier dirección | Arrastra el punto o gira la flecha naranja. A la derecha está la pendiente en cada dirección. | ¿Hacia dónde sube más rápido?
+- Hacia el este | Si caminas hacia la derecha, el terreno sube a razón de 1.12. | Estamos parados en el punto azul de un terreno. Si caminamos hacia la derecha, el terreno sube con cierta pendiente.
+- Una vuelta completa | La pendiente cambia con la dirección y dibuja un coseno perfecto. | Demos una vuelta completa. En cada dirección la pendiente es distinta, y todas juntas dibujan un coseno perfecto. No es casualidad.
+- La más empinada | La mayor de todas está en la dirección de $\Y{\grad f}$, y vale $\Y{\nrm{\grad f}}$. | El punto más alto de esa curva es la dirección de subida más rápida. A la flecha que apunta hacia allá, con el largo de esa pendiente, se le llama gradiente.
+- Sin subir ni bajar | A 90 grados del gradiente la pendiente es cero. Es la dirección de la curva de nivel. | Si giramos noventa grados, la pendiente es cero. Es justo la dirección de la curva de nivel, donde la altura no cambia.
+- La bajada más rápida | En sentido contrario al gradiente se baja lo más rápido posible. | Y en sentido contrario está la bajada más rápida. Hacia allá quiere ir cualquier programa que esté aprendiendo.
++ Arrastra el punto a un lugar donde el gradiente sea cero. | En la cima, en el fondo y en los puntos de silla no hay hacia dónde subir. Se les llama **puntos estacionarios**.
+@ Derivada direccional. | La derivada de $f\colon\RR^P\to\RR$ en $\w$, en la dirección $\T{\v}$, es
+= \d f(\w)[\T{\v}]:=\lim_{\delta\to0}\frac{f(\w+\delta\T{\v})-f(\w)}{\delta}
+Las **derivadas parciales** son las direccionales a lo largo de los ejes, $\d_jf(\w)=\d f(\w)[\e_j]$.
+@/
+@ Función diferenciable y gradiente. | La función $f$ es **diferenciable** en $\w$ si existe un vector $\Y{\grad f(\w)}$, su **gradiente**, con el que
+= f(\w+\T{\v})=f(\w)+\ip{\Y{\grad f(\w)}}{\T{\v}}+o(\nrm{\T{\v}})
+En ese caso $\d f(\w)[\T{\v}]=\ip{\Y{\grad f(\w)}}{\T{\v}}$ para toda $\T{\v}$, y las entradas del gradiente son las derivadas parciales.
+@/
+Por eso salió un coseno. El producto interno con una dirección unitaria es $\nrm{\grad f(\w)}\cos\alpha$, donde $\alpha$ es el ángulo entre las dos flechas.
+> El gradiente apunta a la subida más rápida y es perpendicular a las curvas de nivel
++ La subida más rápida
+Por la desigualdad de Cauchy–Schwarz, si $\nrm{\v}\le1$ entonces $\ip{\grad f(\w)}{\v}\le\nrm{\grad f(\w)}$. La igualdad se alcanza en $\v=\grad f(\w)/\nrm{\grad f(\w)}$, cuando el gradiente no es cero.
++ Perpendicular al nivel
+Sea $\gamma(t)$ una curva derivable que se queda en el mismo nivel, $f(\gamma(t))=c$, con $\gamma(0)=\w$. Al derivar en $t=0$ con la regla de la cadena sale $\ip{\grad f(\w)}{\gamma'(0)}=0$.
+>/
+!! Tener todas las derivadas direccionales no basta. | Toma $f(w_1,w_2)=\dfrac{w_1^2\,w_2}{w_1^2+w_2^2}$, con $f(0,0)=0$. En el origen existe la derivada en todas las direcciones y vale $f(\v)$. Pero $f(\v)$ no es lineal en $\v$: en $(1,0)$ y en $(0,1)$ vale 0, y en $(1,1)$ vale $\tfrac12$. Ningún vector puede ser su gradiente, así que $f$ no es diferenciable ahí. Lo que sí basta es que **las derivadas parciales existan cerca de $\w$ y sean continuas** en $\w$.
+### Cómo se calcula de un jalón
+Conviene evitar las entradas una por una. Se calcula $f(\w+\v)$, se separa lo que es lineal en $\v$ y se escribe como un producto interno. Por ejemplo, para mínimos cuadrados, $f(\w)=\tfrac12\nrm{\bX\w-\y}^2$.
+= f(\w+\v)=f(\w)+\ip{\bX\w-\y}{\bX\v}+\tfrac12\nrm{\bX\v}^2\quad\Longrightarrow\quad\Y{\grad f(\w)=\bX\tp(\bX\w-\y)}
+?? ¿El gradiente depende de cómo midamos los ángulos? | Sí. La derivada direccional no usa ningún producto interno, solo un límite. En cambio, el gradiente es el vector que representa esa derivada **a través de** un producto interno. Si se escoge otro, cambia el gradiente, aunque la función y sus pendientes sean las mismas. Esa libertad se aprovecha en la lección [17.3](#natural), con el gradiente natural.
+? En un punto, $\grad f(\w)=(3,4)$. ¿Cuál es la mayor pendiente posible al caminar una unidad desde ahí? | 7 | 5 | 4 | 1 | Es la norma del gradiente, $\sqrt{3^2+4^2}=5$, y se alcanza en la dirección $(3,4)/5$. | ¿Cuánto mide el gradiente?
+
+## jacobiana | La derivada es una transformación lineal | Transformaciones | 2.2.3, 2.3.1, 2.3.2, 2.3.3 | gradiente
+Cuando un programa recibe varios números y contesta varios números, ya no hay una pendiente ni una flecha. Hay algo más completo: una **transformación lineal** que dice cómo se mueve la salida cuando se mueve la entrada.
+% malla | Un cuadrito que se vuelve paralelogramo | El programa $f(w_1,w_2)=(w_1+\tfrac12w_2^2,\ w_2+\tfrac12w_1^2)$ deforma el plano. | ¿Qué le hace un programa a un pedacito de su entrada?
+- El plano de entrada | Una cuadrícula, un punto y un cuadrito pegado a él. | A la izquierda está el plano de entrada, con un cuadrito marcado. A la derecha va a aparecer la salida.
+- El programa lo deforma | Las rectas se doblan. El cuadrito también. | El programa mueve cada punto. Las rectas se doblan y el cuadrito se deforma.
+- Casi un paralelogramo | Cerca del punto, la deformación se parece a una transformación lineal. | Pero si el cuadrito es pequeño, su imagen es casi un paralelogramo. Las rectas paralelas siguen casi paralelas. Eso es lo que hace una transformación lineal.
+- Sus lados son las columnas | Cada flecha naranja se convierte en una morada. Son las columnas de la matriz jacobiana. | Cada lado del cuadrito se convierte en un lado del paralelogramo. Puestos en columna, esos lados forman la matriz jacobiana.
+- Se aplasta | Cerca de $w_1w_2=1$ el paralelogramo se queda sin área. | En algunos lugares el paralelogramo casi se aplasta. Ahí el programa pierde una dirección. Muchos cambios distintos en la entrada producen casi el mismo cambio en la salida.
++ Encuentra un punto donde el paralelogramo se aplaste por completo. | El determinante es $1-w_1w_2$. Vale cero en $(1,1)$, por ejemplo.
+@ Transformación lineal y adjunta. | Sean $\cE$ y $\cF$ dos espacios de dimensión finita con producto interno. Una función $l\colon\cE\to\cF$ es **lineal** si $l[a\v+b\v']=a\,l[\v]+b\,l[\v']$. Su **adjunta** es la única transformación lineal $l^*\colon\cF\to\cE$ que cumple
+= \ip{\Y{\u}}{l[\T{\v}]}_{\cF}=\ip{l^*[\Y{\u}]}{\T{\v}}_{\cE}\qquad\text{para todas }\T{\v}\in\cE,\ \Y{\u}\in\cF
+@/
+@ La derivada. | Una función $f\colon\cE\to\cF$ es diferenciable en $\w$ si existe una transformación lineal $\R{\d f(\w)}\colon\cE\to\cF$ con la que
+= f(\w+\T{\v})=f(\w)+\R{\d f(\w)}[\T{\v}]+o(\nrm{\T{\v}})
+@/
+Cuando $\cE=\RR^P$ y $\cF=\RR^M$, esa transformación se escribe con una matriz de $M$ renglones y $P$ columnas, la **matriz jacobiana**.
+= \R{\J_f(\w)}=\begin{pmatrix}\d_1f_1(\w)&\cdots&\d_Pf_1(\w)\\\vdots&\ddots&\vdots\\\d_1f_M(\w)&\cdots&\d_Pf_M(\w)\end{pmatrix},\qquad\d f(\w)[\v]=\J_f(\w)\,\v,\qquad\d f(\w)^*[\u]=\J_f(\w)\tp\u
+### Por qué no quedarse con la matriz
+Porque muchas veces la matriz es enorme y la transformación es muy sencilla.
+* **Una función entrada por entrada.** Si $f(\w)=(\sigma(w_1),\dots,\sigma(w_P))$, su jacobiana es una matriz diagonal. Con $P=10^6$ tendría $10^{12}$ entradas, casi todas cero. Aplicarla es multiplicar entrada por entrada: $\d f(\w)[\v]=\sigma'(\w)\odot\v$.
+* **Una función de matrices.** Si $f(\W)=\W\x$, la entrada ni siquiera es un vector. Pero $f(\W+\V)=\W\x+\V\x$, así que $\d f(\W)[\V]=\V\x$. No hizo falta enderezar nada.
+: Producto interno de matrices | En el espacio de las matrices se usa $\ip{\A}{\B}=\sum_{ij}A_{ij}B_{ij}=\tr(\A\tp\B)$. Con ese producto, las matrices son vectores como cualquier otro, y todo lo de este capítulo se les aplica.
+?? ¿Cuál es la derivada de una función que ya es lineal? | Ella misma. Si $l$ es lineal, $l[\w+\v]=l[\w]+l[\v]$ sin ningún error, así que $\d l(\w)=l$ en cualquier $\w$. Por eso derivar $\W\mapsto\W\x$ fue tan fácil.
+? Si $f\colon\RR^{1000}\to\RR^3$, ¿de qué tamaño es su matriz jacobiana? | $1000\times3$ | $3\times1000$ | $3\times3$ | 1 | Hay un renglón por cada salida y una columna por cada entrada. | $\J_f(\w)\,\v$ tiene que tener sentido cuando $\v$ mide 1000.
+
+## jvp-vjp | Empujar y jalar | JVP y VJP | 2.3.4, 2.3.5 | jacobiana
+Una transformación lineal se puede usar de dos maneras. Se le da una dirección en la entrada y contesta el cambio en la salida. O se le da una dirección en la salida y contesta **de qué manera depende de cada entrada**. La diferenciación automática no hace otra cosa que estas dos.
+% pareja | La misma máquina, en los dos sentidos | A la izquierda, el espacio de las entradas. A la derecha, el de las salidas. | ¿Qué relación hay entre empujar y jalar?
+- Una dirección en la entrada | $\T{\v}$ es una manera de mover los parámetros. | Esta flecha naranja es una manera de mover la entrada. Se le llama tangente.
+- Empujarla | $\d f(\w)[\T{\v}]$ es cómo se mueve la salida. Es el **JVP**. | La derivada la empuja hacia adelante. Contesta cómo se mueve la salida. A eso se le llama producto jacobiana por vector.
+- Una dirección en la salida | $\Y{\u}$ dice qué combinación de las salidas nos importa. | Ahora al revés. Esta flecha rosa está en la salida. Dice qué parte de la salida nos importa. Se le llama cotangente.
+- Jalarla | $\d f(\w)^*[\Y{\u}]$ dice cuánto influye cada entrada en eso. Es el **VJP**. | La adjunta la jala hacia atrás. Contesta qué tanto influye cada entrada en lo que nos importa.
+- Miden lo mismo | Los dos productos internos valen siempre igual. | Y las dos operaciones son inseparables. Empujar una y comparar en la salida da el mismo número que jalar la otra y comparar en la entrada. Siempre.
++ Gira las flechas hasta que los dos productos valgan 0. | Entonces mover la entrada en la dirección $\v$ no cambia nada de lo que a $\u$ le importa.
+@ JVP y VJP. | Sea $f\colon\cE\to\cF$ diferenciable en $\w$.
+* El **producto jacobiana por vector** (JVP) con la **tangente** $\T{\v}\in\cE$ es $\d f(\w)[\T{\v}]\in\cF$.
+* El **producto vector por jacobiana** (VJP) con la **cotangente** $\Y{\u}\in\cF$ es $\d f(\w)^*[\Y{\u}]\in\cE$.
+@/
+= \ip{\Y{\u}}{\d f(\w)[\T{\v}]}=\ip{\d f(\w)^*[\Y{\u}]}{\T{\v}}
+En matrices, un JVP es $\J_f(\w)\,\v$ y un VJP es $\J_f(\w)\tp\u$. Un JVP con $\T{\e_j}$ da la **columna** $j$ de la jacobiana. Un VJP con $\Y{\e_i}$ da el **renglón** $i$. De ahí sale la diferencia que hizo posible el aprendizaje profundo.
+! El gradiente es un VJP. | Si $f$ contesta un solo número, su jacobiana tiene un solo renglón. Un solo VJP la da completa: $\Y{\grad f(\w)=\d f(\w)^*[1]}$. Con JVP habría que pedir una columna por cada parámetro.
+### Un ejemplo que se usa en todas las redes
+Sea $f(\W)=\W\x$, con $\x$ fija. Ya sabemos que $\d f(\W)[\T{\V}]=\T{\V}\x$. Para encontrar la adjunta se escribe el producto interno y se despeja $\T{\V}$.
+= \ip{\Y{\u}}{\T{\V}\x}=\tr(\u\tp\V\x)=\tr\big((\u\x\tp)\tp\V\big)=\ip{\Y{\u\x\tp}}{\T{\V}}\quad\Longrightarrow\quad\d f(\W)^*[\Y{\u}]=\Y{\u}\,\x\tp
+La jacobiana completa de esa función tiene $M\cdot(M\cdot D)$ entradas. El VJP cuesta lo mismo que multiplicar $M\cdot D$ números. **La matriz nunca se construye.**
+$ jvp_vjp | Comprobar que hacen pareja | Una capa calcula $f(\w)=\tanh(\A\w)$. Completa su VJP. El programa revisa la igualdad de los productos internos con direcciones al azar.
+?? Si alguien te da un programa que calcula JVP, ¿puedes comprobar que su VJP es correcto sin calcular ninguna matriz? | Sí. Escoge $\u$ y $\v$ al azar y compara los dos productos internos. Si no coinciden, hay un error. Si coinciden con varias direcciones al azar, casi seguro está bien. Es la prueba que usan las bibliotecas de verdad.
+? $f\colon\RR^{1\,000\,000}\to\RR$. ¿Cuántos VJP hacen falta para tener el gradiente completo? | Uno | Un millón | Ninguno, hay que usar JVP | 0 | $\grad f(\w)=\d f(\w)^*[1]$. Un solo VJP con la cotangente 1. | ¿Cuántos renglones tiene la jacobiana?
+
+## cadena | La regla de la cadena, otra vez | La cadena | 2.3.6, 2.3.7, 2.3.8, 2.3.9 | jvp-vjp, reglas
+Con transformaciones lineales, la regla de la cadena cabe en una frase: **la derivada de una composición es la composición de las derivadas**. Y al jalar, el orden se voltea.
+@ Regla de la cadena. | Sean $f\colon\cE\to\cF$ diferenciable en $\w$ y $g\colon\cF\to\cG$ diferenciable en $f(\w)$. Entonces $g\circ f$ es diferenciable en $\w$ y
+= \d(g\circ f)(\w)[\T{\v}]=\d g(f(\w))\big[\d f(\w)[\T{\v}]\big]
+= \d(g\circ f)(\w)^*[\Y{\u}]=\d f(\w)^*\big[\d g(f(\w))^*[\Y{\u}]\big]
+@/
+> Por qué
++ La derivada
+Escribe $f(\w+\v)=f(\w)+\r$, con $\r=\d f(\w)[\v]+o(\nrm{\v})$. Entonces
+= g(f(\w)+\r)=g(f(\w))+\d g(f(\w))[\r]+o(\nrm{\r})=g(f(\w))+\d g(f(\w))\big[\d f(\w)[\v]\big]+o(\nrm{\v})
+En el último paso se usa que una transformación lineal en dimensión finita está acotada, así que $\nrm{\r}\le C\nrm{\v}$ cerca de cero.
++ La adjunta
+Para dos transformaciones lineales, $\ip{\u}{m[l[\v]]}=\ip{m^*[\u]}{l[\v]}=\ip{l^*[m^*[\u]]}{\v}$. O sea que $(m\circ l)^*=l^*\circ m^*$.
+>/
+Un programa de verdad no es una fila. Un mismo valor se usa en varios lugares y una operación recibe varias entradas. Hay que ver qué pasa cuando los caminos **se separan** y cuando **se juntan**.
+% caminos | Dos caminos hacia la misma salida | $y=w^2\operatorname{sen}w$, calculado con dos variables intermedias. | Si $w$ influye en $y$ por dos lados, ¿cómo se juntan las influencias?
+- Hacia adelante | $w$ se usa dos veces, para calcular $a$ y para calcular $b$. | Este programa usa la entrada dos veces. Con ella calcula dos valores, y luego los multiplica.
+- El camino de arriba | En un camino, los factores se multiplican: $2w\cdot b=2.24$. | Un cambio en la entrada puede llegar por el camino de arriba. En un camino, los factores se multiplican.
+- El camino de abajo | Aquí llega $\cos w\cdot a=0.52$. | También puede llegar por el camino de abajo.
+- Se suman | La derivada total es la suma de los caminos. | El cambio total es la suma de lo que llega por cada camino.
+- Hacia atrás | De regreso, cada nodo recibe lo que le toca, y en $w$ se suman las dos partes. | De regreso pasa lo mismo. La salida reparte y cada valor recibe su parte. Donde un valor se usó dos veces, se suman las dos partes que regresan.
++ Encuentra un $w$ en el que los dos caminos se cancelen. | Cerca de 2.29. Cada camino por separado sigue siendo grande, pero uno sube y el otro baja lo mismo.
+@ Varias entradas, varias salidas. | Si $f$ recibe $S$ entradas, $f(\w_1,\dots,\w_S)$, los cambios que llegan de cada una **se suman** y las cotangentes **se reparten**.
+= \d f(\w_1,\dots,\w_S)[\T{\v_1},\dots,\T{\v_S}]=\sum_{i=1}^S\d_if(\w_1,\dots,\w_S)[\T{\v_i}]
+= \d f(\w_1,\dots,\w_S)^*[\Y{\u}]=\big(\d_1f(\cdot)^*[\Y{\u}],\dots,\d_Sf(\cdot)^*[\Y{\u}]\big)
+Si $f$ da $T$ salidas, $f(\w)=(f_1(\w),\dots,f_T(\w))$, es al revés. La tangente **se reparte** y las cotangentes **se suman**.
+= \d f(\w)[\T{\v}]=\big(\d f_1(\w)[\T{\v}],\dots,\d f_T(\w)[\T{\v}]\big)
+= \d f(\w)^*[\Y{\u_1},\dots,\Y{\u_T}]=\sum_{t=1}^T\d f_t(\w)^*[\Y{\u_t}]
+@/
+! Vale la pena recordarlo así. | Donde hacia adelante un valor **se copia**, hacia atrás las cotangentes **se suman**. Donde hacia adelante los valores **se juntan**, hacia atrás la cotangente **se reparte**. Sumar y copiar son adjuntas una de la otra.
+?? ¿Cuál es la adjunta de la función que copia, $\v\mapsto(\v,\v)$? | La que suma, $(\u_1,\u_2)\mapsto\u_1+\u_2$, porque $\ip{(\u_1,\u_2)}{(\v,\v)}=\ip{\u_1}{\v}+\ip{\u_2}{\v}=\ip{\u_1+\u_2}{\v}$.
+? Un valor $\s$ se usa en tres operaciones. De regreso le llegan $\u_1$, $\u_2$ y $\u_3$. ¿Cuál es su cotangente? | $\u_1\odot\u_2\odot\u_3$ | La mayor de las tres | $\u_1+\u_2+\u_3$ | 2 | Las influencias por caminos distintos se suman. Los productos aparecen a lo largo de un mismo camino. | Usarlo tres veces es copiarlo tres veces.
+
+## hessiana | La curvatura | La curvatura | 2.4.1, 2.4.2, 2.4.3, 2.4.4, 2.4.5 | gradiente, jvp-vjp
+La primera derivada dice qué tan inclinado está el terreno. La segunda, **cómo cambia esa inclinación**: si el camino se va a poner más empinado o más plano. También depende de la dirección.
+% curvatura | Cortar el terreno en cada dirección | A la izquierda, las curvas de nivel de $\tfrac12\ip{\w}{\H\w}$. A la derecha, el corte en la dirección $\T{\v}$. | ¿En qué dirección se dobla más?
+- Un corte | En la dirección horizontal el corte es una parábola con curvatura 2. | Cortemos este tazón a lo largo de la flecha. Lo que se ve de lado es una parábola. Qué tanto se dobla es la curvatura en esa dirección.
+- Media vuelta | Al girar, la parábola se abre y se cierra. | Al girar la flecha, la parábola se cierra y se abre. La curvatura cambia con la dirección.
+- La que más se dobla | Aquí $\R{\H\v}$ apunta igual que $\T{\v}$. Es un vector propio y su valor propio, 2.4, es la curvatura. | En esta dirección se dobla más que en cualquier otra. Y pasa algo especial. La hessiana manda la flecha a otra que apunta igual. Es una dirección propia.
+- La que menos | A 90 grados está la otra dirección propia, con curvatura 0.8. | Perpendicular a ella está la dirección en la que se dobla menos. También es una dirección propia.
+- Una silla | Si un valor propio es negativo, sube por un lado y baja por el otro. | Si uno de los valores propios se vuelve negativo, el tazón se convierte en una silla de montar. Sube en una dirección y baja en la otra.
++ En una silla, encuentra una dirección en la que no haya curvatura. | Entre una dirección que se dobla hacia arriba y otra que se dobla hacia abajo siempre hay una que no se dobla.
+@ Hessiana. | Si $f\colon\cE\to\RR$ es dos veces diferenciable en $\w$, su **hessiana** es la derivada de su gradiente, $\R{\hess f(\w)}:=\d(\grad f)(\w)\colon\cE\to\cE$. La **segunda derivada direccional** es
+= \d^2f(\w)[\T{\v},\T{\v'}]=\ip{\T{\v}}{\R{\hess f(\w)}[\T{\v'}]}
+En $\RR^P$ es una matriz con entradas $\d_{ij}f(\w)$.
+@/
+= f(\w+\v)=f(\w)+\ip{\grad f(\w)}{\v}+\tfrac12\ip{\v}{\hess f(\w)[\v]}+o(\nrm{\v}^2)
+**Teorema de Schwarz.** Si $f$ es dos veces diferenciable en $\w$, entonces $\d^2f(\w)[\v,\v']=\d^2f(\w)[\v',\v]$. O sea que la hessiana es simétrica y es su propia adjunta.
+!! Dos veces diferenciable, no solo con segundas parciales. | La función $f(x,y)=xy\,\dfrac{x^2-y^2}{x^2+y^2}$, con $f(0,0)=0$, tiene las dos derivadas cruzadas en el origen y son distintas: $-1$ y $1$. No contradice el teorema, porque su gradiente no es diferenciable ahí.
+### Multiplicar por la hessiana sin tenerla
+Con $P$ parámetros, la hessiana tiene $P^2$ entradas. Con un millón, eso ya no cabe en ninguna computadora. Pero casi siempre lo único que hace falta es **multiplicarla por un vector**, y para eso no hay que construirla.
+= \R{\hess f(\w)}[\T{\v}]=\d(\grad f)(\w)[\T{\v}]=\grad\big(\ip{\grad f(\cdot)}{\T{\v}}\big)(\w)
+La primera igualdad es el JVP del gradiente. La segunda es el gradiente de una derivada direccional. En el capítulo 9 se comparan las dos y otras más.
+: Con varias salidas | Si $f\colon\cE\to\cF$ contesta un vector, su segunda derivada $\d^2f(\w)$ recibe dos direcciones y contesta un elemento de $\cF$. Es una transformación **bilineal**: lineal en cada dirección por separado.
+?? En un punto donde el gradiente vale cero, ¿qué dice la hessiana? | Si todos sus valores propios son positivos, es un mínimo local. Si todos son negativos, un máximo local. Si hay de los dos signos, una silla. Si alguno es cero, no alcanza para decidir: $w^4$ y $-w^4$ tienen hessiana 0 en el origen, y uno es mínimo y el otro máximo.
+? $f(w_1,w_2)=w_1^2+3w_1w_2$. ¿Cuál es $\hess f(\w)$? | $\begin{pmatrix}2&3\\3&0\end{pmatrix}$ | $\begin{pmatrix}2&0\\0&3\end{pmatrix}$ | $\begin{pmatrix}1&3\\3&0\end{pmatrix}$ | 0 | $\d_1f=2w_1+3w_2$ y $\d_2f=3w_1$. Al derivar otra vez salen $2$ y $3$ en el primer renglón, y $3$ y $0$ en el segundo. Es simétrica, como debe ser. | Deriva cada entrada del gradiente respecto a cada variable.
+
+## taylor | Más derivadas, mejor retrato | Taylor | 2.5.1, 2.5.2, 2.5.3, 2.5.4 | hessiana
+La recta tangente usa una derivada. Si se usan más, el retrato de la función mejora. Los polinomios que salen así son los de **Taylor**, y son la herramienta con la que se demuestra casi todo lo que sigue.
+% taylor | Un polinomio que aprende la forma | La curva azul es la función. La naranja es su polinomio de Taylor en el cero. | ¿Cuántas derivadas hacen falta para parecerse?
+- Grado 0 | Solo copia el valor en el cero. | Con el valor de la función en un punto, lo mejor que se puede hacer es una recta horizontal.
+- Grado 1 | Agrega la pendiente. Es la recta tangente. | Con la primera derivada aparece la recta tangente. Se parece un ratito.
+- Grado 3 | Con tres derivadas ya sigue la primera curva. | Con más derivadas, el polinomio empieza a doblar por donde dobla la función.
+- Grado 9 | El error es menor que 0.1 hasta $\pm4$. | Con nueve, ya la acompaña un buen tramo. La raya verde marca hasta dónde el error es pequeño.
+- No siempre se puede | Para $\ln(1+x)$, fuera de la franja verde no ayuda agregar términos. | Pero cuidado. Para este logaritmo hay una franja de la que no se puede salir. Afuera, agregar términos lo empeora. Taylor es una promesa de cerca, no de lejos.
++ Para el seno, ¿cuál es el menor grado con error menor que 0.1 en $x=3$? | El 7. El error es $\frac{3^9}{9!}-\cdots\approx0.05$. Con grado 5 todavía es de 0.4.
+@ Teorema de Taylor. | Si $f\colon\cE\to\cF$ es $K$ veces diferenciable en $\w$, entonces
+= f(\w+\v)=f(\w)+\sum_{k=1}^{K}\frac1{k!}\,\d^kf(\w)[\underbrace{\v,\dots,\v}_{k\text{ veces}}]+o(\nrm{\v}^K)
+@/
+La derivada de orden $k$ recibe $k$ direcciones y es lineal en cada una. Con un solo número $w$, es la expresión conocida $\frac1{k!}f^{(k)}(w)\,\delta^k$.
+> En una dimensión, con el error a la vista
++ El teorema fundamental del cálculo
+Si $f$ tiene derivadas continuas hasta el orden $K+1$, $f(w+\delta)=f(w)+\int_0^\delta f'(w+t)\,\dd t$.
++ Integrar por partes
+Al escribir $\dd t=-\dd(\delta-t)$ e integrar por partes se va sacando un término a la vez.
+= \int_0^\delta f'(w+t)\,\dd t=f'(w)\,\delta+\int_0^\delta(\delta-t)f''(w+t)\,\dd t
++ Repetir $K$ veces
+= f(w+\delta)=\sum_{k=0}^K\frac{f^{(k)}(w)}{k!}\delta^k+\int_0^\delta\frac{(\delta-t)^K}{K!}f^{(K+1)}(w+t)\,\dd t
+Si $\abs{f^{(K+1)}}\le B$ cerca de $w$, el error es a lo más $\dfrac{B\,\abs{\delta}^{K+1}}{(K+1)!}$.
+>/
+?? Una función puede tener todas sus derivadas iguales a cero en un punto y no ser constante. ¿Cómo? | El ejemplo clásico es $f(w)=e^{-1/w^2}$, con $f(0)=0$. Todas sus derivadas en 0 valen cero, así que todos sus polinomios de Taylor son el polinomio cero. Aun así, $f(w)>0$ si $w\ne0$. El teorema no falla: solo promete que el error es $o(\abs{\v}^K)$, y aquí la función completa es ese error.
+? ¿Cuál es el polinomio de Taylor de grado 2 de $e^w$ en 0? | $1+w+w^2$ | $1+w+\tfrac12w^2$ | $w+\tfrac12w^2$ | 1 | Todas las derivadas de $e^w$ en 0 valen 1, y el término de grado 2 se divide entre $2!=2$. | No olvides dividir entre $k!$.
+
+## variedades | Derivar sobre una superficie curva | Superficies | 2.6.1, 2.6.2, 2.6.3 | cadena
+Hay parámetros que no viven en un espacio plano. Una rotación, una dirección unitaria o una lista de probabilidades tienen que cumplir una condición, y el conjunto de las que la cumplen suele ser curvo. No se puede sumar $\w+\v$ y quedarse adentro. Entonces, ¿qué es una derivada ahí?
+% esfera | Velocidades pegadas a una esfera | Un punto que se mueve sobre la esfera, y su sombra en un mapa plano. | ¿Qué es una dirección cuando el espacio es curvo?
+- Un viaje | Una curva que pasa por el punto sin salirse de la esfera. | Para hablar de direcciones en una esfera, imagina que viajas por ella. Esta curva pasa por el punto azul.
+- Su velocidad | $\T{\v}$ es tangente a la esfera. | La velocidad del viaje, en ese instante, es una flecha pegada a la superficie. Es una tangente.
+- Todas las velocidades | Juntas forman un plano, el espacio tangente en ese punto. | Las velocidades de todos los viajes posibles por ese punto forman un plano. Es el espacio tangente. Ese sí es plano, y ahí vive la derivada.
+- Empujarla a un mapa | Un mapa plano manda la velocidad a otra velocidad. Es un JVP. | Si dibujamos el viaje en un mapa plano, la velocidad también tiene su dibujo. La derivada del mapa la empuja de un lado al otro. Es exactamente lo que hacíamos antes.
+- Medirla | Las franjas rosas miden cuánto cambia la altura. Son una cotangente. | Y estas franjas rosas miden velocidades. Dicen qué tan rápido cambia la altura al moverse. Eso es una cotangente, y vive en el mismo punto, pero no es una flecha. Es una regla para medir flechas.
++ Orienta la velocidad para que la altura no cambie. | Hacia el este o hacia el oeste, sobre el mismo paralelo. La flecha queda paralela a las franjas.
+@ Espacio tangente y empuje. | Sea $\cM$ una **variedad**: un conjunto que cerca de cada punto se parece a $\RR^P$. El **espacio tangente** $\cT_{\w}\cM$ es el espacio vectorial de las velocidades $\gamma'(0)$ de las curvas suaves con $\gamma(0)=\w$. Una función suave $f\colon\cM\to\cN$ induce una transformación lineal, el **empuje** (*pushforward*).
+= \d f(\w)\colon\cT_{\w}\cM\to\cT_{f(\w)}\cN,\qquad\d f(\w)[\gamma'(0)]=(f\circ\gamma)'(0)
+@/
+@ Espacio cotangente y jalón. | El **espacio cotangente** $\cT_{\w}^*\cM$ es el de las funciones lineales $\Y{u}\colon\cT_{\w}\cM\to\RR$. El **jalón** (*pullback*) regresa cotangentes, y no necesita ningún producto interno.
+= \d f(\w)^{\star}[\Y{u}]=\Y{u}\circ\d f(\w)
+@/
+Comparado con lo que ya sabíamos, solo cambian los nombres.
+| En un espacio plano | En una variedad |
+| la dirección $\T{\v}$ | vector tangente, velocidad de una curva |
+| JVP, $\d f(\w)[\T{\v}]$ | empuje, *pushforward* |
+| la dirección $\Y{\u}$ | cotangente, función que mide tangentes |
+| VJP, $\d f(\w)^*[\Y{\u}]$ | jalón, *pullback* |
+: ¿Y el gradiente? | Para convertir la cotangente $\d f(\w)$ en una flecha hace falta un producto interno en cada espacio tangente. A esa elección se le llama **métrica riemanniana**. Con ella, el gradiente es la flecha que cumple $\ip{\grad f(\w)}{\v}_{\w}=\d f(\w)[\v]$.
+?? Las listas de probabilidades $\bpi\in\splx^M$ deben sumar 1. ¿Cómo son sus tangentes? | Si $\bpi+t\v+o(t)$ debe seguir sumando 1, las entradas de $\v$ suman 0. En el interior del simplejo, el espacio tangente es el de los vectores cuya suma es cero. Por eso un cambio de probabilidades siempre quita de unas lo que pone en otras.
+? ¿Cuáles son los vectores tangentes a la esfera $\nrm{\w}=1$ en el punto $\w$? | Los que cumplen $\ip{\w}{\v}=0$ | Los múltiplos de $\w$ | Todos los de $\RR^P$ | 0 | Al derivar $\nrm{\gamma(t)}^2=1$ en $t=0$ queda $2\ip{\w}{\gamma'(0)}=0$. | Deriva la condición $\nrm{\gamma(t)}^2=1$.
+
+## esquinas | Donde hay esquinas | Esquinas | 2.7.1, 2.7.2 | gradiente
+La función $\relu(w)=\max(w,0)$ aparece millones de veces en una red, y en 0 tiene un pico. Ahí no hay derivada. ¿Por qué entonces todo funciona? La respuesta corta es que casi nunca se cae exactamente en el pico. La larga tiene una trampa.
+% esquina | Muchas pendientes en un solo punto | El valor absoluto, y una recta que lo toca sin cruzarlo. | ¿Qué pendiente le toca a una esquina?
+- De un lado | A la izquierda la pendiente es $-1$. | A la izquierda, esta función baja con pendiente menos uno.
+- Del otro | A la derecha es $1$. En ningún punto intermedio existe otra. | A la derecha, sube con pendiente uno.
+- En la esquina | Caben todas las rectas con pendiente entre $-1$ y $1$. | En la esquina no hay una tangente. Hay muchas rectas que tocan la función sin cruzarla. Sus pendientes son todas las que hay entre menos uno y uno.
+- Fuera del abanico | Con $1.4$ la recta corta a la función. | Una pendiente mayor ya no sirve. La recta corta a la función.
+- La trampa | Con la convención $\relu'(0)=0$, la identidad escrita con dos ReLU tiene derivada 0. La verdadera es 1. | Y aquí está la trampa. Los programas escogen una pendiente para la esquina, casi siempre cero. Con esa elección, la función identidad escrita con dos picos resulta con derivada cero. La verdadera es uno. La regla de la cadena no siempre respeta estas elecciones.
++ Pon el punto en la esquina, con la pendiente que confirma que ahí está el mínimo. | Si 0 es una de las pendientes permitidas, la función no baja de ese valor. Es la condición de optimalidad que usaremos en el capítulo 16.
+@ Teorema de Rademacher. | Si $f\colon\cE\to\cF$ es **localmente lipschitziana**, es decir, si cerca de cada punto hay una constante $C$ con $\nrm{f(\w)-f(\v)}\le C\nrm{\w-\v}$, entonces es diferenciable **en casi todo punto**: los puntos donde no lo es forman un conjunto de medida cero.
+@/
+Las funciones con las que se arman las redes, como $\relu$, el máximo o el valor absoluto, son localmente lipschitzianas, y sus composiciones también. Si el punto se escoge al azar con una densidad, la probabilidad de caer en un pico es cero.
+@ Derivada generalizada de Clarke. | Sea $f\colon\RR^P\to\RR$ localmente lipschitziana. Su **subdiferencial de Clarke** en $\w$ es la envolvente convexa de los límites de gradientes en puntos cercanos donde sí existen.
+= \d_{\mathrm C}f(\w):=\conv\Big\{\lim_{k\to\infty}\grad f(\w_k)\ :\ \w_k\to\w,\ f\text{ diferenciable en }\w_k\Big\}
+@/
+* Si $f$ es continuamente diferenciable en $\w$, solo contiene a $\grad f(\w)$.
+* Si $f$ es convexa, coincide con el conjunto de sus **subgradientes**, los $\g$ con $f(\v)\ge f(\w)+\ip{\g}{\v-\w}$ para toda $\v$.
+* Para $\relu$ en 0 es el intervalo $[0,1]$, y para $\abs{w}$ en 0, $[-1,1]$.
+!! La regla de la cadena se debilita. | Para funciones lipschitzianas solo se asegura una **contención**: las derivadas generalizadas de $g\circ f$ están dentro de la envolvente convexa de los productos, pero no al revés. La diferenciación automática calcula uno de esos productos, que puede no ser una derivada generalizada. Con $h(w)=\relu(w)-\relu(-w)=w$ y la convención $\relu'(0)=0$ contesta 0 en lugar de 1. En la práctica importa poco, porque solo ocurre en un conjunto de medida cero.
+?? Una función puede ser derivable en todas partes y tener una derivada que no es continua. ¿Qué dice Clarke ahí? | Por ejemplo, $f(w)=w^2\operatorname{sen}(1/w)$ con $f(0)=0$. Se tiene $f'(0)=0$, pero $f'(w)=2w\operatorname{sen}(1/w)-\cos(1/w)$ oscila entre $-1$ y $1$ cerca de 0. Entonces $\d_{\mathrm C}f(0)=[-1,1]$, más grande que $\{f'(0)\}$. Por eso arriba se pide que sea **continuamente** diferenciable.
+? ¿Cuál es el subdiferencial de Clarke de $\max(w,0)$ en $w=2$? | $\{1\}$ | $[0,1]$ | $\{0,1\}$ | 0 | Cerca de 2 la función es $w$, que tiene derivada 1. Todos los límites de gradientes valen 1. | ¿Hay alguna esquina cerca de 2?
+& Derivada | f(\w+\T{\v})=f(\w)+\d f(\w)[\T{\v}]+o(\nrm{\T{\v}})
+& Gradiente | \d f(\w)[\T{\v}]=\ip{\Y{\grad f(\w)}}{\T{\v}},\qquad\Y{\grad f(\w)}=\d f(\w)^*[1]
+& JVP y VJP hacen pareja | \ip{\Y{\u}}{\d f(\w)[\T{\v}]}=\ip{\d f(\w)^*[\Y{\u}]}{\T{\v}}
+& Cadena hacia adelante | \d(g\circ f)(\w)=\d g(f(\w))\circ\d f(\w)
+& Cadena hacia atrás | \d(g\circ f)(\w)^*=\d f(\w)^*\circ\d g(f(\w))^* | Al jalar, el orden se voltea.
+& Curvatura | f(\w+\v)=f(\w)+\ip{\grad f(\w)}{\v}+\tfrac12\ip{\v}{\R{\hess f(\w)}[\v]}+o(\nrm{\v}^2)
+& Hessiana por vector | \R{\hess f(\w)}[\T{\v}]=\d(\grad f)(\w)[\T{\v}] | Nunca se construye la matriz.

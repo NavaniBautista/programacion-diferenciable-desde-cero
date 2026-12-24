@@ -1,0 +1,31 @@
+<h2>Juega primero</h2>
+<p>Antes de cualquier fórmula, un juego. Primero hazlo solo con la altura. Después, con la altura y la pendiente. Fíjate en cuántas medidas necesitas cada vez.</p>
+<!--juego-->
+<p>La flecha hizo casi todo el trabajo. Una altura solo dice cómo está el lugar donde mediste. La <strong>pendiente</strong> dice hacia dónde ir. Encontrar el fondo de un valle así, siguiendo la pendiente, es lo que hace una red neuronal cuando aprende. Su terreno no tiene dos direcciones. Tiene millones.</p>
+<p>La <strong>programación diferenciable</strong> consiste en escribir programas a los que se les pueda preguntar esa flecha. No solo fórmulas. Programas completos, con ciclos, decisiones, listas, ecuaciones por resolver y hasta números al azar. Si un programa contesta hacia dónde baja su error, se puede ajustar solo.</p>
+<h3 class="sub">Qué vas a encontrar</h3>
+<ul class="puntos"><li><strong>Verás y oirás</strong> cada idea en una figura que se mueve, con una voz que la explica paso a paso.</li><li><strong>Moverás</strong> la figura con tus propios valores y resolverás un reto que se comprueba solo.</li><li><strong>Leerás</strong> la definición completa y la demostración, con la misma notación que el libro.</li><li><strong>Programarás</strong> las ideas en Python, dentro de la página. Son {programas} programas y no hay que instalar nada.</li><li><strong>Practicarás</strong> con un ejercicio al final de cada lección y tendrás cada capítulo resumido en una hoja.</li></ul>
+<h3 class="sub">El color dice qué papel juega cada cosa</h3>
+<p>En los dibujos, en las fórmulas y en los controles los colores significan siempre lo mismo. Lo que el programa calcula hacia adelante es azul. Lo que regresa con la información de las derivadas es rosa.</p>
+<div class="leyenda"><span><i style="--c:var(--X)"></i><span>lo que se calcula hacia adelante, $$\X{f(\w)}$$</span></span><span><i style="--c:var(--T)"></i><span>las tangentes: una dirección que se empuja, $$\T{\v}$$</span></span><span><i style="--c:var(--Y)"></i><span>las cotangentes: lo que regresa, $$\Y{\u}$$</span></span><span><i style="--c:var(--R)"></i><span>lo lineal y la curvatura, $$\R{\d f(\w)}$$, $$\R{\hess f(\w)}$$</span></span><span><i style="--c:var(--P)"></i><span>los parámetros que se ajustan, $$\P{\btheta}$$</span></span><span><i style="--c:var(--S)"></i><span>la meta: el dato, el mínimo, la solución, $$\S{\w^\star}$$</span></span><span><i style="--c:var(--Z)"></i><span>el azar y las probabilidades, $$\Z{Z\sim p}$$</span></span><span><i style="--c:var(--Q)"></i><span>lo que falla</span></span></div>
+<details class="guia"><summary>La notación, en una tabla</summary>
+<p>No hace falta aprenderla ahora. Cada símbolo se explica cuando aparece, y aquí la puedes consultar después.</p>
+<div class="tabla-datos"><table><thead><tr><th>Se escribe</th><th>Se lee</th></tr></thead><tbody>
+<tr><td>$$\w,\ \v,\ \u$$</td><td>vectores, siempre en negritas; $$w_1,\dots,w_P$$ son las entradas de $$\w$$</td></tr>
+<tr><td>$$\cW,\ \cE,\ \cF$$</td><td>espacios donde viven los vectores, los arreglos o las matrices</td></tr>
+<tr><td>$$\ip{\u}{\v}$$</td><td>producto interno</td></tr>
+<tr><td>$$f'(w)$$, $$\grad f(\w)$$, $$\J_f(\w)$$, $$\hess f(\w)$$</td><td>derivada, gradiente, matriz jacobiana y hessiana</td></tr>
+<tr><td>$$\d f(\w)$$</td><td>la derivada de $$f$$ en $$\w$$, vista como transformación lineal</td></tr>
+<tr><td>$$\d f(\w)[\T{\v}]$$</td><td>producto jacobiana por vector, o JVP: la transformación aplicada a la dirección $$\T{\v}$$</td></tr>
+<tr><td>$$\d f(\w)^*[\Y{\u}]$$</td><td>producto vector por jacobiana, o VJP: su adjunta aplicada a $$\Y{\u}$$</td></tr>
+<tr><td>$$\d_1 f(\u,\v)$$</td><td>derivada respecto a la primera entrada, con la segunda fija</td></tr>
+<tr><td>$$g\circ f$$</td><td>primero $$f$$, después $$g$$</td></tr>
+<tr><td>$$\EE_{Y\sim p}[\,\cdot\,]$$</td><td>valor esperado cuando $$Y$$ sigue la distribución $$p$$</td></tr>
+<tr><td>$$\splx^M$$</td><td>el simplejo: las listas de $$M$$ probabilidades que suman 1</td></tr>
+<tr><td>$$f^*$$</td><td>la conjugada de una función $$f$$ (capítulo 13)</td></tr>
+</tbody></table></div></details>
+<details class="guia"><summary>Cómo estudiar este curso</summary>
+<p>Conviene haber visto derivadas y vectores alguna vez. El capítulo 2 repasa todo lo demás desde el principio. Si ya sabes cálculo de varias variables, empieza por la lección <a href="#jacobiana">2.4</a>, donde la derivada se vuelve una transformación lineal. Todo el curso descansa en esa idea.</p>
+<p>Cada figura se estudia en tres momentos. Primero pulsa ▶ para <strong>ver y oír</strong> la explicación, que también avanza paso a paso con las flechas. Después <strong>explora</strong> con los controles. Al final intenta el <strong>reto</strong>. Con <strong>Ampliar</strong> la figura ocupa toda la pantalla.</p>
+<p>La narración es una voz sintética. Se calla y se vuelve a activar con el botón de la bocina, y el navegador lo recuerda. Empieza a <strong>1.5×</strong>, y en esa misma lista eliges ir más despacio o más rápido. Todo lo que hace falta está también escrito, así que el curso se puede seguir sin sonido.</p>
+<p>Las demostraciones están dobladas. Ábrelas cuando quieras el argumento completo. Debajo del título de cada lección están las secciones correspondientes del libro, con enlaces a la página exacta.</p></details>

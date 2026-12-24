@@ -1,0 +1,45 @@
+=== Primera parte. Los cimientos | Derivar y aprender de los datos con probabilidades. Es lo que se usa en todo lo demás.
+# idea | 1 | Programas que se ajustan solos | La idea | P | Un programa común hace lo que alguien escribió. Un programa diferenciable tiene perillas, y él mismo dice hacia dónde hay que girarlas para equivocarse menos.
+~ Nadie sabe escribir a mano las reglas para reconocer una cara. Lo que sí se sabe es escribir un programa con muchos números sueltos, mostrarle ejemplos y **ajustar esos números** hasta que el programa acierte. Para eso hace falta la derivada.
+
+## perillas | Un programa con perillas | Las perillas | 1.1
+Un programa de computadora es una lista de operaciones sencillas. Si la lista está completa, el programa ya no puede cambiar. En cambio, si algunos de sus números se dejan **sin decidir**, el mismo programa puede hacer muchas cosas distintas. A esos números se les llama **parámetros**.
+% perillas | Tres perillas y una curva | El programa calcula $w_1+w_2x+w_3x^2$. Los puntos verdes son los datos que debería seguir. | ¿Quién decide el valor de cada perilla?
+- Un programa sin decidir | Con las perillas en cero, el programa contesta 0 para cualquier $x$. | Este programa recibe un número y contesta otro. Tiene tres perillas y todas están en cero, así que siempre contesta cero. Los puntos verdes son lo que debería contestar.
+- Girar una perilla | Cambiar $\P{w_1}$ sube o baja la curva completa. | Si giramos la primera perilla, la curva sube completa. El programa es el mismo. Lo que cambió fue un número.
+- Medir el error | Las líneas rojas dicen cuánto falta en cada dato. El error junta sus cuadrados. | Para saber si vamos bien se mide el error. En cada dato, la línea roja es lo que le falta al programa. Todas se juntan en un solo número.
+- La derivada señala | Cada flecha rosa dice hacia dónde girar esa perilla para que el error baje, y con cuánta fuerza. | Y aquí está la idea de todo el curso. La derivada le dice a cada perilla hacia dónde girar y con cuánta fuerza. Son las flechas rosas. No hubo que probar nada.
+- Se ajusta solo | Un poco en la dirección de las flechas, se vuelve a calcular, y otra vez. | Ahora solo se repite. Un poquito en la dirección de las flechas, se calculan de nuevo, y otro poquito. El programa encontró sus propios números.
++ Baja el error a menos de 0.05 con tus propias manos. | Con tres perillas todavía se puede a mano. Un modelo de lenguaje tiene miles de millones.
+@ Programación diferenciable. | Es una manera de programar en la que un programa completo, con sus ciclos, decisiones y estructuras de datos, **se puede derivar de principio a fin** de manera automática. Sus derivadas se usan para ajustar los parámetros con algún método de optimización.
+@/
+En símbolos, un programa con parámetros es una función de dos entradas. Una es el dato $\X{\x}$ y la otra son los parámetros $\P{\w}$.
+= f\colon\cX\times\cW\to\cY,\qquad \X{\x},\P{\w}\mapsto f(\X{\x},\P{\w})
+Ajustarlo es buscar los parámetros que hacen pequeño el error promedio en los datos $(\x_1,\y_1),\dots,(\x_N,\y_N)$, donde $\ell$ es la **función de pérdida**, la que dice qué tan mala fue cada respuesta.
+= \S{\w^\star}\in\argmin_{\P{\w}\in\cW}L(\P{\w}),\qquad L(\P{\w})=\frac1N\sum_{i=1}^N\ell\big(f(\X{\x_i},\P{\w}),\S{\y_i}\big)
+! Dos condiciones. | El programa tiene que ser una **función en el sentido matemático**: con las mismas entradas da siempre la misma salida y no altera nada más. Además, sus derivadas tienen que existir y **servir de algo**. Un programa cuya derivada es cero en todas partes se puede derivar, pero no dice hacia dónde ir. Los capítulos 5, 6, 13 y 14 tratan de cómo arreglar eso.
+$ ajuste | El ajuste, a mano | Este programa ajusta una recta con el gradiente escrito a mano. Te toca completar la derivada del error respecto a la pendiente `b`. En el capítulo 8 programarás algo que la calcule solo.
+?? Si cada quien puede escribir la derivada de su programa con lápiz y papel, ¿para qué automatizarla? | Porque cada vez que el programa cambia hay que volver a derivar, y un error de signo no avisa. El programa sigue corriendo, solo que aprende mal. Con la diferenciación automática basta con escribir la cuenta hacia adelante. Eso cambió la manera de investigar: probar una idea nueva dejó de costar una tarde de álgebra.
+? En el programa $f(x,\w)=w_1+w_2x+w_3x^2$, ¿respecto a qué se deriva el error para ajustarlo? | A $x$ | A $w_1,w_2,w_3$ | A los datos $y_i$ | 1 | Los datos están dados. Lo que se puede cambiar son las perillas, así que la derivada que interesa es la del error respecto a $\w$. | ¿Qué es lo que sí podemos mover?
+
+## ciegas | Por qué hace falta la derivada | Sin derivada | 1.1 | perillas
+¿Y si solo probamos combinaciones de perillas y nos quedamos con la mejor? A eso se le llama optimización **de orden cero**, porque solo usa el valor de la función. En el juego del principio alcanzaba. Veamos qué pasa cuando hay más perillas.
+% ciegas | Lo que cuesta probar a ciegas | Con una cuadrícula de 10 valores por perilla, a un millón de pruebas por segundo. | ¿Cuántas pruebas hacen falta?
+- Una perilla | Diez valores, diez pruebas. | Con una perilla, probar diez valores son diez pruebas. No cuesta nada.
+- Dos perillas | Diez por diez son 100. | Con dos perillas hay que probar todas las parejas. Diez por diez, cien.
+- Tres perillas | Ya son 1 000. Cada perilla nueva multiplica por diez. | Con tres ya son mil. Cada perilla nueva multiplica todo por diez.
+- Veinte perillas | $10^{20}$ pruebas. A un millón por segundo son tres millones de años. | Con veinte perillas, a un millón de pruebas por segundo, tardaríamos tres millones de años. Y veinte perillas no son nada.
+- Con la derivada | Una pasada hacia adelante y una hacia atrás dan las pendientes de todas las perillas a la vez, sin importar cuántas sean. | Con la derivada la cuenta es otra. Se corre el programa una vez y se regresa una vez. Con eso se conoce la pendiente de todas las perillas al mismo tiempo, sean veinte o sean mil millones.
++ ¿Desde cuántas perillas la cuadrícula tarda más que la edad del universo? Pon esa cantidad. | Con 24 son $10^{24}$ pruebas, unos 32 mil millones de años. El universo tiene 13.8 mil millones.
+A este crecimiento se le llama la **maldición de la dimensión**. Los métodos de orden cero más listos no usan cuadrículas, pero aun así su costo crece con el número de parámetros. Los que usan la derivada se clasifican por la información que piden.
+| Método | Qué pregunta | Para qué alcanza |
+| Orden cero | $f(\w)$ | unas cuantas decenas de parámetros |
+| Primer orden | $f(\w)$ y $\Y{\grad f(\w)}$ | miles de millones |
+| Segundo orden | además $\R{\hess f(\w)}$, o aproximaciones | menos pasos, cada uno más caro |
+Falta una pregunta incómoda. Si hay mil millones de parámetros, el gradiente tiene mil millones de números. ¿Calcularlo no costará mil millones de veces lo que cuesta $f$? La respuesta es **no**, y es el resultado más importante de la tercera parte del curso.
+!! No todo es derivar. | La diferenciación automática calcula la derivada del programa **tal como está escrito**. Si el programa toma decisiones de sí o no, esa derivada puede no servir. La otra mitad del trabajo es diseñar programas cuyas derivadas sí digan algo.
+?? ¿Programación diferenciable y aprendizaje profundo son lo mismo? | No. El aprendizaje profundo estudia redes de muchas capas y lo que aprenden. La programación diferenciable estudia cómo escribir programas de cualquier tipo que se puedan derivar. Las redes son el ejemplo más famoso, pero también se deriva a través de simuladores de física, de problemas de optimización o de modelos probabilísticos.
+? Un programa tiene un millón de parámetros. ¿Cuántas veces hay que correrlo, más o menos, para conocer todas sus pendientes con el modo hacia atrás? | Unas cuantas | Un millón | $10^{1\,000\,000}$ | 0 | Una corrida hacia adelante y una hacia atrás, que cuesta apenas unas cuantas veces más. En la lección 8.5 se demuestra. Un millón de corridas es lo que costaría mover cada perilla por separado, con diferencias finitas. | En la figura, ¿qué barra no se mueve al agregar perillas?
+& Un programa con parámetros | f\colon\cX\times\cW\to\cY
+& Ajustarlo | \S{\w^\star}\in\argmin_{\P{\w}\in\cW}\ \frac1N\sum_{i=1}^N\ell\big(f(\x_i,\P{\w}),\y_i\big)
+& Lo que cuesta conocer las pendientes | \underbrace{10^{P}}_{\text{cuadrícula}}\qquad\underbrace{P+1}_{\text{diferencias finitas}}\qquad\underbrace{\text{unas cuantas}}_{\text{modo hacia atrás}} | Corridas del programa para $P$ parámetros.
