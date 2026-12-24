@@ -17,7 +17,7 @@ const p1=plano({x:[-1.8,1.8],y:[-.6,3.4],en:[318,26,346,322],xs:[-1,0,1],ys:[0,1
 function perilla(x,y,v,nombre,g,verG){
  const a=q=>(-90+q/2*135)*Math.PI/180,R=33,r=[R*Math.cos(a(v)),R*Math.sin(a(v))];
  let s=punto(x,y,R+7,C.Ps,C.P,2)+trazo(`M${n2(x+(R+13)*Math.cos(a(-2)))} ${n2(y+(R+13)*Math.sin(a(-2)))}A${R+13} ${R+13} 0 1 1 ${n2(x+(R+13)*Math.cos(a(2)))} ${n2(y+(R+13)*Math.sin(a(2)))}`,C.raya,2);
- s+=linea([[x+r[0]*.25,y+r[1]*.25],[x+r[0],y+r[1]]],C.Pt,6)+mat(x-66,y+7,nombre,{t:25,color:C.Pt})+fuerte(x+76,y+6,fija(v),C.tinta,18);
+ s+=linea([[x+r[0]*.25,y+r[1]*.25],[x+r[0],y+r[1]]],C.Pt,6)+mat(x-82,y+7,nombre,{t:25,color:C.Pt})+fuerte(x+76,y+6,fija(v),C.tinta,18);
  // La flecha rosa va contra el gradiente: hacia donde el error baja.
  const L=entre(-g*.75,-1.25,1.25);
  if(verG>0&&Math.abs(L)>.03){const q=R+22,b=a(v),e=b+L,n=14,ps=veces(n+1,i=>[x+q*Math.cos(b+(e-b)*i/n),y+q*Math.sin(b+(e-b)*i/n)]);s+=op(verG,linea(ps.slice(0,-1),C.Y,4.5)+punta(...ps.at(-1),e+(L>0?1:-1)*Math.PI/2,C.Y,Math.min(17,8+Math.abs(L)*12)))}
@@ -63,7 +63,7 @@ const ciegas=escena({
   // Barras en escala de potencias de diez.
   const X0=330,W=300,q=n=>entre(n/30)*W,fila=(y,T,nombre,n,t,o=1)=>op(o,fuerte(X0,y-12,nombre,C[T+'t'],17,'start')+rect(X0,y,W,20,C.niebla,'none',0,4)+rect(X0,y,Math.max(4,q(n)),20,C[T],'none',0,4)+fuerte(X0+W,y-12,t,C.tinta,17,'end'));
   const R=Math.round(P),pot=R<7?miles(10**R)+' pruebas':'';
-  s+=fila(66,'Q','cuadrícula',P,pot)+(pot?'':mat(X0+W,54,`10^{${R}} {pruebas}`,{t:19,ancla:'end'}))+texto(X0,108,'a un millón por segundo: '+tiempo(R),C.grafito,16,'start');
+  s+=fila(66,'Q','cuadrícula',P,pot)+(pot?'':mat(X0+W,54,`10^{${R}} {pruebas}`,{t:19,ancla:'end'}))+texto(X0,108,'a un millón por segundo tarda',C.grafito,16,'start')+fuerte(X0,131,tiempo(R),C.Qt,17,'start');
   s+=fila(172,'T','mover una perilla a la vez',Math.log10(P+1),(R+1)+' corridas',.15+.85*k);
   s+=fila(252,'Y','modo hacia atrás',Math.log10(4),'unas 4 corridas',.15+.85*k);
   s+=veces(7,i=>linea([[X0+i*50,292],[X0+i*50,298]],C.suave,1.2)+mat(X0+i*50,318,i?`10^{${i*5}}`:'1',{t:15,color:C.suave})).join('')+linea([[X0,292],[X0+W,292]],C.raya,1.3)+texto(X0+W/2,344,'veces que se corre el programa',C.grafito,15);

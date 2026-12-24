@@ -41,7 +41,7 @@ const estira=escena({
  pasos:[{ms:900,a:{h:.22}},{ms:1500,a:{k:1}},{ms:1500,a:{k:2}},{ms:1000,a:{k:3}},{ms:1900,a:{w:1.25}}],
  dibuja({w,h,k}){
   const z=w*w,y=Math.sin(z),a=2*w,b=Math.cos(z),y0=70,y1=186,y2=302;let s='';
-  const eje=(X,lo,hi,Y,ts,n)=>linea([[X(lo),Y],[X(hi),Y]],C.raya,2)+ts.map(t=>linea([[X(t),Y-5],[X(t),Y+5]],C.raya,2)+rotulo(X(t),Y+25,cifra(t),C.suave,15)).join('')+mat(652,Y-14,n,{t:21,color:C.Xt,ancla:'end'});
+  const eje=(X,lo,hi,Y,ts,n)=>linea([[X(lo),Y],[X(hi),Y]],C.raya,2)+ts.map(t=>linea([[X(t),Y-5],[X(t),Y+5]],C.raya,2)+rotulo(X(t),Y+25,cifra(t),C.suave,15)).join('')+mat(652,Y-14,n,{t:21,color:C.Xt,ancla:'end',halo:true});
   const u1=entre(k),u2=entre(k-1),q=(x,v,Y,T)=>vector([x,Y],[x+v*U,Y],T,7);
   s+=op(u1,raya([L0(w),y0+9],[mezcla(L0(w),L1(z),u1),mezcla(y0+9,y1-10,u1)],C.X,1.6)+raya([L0(w)+h*U,y0+9],[mezcla(L0(w)+h*U,L1(z)+a*h*U,u1),mezcla(y0+9,y1-10,u1)],C.T,1.6));
   s+=op(u2,raya([L1(z),y1+9],[mezcla(L1(z),L2(y),u2),mezcla(y1+9,y2-10,u2)],C.X,1.6)+raya([L1(z)+a*h*U,y1+9],[mezcla(L1(z)+a*h*U,L2(y)+a*b*h*U,u2),mezcla(y1+9,y2-10,u2)],C.T,1.6));
@@ -120,10 +120,12 @@ const pareja=escena({
  dibuja({p,q,a,b,c,d,e}){
   const v=[Math.cos(p*G),Math.sin(p*G)],u=[Math.cos(q*G),Math.sin(q*G)],Jv=J5.map(f=>f[0]*v[0]+f[1]*v[1]),Ju=[0,1].map(j=>J5[0][j]*u[0]+J5[1][j]*u[1]),ip=u[0]*Jv[0]+u[1]*Jv[1];
   const disco=(o,n)=>punto(o[0],o[1],132,C.caja,C.raya,1.6)+linea([[o[0]-132,o[1]],[o[0]+132,o[1]]],C.linea,1.4)+linea([[o[0],o[1]-132],[o[0],o[1]+132]],C.linea,1.4)+punto(o[0],o[1],E5,'none',C.raya,1.2,'stroke-dasharray="3 5"')+mat(o[0],44,n,{t:20,color:C.grafito});
-  const va=(o,w,T,g,z,n,k=1)=>{const x=o[0]+w[0]*E5*k,y=o[1]-w[1]*E5*k,L=Math.hypot(...w)||1;return op(z,vector(o,[x,y],T,g)+(k>.5&&L>.12?mat(entre(x+w[0]/L*20,n.length>3?56:0,n.length>3?628:680),y-w[1]/L*16+7-(n.length>3&&Math.abs(w[1])/L<.4?20:0),n,{t:21,color:C[T+'t'],halo:true}):''))};
+  const lugar=(o,w,k,largo)=>{const L=Math.hypot(...w)||1,x=o[0]+w[0]*E5*k,y=o[1]-w[1]*E5*k;return [entre(x+w[0]/L*20,largo?(o===c5?56:396):0,largo?(o===c5?286:628):680),y-w[1]/L*16+7-(largo&&Math.abs(w[1])/L<.4?20:0)]};
+  // Si el nombre corto queda encima del largo, se pasa al costado de su flecha.
+  const va=(o,w,T,g,z,n,k=1,otro)=>{const x=o[0]+w[0]*E5*k,y=o[1]-w[1]*E5*k,L=Math.hypot(...w)||1,largo=n.length>3;let p=lugar(o,w,k,largo);if(otro){const r=lugar(o,otro,1,true);if(Math.abs(p[0]-r[0])<58&&Math.abs(p[1]-r[1])<27){const l=Math.sign(w[1]*otro[0]-w[0]*otro[1])||1;p=[o[0]+w[0]*E5*.55-w[1]*18*l,o[1]-w[1]*E5*.55-w[0]*18*l+7]}}return op(z,vector(o,[x,y],T,g)+(k>.5&&L>.12?mat(...p,n,{t:21,color:C[T+'t'],halo:true}):''))};
   let s=disco(c5,'ℰ')+disco(c6,'ℱ');
   s+=op(b,arco([250,86],[430,86],26,'T',{u:b,g:3})+mat(340,52,'∂f(𝒘)',{t:20,color:C.Tt})+texto(340,106,'JVP',C.Tt,16))+op(d,arco([430,306],[250,306],26,'Y',{u:d,g:3})+mat(340,304,'∂f(𝒘)^{*}',{t:20,color:C.Yt})+texto(340,356,'VJP',C.Yt,16));
-  s+=va(c5,v,'T',4.6,Math.max(a,.001),'𝒗')+va(c6,Jv,'T',4.6,b,'∂f(𝒘)[𝒗]',b)+va(c6,u,'Y',4.6,c,'𝒖')+va(c5,Ju,'Y',4.6,d,'∂f(𝒘)^{*}[𝒖]',d);
+  s+=va(c5,v,'T',4.6,Math.max(a,.001),'𝒗',1,d>.5?Ju:null)+va(c6,Jv,'T',4.6,b,'∂f(𝒘)[𝒗]',b)+va(c6,u,'Y',4.6,c,'𝒖',1,b>.5?Jv:null)+va(c5,Ju,'Y',4.6,d,'∂f(𝒘)^{*}[𝒖]',d);
   s+=op(e,valor(c6[0],362,'⟨u, ∂f(w)[v]⟩ = '+fija(ip),'N',{t:18})+valor(c5[0],362,'⟨∂f(w)*[u], v⟩ = '+fija(ip),'N',{t:18})+fuerte(340,210,'=',C.tinta,34));
   s+=punto(...c5,5,C.tinta)+punto(...c6,5,C.tinta);
   return [lamina(s,680,384,'Dos planos: una dirección se empuja del primero al segundo y otra se jala del segundo al primero')];
@@ -170,7 +172,7 @@ const curvatura=escena({
  dibuja({q,l,h,e}){
   const L=Math.round(l*100)/100,f=formaQ(L),c=relieve('q'+L,f,{x:[-2,2],y:[-2,2],en:[14,16,328,328],n:48}),v=[Math.cos(q*G),Math.sin(q*G)],H=Hv(l,v),k=v[0]*H[0]+v[1]*H[1],o=[c.X(0),c.Y(0)];
   let s=terreno(c,veces(13,i=>-3.6+i*.6))+c.marco();
-  const eje=(a,n,z)=>op(z*.75,raya([o[0]-150*Math.cos(a),o[1]+150*Math.sin(a)],[o[0]+150*Math.cos(a),o[1]-150*Math.sin(a)],C.R,1.8)+mat(o[0]-138*Math.cos(a)+(n===1?-2:16),o[1]+138*Math.sin(a)+(n===1?-12:6),'𝒗_'+n,{t:19,color:C.Rt,halo:true}));
+  const eje=(a,n,z)=>op(z*.75,raya([o[0]-150*Math.cos(a),o[1]+150*Math.sin(a)],[o[0]+150*Math.cos(a),o[1]-150*Math.sin(a)],C.R,1.8)+mat(o[0]-162*Math.cos(a),o[1]+162*Math.sin(a)*.96+6,'𝒗_'+n,{t:19,color:C.Rt,halo:true}));
   s+=eje(TH,1,Math.min(1,e*2))+eje(TH+90*G,2,Math.max(0,e*2-1));
   s+=raya([o[0]-150*v[0],o[1]+150*v[1]],[o[0]+150*v[0],o[1]-150*v[1]],C.T,1.6,'')+op(h,vector(o,[o[0]+H[0]*52,o[1]-H[1]*52],'R',4.4)+mat(o[0]+H[0]*52+H[1]/(Math.hypot(...H)||1)*24,o[1]-H[1]*52+H[0]/(Math.hypot(...H)||1)*22+7,'𝑯𝒗',{t:20,color:C.Rt,halo:true}))+vector(o,[o[0]+72*v[0],o[1]-72*v[1]],'T',4.4)+punto(...o,6,C.X,C.lamina,2.2);
   const p=plano({x:[-2,2],y:[-3,5],en:[416,54,264,226],xs:[-2,-1,0,1,2],ys:[-2,0,2,4],cruz:true});
@@ -192,7 +194,7 @@ const taylor=escena({
  pasos:[{ms:1000,a:{o:1}},{ms:1100,a:{n:1}},{ms:1500,a:{n:3}},{ms:3000,parejo:true,a:{n:9}},{ms:1400,a:{f:[0,0,1]}}],
  dibuja({f,n,o}){
   const q=cual(f),p=plano({x:[-4.6,4.6],y:[-2.7,2.7],en:[40,20,612,310],xs:[-4,-3,-2,-1,0,1,2,3,4],ys:[-2,-1,0,1,2],cruz:true}),a=Math.floor(n+1e-9),t=n-a,g=x=>mezcla(poli(q,a,x),poli(q,Math.min(a+1,11),x),t);
-  let s='';if(q===2)s+=rect(p.X(-1),p.u,p.X(1)-p.X(-1),p.b-p.u,C.Ss,'none')+rotulo(p.X(0),p.u+20,'aquí sí converge',C.St,16);
+  let s='';if(q===2)s+=rect(p.X(-1),p.u,p.X(1)-p.X(-1),p.b-p.u,C.Ss,'none')+rotulo(p.X(.42),p.b-32,'aquí sí',C.St,16)+rotulo(p.X(.42),p.b-12,'converge',C.St,16);
   s+=p.arte+p.curva(FT[q].f,C.X,4.2,{n:220})+op(o,p.curva(g,C.T,3,{n:220}))+p.punto(0,FT[q].f(0),C.X,7);
   // Hasta dónde se parecen: el error es menor que una décima.
   let r=0;while(r<4.6&&Math.abs(FT[q].f(r+.05)-g(r+.05))<.1)r+=.05;let l=0;while(l<4.6&&Math.abs(FT[q].f(-l-.05)-g(-l-.05))<.1)l+=.05;
