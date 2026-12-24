@@ -1,0 +1,9 @@
+# Para que GitHub cuente como código solo lo que se escribió para el curso.
+docs/** linguist-generated
+curso/herramientas/katex.mjs linguist-vendored
+*.curso linguist-documentation
+*.wasm binary
+*.whl binary
+*.mp3 binary
+*.gif binary
+*.webp binary

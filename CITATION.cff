@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: Si este curso te sirvió, cítalo así.
+type: software
+title: "Programación diferenciable desde cero: curso animado"
+abstract: >-
+  Curso interactivo en español sobre programación diferenciable. Incluye 97 lecciones con figuras animadas,
+  demostraciones, retos que se comprueban solos, 38 programas en Python que corren en el navegador, una
+  biblioteca breve de diferenciación automática y un glosario inglés-español. Va de la derivada como
+  transformación lineal a la diferenciación implícita, los flujos, el suavizado y la optimización.
+authors:
+  - name: NeoCats
+version: 1.0.0
+date-released: "2026-12-24"
+url: https://navanibautista.github.io/programacion-diferenciable-desde-cero/
+repository-code: https://github.com/NavaniBautista/programacion-diferenciable-desde-cero
+keywords:
+  - programación diferenciable
+  - diferenciación automática
+  - aprendizaje automático
+  - optimización
+  - matemáticas en español
+references:
+  - type: article
+    title: The Elements of Differentiable Programming
+    authors:
+      - family-names: Blondel
+        given-names: Mathieu
+      - family-names: Roulet
+        given-names: Vincent
+    year: 2024
+    url: https://arxiv.org/abs/2403.14606

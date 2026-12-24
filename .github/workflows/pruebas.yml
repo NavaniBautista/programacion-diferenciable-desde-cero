@@ -1,0 +1,25 @@
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  curso:
+    name: Figuras, programas y página
+    runs-on: ubuntu-latest
+    env: { LANG: C.UTF-8 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install numpy playwright
+      - run: npm test
+      - name: La página corresponde al código
+        run: npm run comprobar
+      - name: La página responde
+        run: python3 curso/pruebas/pagina.py
