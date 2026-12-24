@@ -1,0 +1,165 @@
+# implicita | 11 | Derivar una solución | Implícita | S | Hay números que no se calculan con una fórmula: se definen por el problema que resuelven. También se pueden derivar, y sin mirar cómo se encontraron.
+~ «Los parámetros que minimizan el error». «El punto en el que las fuerzas se equilibran». Dentro de un programa, un paso así es una caja cerrada: adentro hay un ciclo que buscó la respuesta. La sorpresa de este capítulo es que **no hace falta abrirla**. Basta con saber qué ecuación cumple lo que salió.
+
+## implicitas | Un problema dentro de otro | Implícitas | 11.1 | gradiente, cadena
+¿Cuánto hay que regularizar un modelo? Se escoge $\P{\lambda}$, se ajusta el modelo con esa $\P{\lambda}$ y se califica con datos que no vio. Es un problema de optimización **adentro de otro**. Para resolver el de afuera con gradientes hay que saber cómo cambia la solución del de adentro.
+% dosniveles | Cada λ tiene su mejor curva | A la izquierda, el problema de adentro ya resuelto. A la derecha, el de afuera. | ¿Se puede bajar por la pendiente de una perilla que controla otro entrenamiento?
+- El problema de adentro | Para cada $\P{\lambda}$ hay una curva que gana. Con $\P{\lambda}$ chica persigue cada punto. | Para cada valor de esta perilla hay una curva que gana. Si la perilla es muy chica, la curva persigue hasta el último punto.
+- Datos que no vio | Los rombos verdes no se usaron para ajustar. Miden si la curva sirve de algo. | Ahora la calificamos con datos que no vio. Los rombos verdes dicen que esta curva exagera.
+- El problema de afuera | El error al calificar es una función de $\P{\lambda}$. Tiene un mínimo. | Para cada valor de la perilla hay una calificación. Es una curva, y tiene un punto más bajo.
+- Hacia dónde ir | Para tener la pendiente hay que saber cómo se mueve la curva dorada al mover $\P{\lambda}$. | Para saber hacia dónde mover la perilla necesitamos la pendiente. Y para eso hay que saber cómo se mueve toda la curva dorada.
+- Bajar | Con la derivada, el problema de afuera se resuelve igual que cualquier otro. | Con esa derivada, bajamos como siempre. Así se escoge la regularización sin probar valores a ciegas.
++ Encuentra la $\lambda$ con el menor error al calificar. | Ni la que mejor se ajusta a los puntos azules ni la más rígida.
+@ Función implícita. | Es una función $\w^\star\colon\Lambda\to\cW$ definida por una condición, no por una receta. Las dos maneras más comunes son
+* la solución de una ecuación: $\ F(\w^\star(\blambda),\blambda)=\zero$;
+* la solución de un problema de optimización: $\ \w^\star(\blambda)=\argmin_{\w}f(\w,\blambda)$.
+Suponemos que la solución es única.
+@/
+@ Optimización en dos niveles. | Es minimizar $h(\blambda)=g(\w^\star(\blambda),\blambda)$ con $\w^\star(\blambda)=\argmin_{\w}f(\w,\blambda)$. Por la regla de la cadena,
+= \grad h(\blambda)=\underbrace{\d\w^\star(\blambda)^*}_{\text{lo difícil}}\big[\grad_1g(\w^\star(\blambda),\blambda)\big]+\grad_2g(\w^\star(\blambda),\blambda)
+donde $\grad_1$ y $\grad_2$ son los gradientes respecto a la primera y a la segunda entrada.
+@/
+Todo es conocido, menos $\d\w^\star(\blambda)$. El modo hacia atrás no puede calcularla directamente, porque no hay una lista de operaciones que lleve de $\blambda$ a $\w^\star$.
+| Dónde aparece | $\blambda$ | $\w^\star(\blambda)$ |
+| ajustar hiperparámetros | la regularización | el modelo entrenado |
+| física | las cargas | la posición de equilibrio |
+| control | la meta | las mejores acciones |
+| una capa de una red | la entrada | la salida, definida por una ecuación |
+?? ¿Y si la solución no es única? | Entonces $\w^\star$ no es una función y hay que decidir cuál solución se toma. En una red grande hay infinitos mínimos, y el que se encuentra depende del punto inicial. Lo que sigue funciona cerca de cada solución aislada. Si los mínimos forman una superficie, hace falta agregar algo que escoja uno, por ejemplo un poco de regularización.
+? Sea $w^\star(\lambda)=\argmin_w\frac12(w-a)^2+\frac\lambda2w^2$. ¿Cuál es su derivada? | $-\dfrac{a}{(1+\lambda)^2}$ | $\dfrac{a}{1+\lambda}$ | $-a$ | 0 | Al igualar la derivada a cero, $w-a+\lambda w=0$, así que $w^\star=\frac{a}{1+\lambda}$. Aquí hay fórmula y se puede derivar. Casi nunca hay tanta suerte. | Primero encuentra $w^\star$ igualando a cero la derivada respecto a $w$.
+
+## envolvente | El que gana no importa | Envolvente | 11.2 | implicitas, esquinas
+Hay un caso en el que nos salvamos de derivar la solución. Si lo que interesa es **el valor del máximo**, no el lugar en el que ocurre, la derivada sale casi gratis.
+% envolvente | La orilla de una familia de curvas | Cada $w$ da una curva. La verde es la más alta de todas en cada punto. | ¿Cómo se deriva un máximo si el ganador va cambiando?
+- Una curva por cada opción | Para una $\P{\lambda}$ fija, cada $\X{w}$ da un valor distinto. | Cada opción tiene su propia curva. En esta posición, unas opciones valen más y otras menos.
+- La envolvente | $\S{h(\lambda)}$ es la más alta en cada lugar. Ninguna curva la rebasa. | Si en cada lugar nos quedamos con la más alta, se forma esta orilla verde. Se llama envolvente.
+- Se tocan sin cruzarse | La curva que gana toca a la envolvente y queda abajo en todo lo demás. Tienen la misma pendiente. | La curva que gana aquí toca la orilla, pero no la cruza. Por eso, en ese punto, las dos tienen la misma pendiente.
+- El ganador cambia | Al mover $\P{\lambda}$ gana otra $\X{w}$. La regla es la misma. | Si nos movemos, gana otra opción. No importa. En cada punto la pendiente es la de la curva que va ganando.
+- Un empate | Si dos curvas empatan, la envolvente tiene una esquina con dos pendientes. | Cuando dos opciones empatan, la orilla tiene una esquina. De cada lado manda una pendiente distinta.
++ Encuentra el punto en el que $h$ no tiene derivada. | Ahí empatan dos ganadores muy distintos.
+@ Teorema de Danskin. | Sea $\cW$ compacto, y $f(\w,\blambda)$ y $\grad_2f(\w,\blambda)$ continuas. Sean $h(\blambda)=\max_{\w\in\cW}f(\w,\blambda)$ y $\cW^\star(\blambda)$ el conjunto de los que alcanzan el máximo. Entonces $h$ tiene derivada en cada dirección $\v$, y vale
+= h'(\blambda;\v)=\max_{\w\in\cW^\star(\blambda)}\ip{\grad_2f(\w,\blambda)}{\v}
+Si el máximo es único, $h$ es diferenciable y $\ \S{\grad h(\blambda)}=\X{\grad_2f(\w^\star(\blambda),\blambda)}$.
+@/
+En palabras: para derivar el valor del máximo, **trata a $\w^\star$ como si fuera constante**. Aunque dependa de $\blambda$.
+> La demostración es el dibujo
++ La que gana nunca rebasa
+Fija $\w^\star=\w^\star(\blambda)$. Para cualquier otra $\blambda'$, $f(\w^\star,\blambda')\le h(\blambda')$, porque $h$ es el máximo. En $\blambda'=\blambda$ hay igualdad.
++ La diferencia tiene un mínimo
+Entonces $h(\blambda')-f(\w^\star,\blambda')$ nunca es negativa y vale cero en $\blambda$. Si $h$ es diferenciable ahí, la derivada de la diferencia es cero: $\grad h(\blambda)=\grad_2f(\w^\star,\blambda)$.
++ Otra manera de verlo
+En la regla de la cadena aparece $\d\w^\star(\blambda)^*[\grad_1f(\w^\star,\blambda)]$. Si el máximo está adentro del conjunto, $\grad_1f(\w^\star,\blambda)=\zero$ y ese término desaparece. Lo que el teorema agrega es que $h$ sí es diferenciable.
+>/
+Hay varias versiones con otras hipótesis. Si $f$ es cóncava en $\w$, o si es diferenciable en $\w$, se puede pedir menos de lo demás. También hay una para $\cW=\RR^P$, si $f$ es fuertemente cóncava en $\w$. Con un mínimo en lugar de un máximo todo es igual, con las concavidades al revés.
+### Cuando la derivada del máximo es el ganador
+Si $f(\w,\blambda)=\ip{\w}{\blambda}-\Omega(\w)$, el gradiente respecto a $\blambda$ es $\w$. Por lo tanto,
+= \grad\Big(\max_{\w\in\cW}\ip{\w}{\blambda}-\Omega(\w)\Big)=\argmax_{\w\in\cW}\ip{\w}{\blambda}-\Omega(\w)
+Ya lo viste dos veces. El gradiente del máximo suave es el softargmax, y el gradiente de $\log Z$ son las probabilidades. El capítulo 13 está hecho de esta idea.
+!! Solo para el valor. | El teorema no dice nada de $\d\w^\star(\blambda)$. En el problema de dos niveles la función de afuera, $g$, es distinta de la de adentro, y ahí sí hace falta derivar la solución.
+? Sea $h(\lambda)=\min_w\frac\lambda2w^2+bw+c$ con $\lambda>0$. ¿Cuánto vale $h'(\lambda)$? | $\dfrac{b^2}{2\lambda^2}$ | $-\dfrac b\lambda$ | $0$ | 0 | $w^\star=-\frac b\lambda$ y la derivada respecto a $\lambda$ con $w$ fija es $\frac12w^2$. | Deriva respecto a $\lambda$ como si $w$ fuera constante, y al final pon $w^\star$.
+
+## funcion-implicita | Una curva escondida en una ecuación | Teorema | 11.3.1, 11.3.2, 11.5 | implicitas, jacobiana
+La ecuación $x^2+y^2=1$ no da a $x$ como función de $y$: hay dos respuestas. Pero si nos paramos en un punto del círculo y solo miramos cerca, casi siempre hay una sola, y tiene derivada. **La pendiente se lee de la ecuación**, sin despejar nada.
+% nivelcero | Donde F vale cero | La curva verde son los pares $(\lambda,w)$ que cumplen la ecuación. | ¿Cómo se deriva algo que no se puede despejar?
+- Una solución | Para cada $\P{\lambda}$ se busca una $\S{w}$ sobre la curva. | Esta curva junta todas las soluciones de la ecuación. Al mover la perilla dorada, la solución camina por la curva.
+- El gradiente de F | Es perpendicular a la curva, porque a lo largo de ella $F$ no cambia. | Sobre la curva la función siempre vale cero. Por eso su gradiente apunta de lado, perpendicular a la curva.
+- La pendiente | De ahí sale la tangente: $-\d_2F$ entre $\d_1F$. | Si conocemos la perpendicular, conocemos la tangente. Y esa es la derivada de la solución.
+- Solo de cerca | Puede haber otras soluciones lejos. Dentro de la ventana hay una sola. | Puede haber otras soluciones para la misma perilla, pero lejos. Dentro de esta ventana la curva sí es una función.
+- Donde se dobla | Si $\d_1F=0$ la tangente es vertical, y dos soluciones se juntan. | Aquí la curva se dobla. La tangente es vertical. Dos soluciones se juntan y desaparecen, y ya no hay función que derivar.
++ Lleva el punto a un lugar en el que el teorema no se pueda usar. | Donde $3w^2=1$. Un cambio mínimo en $\lambda$ hace desaparecer la solución.
+@ Teorema de la función implícita. | Sea $F\colon\cW\times\Lambda\to\cW$ continuamente diferenciable cerca de $(\w_0,\blambda_0)$, con $F(\w_0,\blambda_0)=\zero$ y $\d_1F(\w_0,\blambda_0)$ invertible. Entonces, cerca de $\blambda_0$, hay una única función continuamente diferenciable $\w^\star$ con $\w^\star(\blambda_0)=\w_0$ y $F(\w^\star(\blambda),\blambda)=\zero$. Su derivada es
+= \T{\d\w^\star(\blambda)}=-\R{\d_1F(\w^\star(\blambda),\blambda)}^{-1}\circ\R{\d_2F(\w^\star(\blambda),\blambda)}
+@/
+> La fórmula sale de la regla de la cadena
++ Se deriva la ecuación
+$F(\w^\star(\blambda),\blambda)$ es cero para toda $\blambda$ cercana, así que su derivada también:
+= \d_1F\circ\d\w^\star(\blambda)+\d_2F=0
++ Se despeja
+Si $\d_1F$ es invertible, $\d\w^\star(\blambda)=-(\d_1F)^{-1}\circ\d_2F$. Falta ver que la función existe, y eso sale del teorema que sigue.
+>/
+@ Teorema de la función inversa. | Sea $f\colon\cW\to\cW$ continuamente diferenciable con $\d f(\w_0)$ invertible. Entonces $f$ tiene una inversa continuamente diferenciable cerca de $f(\w_0)$, y
+= \d f^{-1}(\bomega)=\big(\d f(\w)\big)^{-1}\quad\text{con }\w=f^{-1}(\bomega)
+@/
+> La idea de la demostración, y cómo se usa
++ Se simplifica
+Al componer con $\d f(\w_0)^{-1}$ y mover el origen, se puede suponer $\w_0=\zero$, $f(\zero)=\zero$ y $\d f(\zero)=\I$. Cerca del cero, $f$ es casi la identidad.
++ Se resuelve $f(\w)=\bomega$ corrigiendo
+Se repite $\w_{t+1}=\w_t-f(\w_t)+\bomega$. La función $\w\mapsto\w-f(\w)$ tiene derivada $\I-\d f(\w)$, que cerca del cero es más chica que $\frac12$. Cada vuelta acorta las distancias a la mitad, así que converge a una única solución.
++ De la inversa a la implícita
+Se aplica a $\Phi(\blambda,\w)=(\blambda,F(\w,\blambda))$. Su jacobiana es triangular por bloques, con $\I$ y $\d_1F$ en la diagonal, así que es invertible. La función buscada está en la segunda parte de $\Phi^{-1}(\blambda,\zero)$.
+>/
+### El caso que más se usa
+Si $\w^\star(\blambda)=\argmin_{\w}f(\w,\blambda)$, el gradiente vale cero en la solución. Se toma $F=\grad_1f$ y
+= \d\w^\star(\blambda)=-\big(\hess_1f\big)^{-1}\circ\d_2\grad_1f
+La hessiana del problema de adentro es justo la matriz que hay que invertir. Si es invertible en la solución, todo está en orden.
+$ implicita | Enseñarle a la biblioteca | Una ecuación de quinto grado no tiene fórmula. Se resuelve por bisección y se le da a `deriva` la regla del teorema. Completa la derivada de $F$.
+?? ¿Qué pasaría si se derivara la bisección, línea por línea? | Saldría cero, o un error. En la bisección $\lambda$ solo se usa para comparar, y una comparación no deja pasar derivadas. El resultado es correcto y el programa que lo calcula no sirve para derivarlo. El teorema no depende de cómo se encontró la solución.
+?? Si $\d_1F$ no es invertible, ¿la función no existe? | No necesariamente. $F(w,\lambda)=(w-\lambda)^2$ tiene $\d_1F=0$ sobre toda la curva, y sin embargo $w^\star(\lambda)=\lambda$ es perfectamente derivable. La condición es suficiente, no necesaria. Muchas veces basta con escribir la ecuación de otra manera.
+? En el círculo $x^2+y^2=1$, ¿cuánto vale la derivada de $x$ respecto a $y$ en el punto $(0.6,\,0.8)$? | $-\frac43$ | $\frac43$ | $-\frac34$ | 0 | $-\dfrac{\d_2F}{\d_1F}=-\dfrac{2y}{2x}=-\dfrac{0.8}{0.6}$. | Aquí $x$ juega el papel de $w$ y $y$ el de $\lambda$.
+
+## sin-desenrollar | Solo el último punto | Sin desenrollar | 11.3.3 | funcion-implicita, while, inversa
+Un método iterativo da mil vueltas y entrega $\S{\w^\star}$. Para derivar hay dos caminos: **regresar por las mil vueltas** o usar solo la última. El segundo no necesita recordar nada.
+% soloelfinal | Dos maneras de derivar un ciclo | El método busca la solución de $w^3+w=\lambda$ con $\lambda=2$. | ¿Hace falta recordar todo el camino para derivar el destino?
+- El método avanza | Cada vuelta corrige un poco la anterior. | Un método iterativo se acerca poco a poco a la solución. Cada barra es una vuelta.
+- Casi llega | Después de 12 vueltas el valor ya casi no cambia. | Después de doce vueltas ya casi no se mueve.
+- Desenrollar | Se guardan todas las vueltas y la derivada regresa por ellas. | Podemos derivar el ciclo como cualquier programa. Hay que guardar todas las vueltas y regresar por cada una.
+- Usar la ecuación | Se guarda un solo valor y se resuelve un sistema lineal. | O podemos usar la ecuación. Solo hace falta el último valor, y resolver un sistema lineal.
+- Quién se equivoca menos | Con las mismas vueltas, la derivada implícita está más cerca. | Además se equivoca menos. Al desenrollar, la derivada llega tarde. Siempre va atrás del valor.
++ Con 15 vueltas o menos, consigue un error menor que una milésima. | Con la derivada implícita. Al desenrollar harían falta más vueltas y más memoria.
+@ JVP y VJP de una función implícita. | Sean $\R{\A}=-\d_1F(\w^\star,\blambda)$ y $\R{\B}=\d_2F(\w^\star,\blambda)$. Entonces $\d\w^\star(\blambda)=\A^{-1}\B$ y
+* **JVP**: se resuelve $\R{\A}\,\T{\t}=\R{\B}\,\T{\v}$. El resultado es $\T{\t}$.
+* **VJP**: se resuelve $\R{\A}^*\,\Y{\r}=\Y{\u}$. El resultado es $\R{\B}^*\,\Y{\r}$.
+@/
+> El VJP
++ La adjunta de una composición
+$\d\w^\star(\blambda)^*[\u]=(\A^{-1}\B)^*[\u]=\B^*\big[(\A^*)^{-1}\u\big]$. Lo de adentro es la $\r$ que cumple $\A^*\r=\u$.
+>/
+Ni $\A$ ni $\B$ se construyen como matrices. Son los JVP y VJP de $F$, y el sistema se resuelve con un método sin matriz, como el gradiente conjugado de la lección [9.4](#inversa).
+| | Desenrollar | Implícita |
+| memoria | crece con las vueltas | un solo punto |
+| necesita | que cada vuelta se pueda derivar | la ecuación que cumple la solución |
+| el método de adentro | tiene que estar escrito con la biblioteca | puede ser cualquiera |
+| si no se llegó a la solución | deriva exactamente lo que se hizo | se equivoca, pues supone que ya se llegó |
+### Cuando la solución es un punto fijo
+Si $\w^\star=g(\w^\star,\blambda)$, se toma $F(\w,\blambda)=g(\w,\blambda)-\w$. El sistema queda $\r=\u+\d_1g^*[\r]$, y **también se puede resolver repitiendo**: se empieza con $\r=\u$ y se aplica la misma regla hasta que no cambie. Si el método original converge porque acorta distancias, este también.
+$ dos_niveles | Escoger la regularización bajando | El problema de la figura 11.1. La derivada de afuera usa solo la solución de adentro. Completa el último paso.
+Con esto se cierra una cuenta pendiente de la lección [5.7](#while). Al derivar el ciclo que calcula $\sqrt x$ salía 0.16673 en lugar de 0.16667. Con $F(w,x)=w^2-x$ el teorema da $\frac1{2w}$. El mismo ciclo termina en $w=3.00009$, y de ahí sale 0.16666. El error es trece veces menor y no hubo que regresar por ninguna vuelta.
+? El problema de adentro tiene un millón de parámetros. ¿Qué hace falta para el VJP de $\w^\star$? | Guardar todas las vueltas | La inversa de la hessiana | Productos hessiana por vector | 2 | Con ellos se resuelve $\A^*\r=\u$ por gradiente conjugado. La inversa tendría un billón de entradas. | ¿Qué usaba el método de la lección 9.4?
+
+## adjunto | De abajo hacia arriba | Método adjunto | 11.4 | sin-desenrollar, modo-atras
+Un simulador tiene un estado $\X{\s}$ que cumple una ecuación, y al final solo importa un número: el costo, el error, la resistencia del aire. El método que se usa en física para derivarlo es viejo y parece otra cosa. **Aplicado a una red neuronal, es retropropagación**.
+% triangular | Una red escrita como sistema de ecuaciones | Cada capa es una ecuación: $\s_k-f_k(\s_{k-1},\w_k)=\zero$. | ¿Y si vemos una red no como una receta, sino como ecuaciones que se cumplen?
+- Cinco ecuaciones | La red es la única solución del sistema. | Cada capa se puede leer como una ecuación. Lo que sale menos lo que debería salir es cero. La red completa es la solución de todas.
+- Su jacobiana | Cada ecuación usa su capa y la anterior: la matriz es triangular. | Si derivamos las ecuaciones respecto a los valores, sale esta matriz. Todo está en la diagonal o justo abajo, porque cada capa solo usa la anterior.
+- La adjunta | Al trasponer, los bloques pasan arriba de la diagonal. | Para el gradiente necesitamos la adjunta. Los bloques cruzan al otro lado de la diagonal.
+- Se resuelve desde el final | La última ecuación ya está resuelta. Cada una da la anterior. | Un sistema así se resuelve empezando por abajo. La última ya está lista, y con ella se resuelve la de arriba, y así hasta la primera.
+- El gradiente de cada capa | Con $\Y{\r_k}$ se obtiene el gradiente de $\P{\w_k}$. | Con cada uno de esos vectores sale el gradiente de su capa. Es exactamente lo que hace la retropropagación.
++ Mueve el lugar en el que se mide el error para que exactamente dos adjuntos valgan cero. | Si el error mira la capa 3, las capas 4 y 5 no influyen y su gradiente es cero.
+@ Método del estado adjunto. | Sea $\s^\star(\w)$ la única solución de $c(\s,\w)=\zero$, con las hipótesis del teorema de la función implícita, y $\cL(\w)=L(\s^\star(\w),\w)$. Entonces
+= \d_1c(\s^\star,\w)^*\,\Y{\r}=-\grad_1L(\s^\star,\w)
+= \grad\cL(\w)=\grad_2L(\s^\star,\w)+\d_2c(\s^\star,\w)^*\,[\Y{\r}]
+@/
+> Con el teorema de la función implícita
++ Regla de la cadena
+$\grad\cL(\w)=\grad_2L+\d\s^\star(\w)^*[\grad_1L]$.
++ El VJP de la solución
+Por la lección anterior, con $F=c$, se resuelve $-\d_1c^*\,\r=\grad_1L$ y entonces $\d\s^\star(\w)^*[\grad_1L]=\d_2c^*[\r]$. Es la afirmación.
+>/
+> Con multiplicadores de Lagrange
++ Se juntan el objetivo y la ecuación
+= \mathcal L(\s,\w,\r)=L(\s,\w)+\ip{\r}{c(\s,\w)}
++ Se deriva respecto a cada cosa
+Respecto a $\r$ sale $c(\s,\w)=\zero$: el estado. Respecto a $\s$, igualado a cero, sale la ecuación del adjunto. Respecto a $\w$ sale el gradiente. El adjunto es el multiplicador de la ecuación.
+>/
+### La red como ecuación
+Se toma $c_k(\s,\w)=\s_k-f_k(\s_{k-1},\w_k)$ y $\A_k=\d_1f_k(\s_{k-1},\w_k)$. En $\d_1c$ hay identidades en la diagonal y $-\A_k$ abajo. Si se cambia $\r$ por $-\r$ los signos menos se cancelan, y el sistema triangular se resuelve de abajo hacia arriba:
+= \Y{\r_K}=\grad_1L(\s_K),\qquad\Y{\r_k}=\R{\A_{k+1}^*}\,\Y{\r_{k+1}},\qquad\grad_{\w_k}\cL=\d_2f_k(\s_{k-1},\w_k)^*[\Y{\r_k}]
+Es la lección [8.4](#retropropagacion), sin haber mencionado un programa ni un orden de cálculo. El orden lo impone la forma de la matriz.
+?? ¿Para qué verlo así, si da lo mismo? | Porque la idea sirve cuando **no** hay cadena. Al simular el flujo de aire alrededor de un ala, todos los valores dependen de todos, y la matriz no es triangular. No hay capas que recorrer de regreso, pero sí un sistema lineal que resolver. En el capítulo 12, con infinitas capas, el sistema se vuelve una ecuación diferencial.
+? Un simulador resuelve un sistema con un millón de incógnitas y tiene 5000 parámetros. ¿Cuántos sistemas lineales extra se resuelven para el gradiente con el método adjunto? | 1 | 5000 | Un millón | 0 | El adjunto $\r$ no depende de qué parámetro se quiera derivar. Con la misma $\r$ salen las 5000 derivadas. | Cuenta cuántas veces aparece una ecuación por resolver.
+& Dos niveles | h(\blambda)=g(\w^\star(\blambda),\blambda),\quad\w^\star(\blambda)=\argmin_{\w}f(\w,\blambda)
+& Envolvente | \grad\max_{\w}f(\w,\blambda)=\grad_2f(\w^\star(\blambda),\blambda) | Si el máximo es único.
+& Función implícita | \d\w^\star(\blambda)=-(\d_1F)^{-1}\circ\d_2F | Si $\d_1F$ es invertible.
+& VJP implícito | \A^*\r=\u,\quad\d\w^\star(\blambda)^*[\u]=\B^*\r | $\A=-\d_1F$ y $\B=\d_2F$.
+& Función inversa | \d f^{-1}(\bomega)=(\d f(\w))^{-1}
+& Método adjunto | \d_1c^*\,\r=-\grad_1L,\quad\grad\cL=\grad_2L+\d_2c^*\,[\r]

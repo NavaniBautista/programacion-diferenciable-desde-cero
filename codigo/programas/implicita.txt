@@ -1,0 +1,4 @@
+w = 0.865582
+con el teorema: 0.165168   numérica: 0.165168
+otra función:   -0.190967  numérica: -0.190967
+segunda derivada: -0.081844
