@@ -1,0 +1,5 @@
+atras_sobre_atras        [ 2.6832 -0.3522 11.6438 -8.8591  1.3619]
+adelante_sobre_atras     [ 2.6832 -0.3522 11.6438 -8.8591  1.3619]
+atras_sobre_adelante     [ 2.6832 -0.3522 11.6438 -8.8591  1.3619]
+adelante_sobre_adelante  [ 2.6832 -0.3522 11.6438 -8.8591  1.3619]
+diferencias finitas      [ 2.6832 -0.3522 11.6438 -8.8591  1.3619]

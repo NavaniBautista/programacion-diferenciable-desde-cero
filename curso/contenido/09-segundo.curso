@@ -1,0 +1,184 @@
+# segundo | 9 | Segundas derivadas | Curvatura | R | La curvatura dice qué tan rápido cambia el gradiente. Cabe en una matriz imposible de guardar, y casi nunca hace falta guardarla.
+~ Con un millón de parámetros, la hessiana tiene un billón de entradas. Ocuparía cuatro terabytes. La idea de este capítulo es **preguntarle cosas a la matriz sin construirla nunca**, y saber cuándo conviene cambiarla por otra más amable.
+
+## hvp | Preguntar por una dirección | Hessiana por vector | 9.1 | hessiana, grafica-atras
+¿Qué le pasa al gradiente si me muevo un poco en la dirección $\T{\v}$? La respuesta es la hessiana multiplicada por $\T{\v}$. Y como el gradiente es una función como cualquier otra, **esa pregunta se contesta con un JVP**.
+% cambia | El gradiente también se deriva | En rosa, el gradiente en dos puntos. En morado, lo que cambió. | ¿Cuánto cuesta saber cómo cambia el gradiente?
+- Dos gradientes | Al moverse en la dirección $\T{\v}$, el gradiente gira y cambia de largo. | Tenemos el gradiente en el punto azul. Nos movemos en la dirección naranja, y en el nuevo lugar el gradiente es otro.
+- La diferencia | Lo que cambió, dividido entre lo que se avanzó. | La flecha morada es la diferencia de los dos gradientes, dividida entre lo que avanzamos.
+- En el límite | Al acercar los puntos se obtiene $\R{\H\v}$, sin haber construido $\R{\H}$. | Si acercamos los dos puntos, esa flecha se convierte en la hessiana por el vector. Nunca tuvimos que calcular la matriz.
+- Cuatro maneras | Se deriva dos veces, y cada vez se puede ir hacia atrás o hacia adelante. | Sin restas, se hace con diferenciación automática. Como hay que derivar dos veces y hay dos modos, hay cuatro combinaciones.
+- Con un millón de parámetros | Tres cuestan unas cuantas corridas. La cuarta cuesta dos millones. | Con pocos parámetros casi da igual. Con un millón, tres siguen costando unas cuantas corridas, y una se vuelve imposible.
++ Pulsa la combinación que hay que evitar cuando hay muchos parámetros. | Hacia adelante dos veces solo da un número por corrida: la curvatura entre dos direcciones.
+@ Hessiana por vector. | Para $f\colon\cE\to\RR$ dos veces diferenciable, $\R{\hess f(\w)}[\T{\v}]$ se puede calcular de cuatro maneras.
+@/
+| Primero | Después | Fórmula |
+| atrás | atrás | $\d(\grad f)(\w)^*[\v]$, el VJP del gradiente |
+| **atrás** | **adelante** | $\d(\grad f)(\w)[\v]$, **el JVP del gradiente** |
+| adelante | atrás | $\grad\big(\d f(\cdot)[\v]\big)(\w)$, el gradiente del JVP |
+| adelante | adelante | $\d^2f(\w)[\v,\e_i]$ para cada $i=1,\dots,P$ |
+> Por qué las cuatro dan lo mismo
++ La primera y la segunda
+$\hess f(\w)$ es la derivada de $\grad f$, así que la segunda es la definición. La primera usa la adjunta, y por el teorema de Schwarz la hessiana es su propia adjunta.
++ La tercera
+$\ip{\grad f(\cdot)}{\v}=\d f(\cdot)[\v]$. El gradiente de $\w\mapsto\ip{\grad f(\w)}{\v}$ es $\d(\grad f)(\w)^*[\v]$, igual que la primera.
++ La cuarta
+La entrada $i$ de $\hess f(\w)\v$ es $\ip{\e_i}{\hess f(\w)\v}=\d^2f(\w)[\v,\e_i]$.
+>/
+La preferida suele ser **hacia adelante sobre hacia atrás**. El modo hacia adelante sigue el mismo camino que la cuenta del gradiente y no tiene que guardar nada extra. Al ir dos veces hacia atrás hay que guardar también las cotangentes de la primera vuelta.
+$ hvp | Las cuatro maneras | Con `deriva` se anidan los modos en una línea. Completa la que más conviene.
+?? ¿Y las terceras derivadas? | Se puede seguir anidando, pero el trabajo se duplica con cada nivel. Para derivadas de orden alto en una sola dirección hay algo mejor, el modo de Taylor: en lugar de llevar un valor y su tangente, cada operación lleva los primeros coeficientes de su serie. Con $K$ coeficientes el costo crece como $K^2$ y no como $2^K$.
+? ¿Cuántas llamadas a $\hess f(\w)[\cdot]$ hacen falta para la hessiana completa de una función con $P$ parámetros? | 1 | $P$ | $P^2$ | 1 | Con cada eje $\e_j$ sale una columna. | Una matriz por el vector $\e_j$ da su columna $j$.
+
+## gauss-newton | Una curvatura que nunca es negativa | Gauss–Newton | 9.2 | hvp, entropia
+La hessiana dice la verdad, y la verdad a veces no sirve. Si la curvatura es negativa, la parábola que mejor aproxima al error **se abre hacia abajo** y no tiene un fondo al cual ir. Gauss y Newton encontraron una mentira útil.
+% aproxima | Dos parábolas en el mismo punto | A la izquierda, lo que calcula el programa. A la derecha, su error y dos aproximaciones. | ¿Qué hacer cuando la parábola se abre hacia abajo?
+- Un programa y su error | El error es el cuadrado de lo que falta para llegar a la meta. | A la izquierda, un programa no lineal que debe llegar a la meta, la línea punteada. A la derecha, su error.
+- La parábola verdadera | Aquí la curvatura es negativa. No hay un mínimo al cual saltar. | Esta es la parábola que mejor se pega al error en ese punto. Se abre hacia abajo. Si la seguimos, nos manda al infinito.
+- Cambiar solo lo de adentro | Se cambia $f$ por su recta tangente y se deja intacto el cuadrado. | La idea es cambiar el programa por su recta tangente, y dejar el cuadrado tal como está.
+- Siempre se abre hacia arriba | El cuadrado de una recta es una parábola con curvatura $f'(w)^2\ge0$. | El cuadrado de una recta siempre se abre hacia arriba. Ahora sí hay un fondo al cual ir.
+- Cerca de la solución | Si el error es pequeño, las dos casi coinciden. | Cerca de la meta casi no hay diferencia entre las dos. Lo que se ignoró estaba multiplicado por el error.
++ Encuentra un punto en el que las dos curvaturas coincidan. | Pasa donde el error vale cero, y también donde $f$ no se dobla, como en $w=0$.
+@ Matriz de Gauss–Newton. | Para una composición $L=\ell\circ f$, con $f\colon\cW\to\cM$ el programa y $\ell\colon\cM\to\RR$ la pérdida,
+= \R{\hess_{\mathrm{GN}}L(\w)}=\d f(\w)^*\,\hess\ell(f(\w))\,\d f(\w)
+= \hess L(\w)=\hess_{\mathrm{GN}}L(\w)+\sum_{j=1}^M\d_j\ell(f(\w))\,\hess f_j(\w)
+@/
+> La diferencia, y por qué nunca es negativa
++ Se deriva dos veces la composición
+$\grad L(\w)=\d f(\w)^*[\grad\ell(f(\w))]$. Al derivar otra vez hay dos lugares en los que aparece $\w$. Si se deriva $\grad\ell(f(\w))$ sale el primer término. Si se deriva $\d f(\w)^*$ sale el segundo.
++ El signo
+Si $\ell$ es convexa, $\hess\ell$ es semidefinida positiva. Entonces, para toda $\v$,
+= \ip{\v}{\hess_{\mathrm{GN}}L(\w)\,\v}=\ip{\d f(\w)[\v]}{\hess\ell(f(\w))\,\d f(\w)[\v]}\ge0
++ Cuándo coinciden
+El segundo término desaparece si $f$ es lineal, porque $\hess f_j=\zero$, o si $\grad\ell(f(\w))=\zero$, cuando el programa ya acierta.
+>/
+### Multiplicarla sin construirla
+Se lee de derecha a izquierda. Son tres operaciones que ya sabemos hacer.
+= \hess_{\mathrm{GN}}L(\w)[\T{\v}]=\underbrace{\d f(\w)^*}_{\text{VJP}}\Big[\underbrace{\hess\ell(f(\w))}_{\text{HVP de }\ell}\big[\underbrace{\d f(\w)[\T{\v}]}_{\text{JVP}}\big]\Big]
+En total, dos pasadas hacia adelante y una hacia atrás. Además tiene una regla de la cadena muy limpia: $\hess_{\mathrm{GN}}(\ell\circ f\circ g)(\w)=\d g(\w)^*\,\hess_{\mathrm{GN}}(\ell\circ f)(g(\w))\,\d g(\w)$.
+?? ¿Qué rango tiene esta matriz? | A lo más $M$, el número de salidas de $f$. Con un millón de parámetros y 10 salidas, un solo ejemplo produce una matriz de un millón por un millón con rango 10 o menos. Se puede escribir como $\V\V\tp$, con $\V$ de tamaño $P\times10$, que sí cabe en la memoria.
+? Para mínimos cuadrados, $\ell(\t)=\frac12\nrm{\t-\y}^2$. ¿Cuál es la matriz de Gauss–Newton? | $\J_f(\w)\tp\J_f(\w)$ | $\J_f(\w)\J_f(\w)\tp$ | $\I$ | 0 | $\hess\ell=\I$, así que queda $\J_f\tp\,\I\,\J_f$, de tamaño $P\times P$. | ¿Cuál es la hessiana de $\frac12\nrm{\t-\y}^2$?
+
+## fisher | Cuánto dice un dato | Fisher | 9.3 | gauss-newton, entropia
+Hay otro camino, desde la probabilidad, que llega a la misma matriz. Se pregunta **cuánta información trae un dato** sobre los parámetros. Si mover un poco los parámetros cambia mucho lo que el modelo espera, cada dato dice mucho.
+% informa | Los datos y los gradientes que producen | Cada dato posible, a la izquierda, produce un gradiente, a la derecha. | ¿Qué forma tiene la nube de los gradientes?
+- Datos del modelo | Se sacan datos de la distribución que propone el modelo. | El modelo propone una distribución. Sacamos datos de ella. Son los que el modelo espera ver.
+- Su gradiente | Cada dato jala los parámetros hacia su lado. | Cada dato produce un gradiente. Dice hacia dónde habría que mover los parámetros para que ese dato fuera más probable.
+- El promedio y la forma | El promedio es cero. La dispersión de la nube es la matriz de Fisher. | En promedio los jalones se cancelan, porque los datos son justo los que el modelo espera. Pero la nube tiene una forma. Esa forma es la matriz de Fisher.
+- Más angosta, más información | Donde los datos varían poco, los gradientes varían mucho. | Si la distribución es más angosta, los gradientes se dispersan más en esa dirección. Un dato que varía poco dice mucho.
+- Con otros datos | Si los datos no vienen del modelo, la nube se corre y cambia de forma. | Cuidado. Todo esto vale si los datos salen del modelo. Si salen de otro lado, la nube ni está centrada ni tiene esa forma.
++ Con datos del modelo, haz que la información en la dirección de $\sigma_1$ valga 4. | Con $\sigma_1=\frac12$. La mitad del ancho, cuatro veces la información.
+@ Matriz de información de Fisher. | Para una familia $q_{\w}$ con error $L(\w;S)=-\log q_{\w}(S)$,
+= \R{\hess_{\mathrm F}L(\w)}=\EE_{S\sim q_{\w}}\big[\grad L(\w;S)\,\grad L(\w;S)\tp\big]=\EE_{S\sim q_{\w}}\big[\hess L(\w;S)\big]
+@/
+> El promedio es cero y las dos expresiones son iguales
++ El promedio del gradiente
+$\sum_sq_{\w}(s)=1$ para toda $\w$. Al derivar, $\zero=\sum_s\grad q_{\w}(s)=\sum_sq_{\w}(s)\,\grad\log q_{\w}(s)=\EE[\grad\log q_{\w}(S)]$.
++ Se deriva otra vez
+= \zero=\sum_s\grad q_{\w}(s)\,\grad\log q_{\w}(s)\tp+\sum_sq_{\w}(s)\,\hess\log q_{\w}(s)
++ Se reconoce cada término
+Como $\grad q_{\w}=q_{\w}\grad\log q_{\w}$, el primero es $\EE[\grad\log q\,\grad\log q\tp]$. Entonces $\EE[\grad\log q\,\grad\log q\tp]=-\EE[\hess\log q]$. En el caso continuo se necesita poder intercambiar la derivada con la integral.
+>/
+@ Fisher y Gauss–Newton. | Si una red $\btheta=f(\w;\x)$ da los parámetros naturales de una familia exponencial, entonces
+= \hess_{\mathrm F}L(\w)=\EE_X\big[\d f(\w;X)^*\,\hess A(\btheta)\,\d f(\w;X)\big]=\EE_X\big[\hess_{\mathrm{GN}}L(\w;X)\big]
+@/
+La razón es que, en una familia exponencial, la hessiana del error respecto a $\btheta$ es $\hess A(\btheta)$ y no depende del dato que salió (lección [3.4](#entropia)). Para clasificación con softargmax y para mínimos cuadrados, las dos matrices son la misma.
+!! La que no es. | Mucho código calcula $\frac1N\sum_i\grad L(\w;\x_i,\y_i)\,\grad L(\w;\x_i,\y_i)\tp$ con las etiquetas **de los datos** y la llama «Fisher empírica». No es una estimación de la matriz de Fisher. Para eso hay que sacar las etiquetas del modelo.
+?? ¿Por qué se le llama información? | Porque mide qué tan bien se puede estimar el parámetro. La desigualdad de Cramér–Rao dice que ningún estimador sin sesgo, con $N$ datos independientes, puede tener una covarianza menor que $\frac1N\hess_{\mathrm F}L(\w)^{-1}$. Mucha información, poca incertidumbre.
+? Para $\Poisson(\lambda)$ con parámetro natural $\theta=\log\lambda$, ¿cuánto vale la información de Fisher respecto a $\theta$? | $1/\lambda$ | $\lambda$ | 1 | 1 | Es $A''(\theta)=e^\theta=\lambda$. | En una familia exponencial es la segunda derivada de $A$.
+
+## inversa | Dividir entre una matriz que no tienes | Inversa por vector | 9.4 | hvp
+El método de Newton necesita $\R{\H}^{-1}\Y{\u}$. Invertir la matriz está fuera de discusión, y ni siquiera la tenemos. Solo sabemos multiplicarla por vectores. Resulta que **con eso alcanza**.
+% conjugado | Llegar con puros productos | Se busca el fondo de un valle que está justo en $\R{\H^{-1}\u}$. | ¿Se puede resolver un sistema de ecuaciones sin ver la matriz?
+- Un valle | Resolver $\H\v=\u$ es encontrar el mínimo de $\frac12\ip{\v}{\H\v}-\ip{\u}{\v}$. | Resolver el sistema es lo mismo que encontrar el fondo de este valle. Para saber hacia dónde bajar solo hace falta un producto con la matriz.
+- Bajar derecho | Cada paso va hacia donde más baja, pero en zigzag. | Si cada vez vamos hacia donde baja más rápido, avanzamos en zigzag. Unos pasos deshacen parte de lo que hicieron los otros.
+- Direcciones conjugadas | Cada dirección nueva no estropea lo que ya se avanzó. Con dos incógnitas, dos pasos. | El gradiente conjugado escoge la dirección para no estropear lo que ya se había avanzado. Con dos incógnitas llega en dos pasos.
+- Con sesenta incógnitas | Llega en muchos menos pasos. | Con sesenta incógnitas la diferencia es enorme. El verde baja mucho más rápido.
+- Un valle más alargado | Si la condición $\kappa$ crece, los dos tardan más. | Si el valle es más alargado, a los dos les cuesta más. Pero uno sigue llegando y el otro casi no avanza.
++ Con una condición de al menos 50, llega a la solución exacta. | El gradiente conjugado la alcanza en dos pasos, sin importar qué tan alargado sea el valle.
+@ Inversa de la hessiana por un vector. | Es la $\v$ que cumple $\hess L(\w)\,\v=\u$. Se calcula con un método **sin matriz**, que solo usa la función $\v\mapsto\hess L(\w)[\v]$.
+@/
+@ Gradiente conjugado. | Para $\H$ simétrica y definida positiva, con $\v_0=\zero$ y $\p_0=\r_0=\u$, se repite
+= \alpha_t=\frac{\ip{\r_t}{\r_t}}{\ip{\p_t}{\H\p_t}},\qquad\v_{t+1}=\v_t+\alpha_t\p_t,\qquad\r_{t+1}=\r_t-\alpha_t\H\p_t
+= \beta_t=\frac{\ip{\r_{t+1}}{\r_{t+1}}}{\ip{\r_t}{\r_t}},\qquad\p_{t+1}=\r_{t+1}+\beta_t\,\p_t
+Cada vuelta usa **un solo producto** con $\H$. En aritmética exacta termina en a lo más $P$ vueltas.
+@/
+> Por qué no repite trabajo
++ Las direcciones son conjugadas
+Los coeficientes están escogidos para que $\ip{\p_s}{\H\p_t}=0$ si $s\ne t$. Se demuestra por inducción, junto con $\ip{\r_s}{\r_t}=0$.
++ Cada paso es definitivo
+Si $\v=\sum_ta_t\p_t$, el objetivo $\frac12\ip{\v}{\H\v}-\ip{\u}{\v}$ se separa en una suma de problemas de una sola variable, porque los términos cruzados son cero. Minimizar a lo largo de una dirección no altera las demás.
++ Termina
+$P$ direcciones conjugadas distintas de cero son linealmente independientes, así que después de $P$ pasos se ha minimizado en todo el espacio.
+>/
+En la práctica se detiene mucho antes. El error baja más o menos como $\big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\big)^t$, donde $\kappa$ es el cociente entre el mayor y el menor valor propio.
+| | Descomponer la matriz | Gradiente conjugado |
+| necesita | todas las entradas | solo productos |
+| costo exacto | $O(P^3)$ | hasta $P$ productos |
+| si se detiene antes | no da nada | da una aproximación |
+$ conjugado | Newton sin matriz | Se entrena una regresión logística con el método de Newton. La hessiana de $40\times40$ nunca aparece. Completa la nueva dirección.
+!! Hace falta que sea definida positiva. | Si $\H$ tiene curvaturas negativas, el «valle» no tiene fondo y el método puede fallar. Se usa entonces la matriz de Gauss–Newton, o se suma $\lambda\I$, o se cambia a un método para matrices cualesquiera, como GMRES.
+?? ¿Qué pasa si la matriz solo tiene tres valores propios distintos, aunque sea de un millón por un millón? | El gradiente conjugado termina en tres pasos. En cada vuelta $t$ encuentra la mejor solución de la forma $p(\H)\u$, con $p$ un polinomio de grado menor que $t$. Con tres valores propios distintos hay un polinomio de grado 2 que coincide con $1/\lambda$ en los tres. Por eso conviene transformar el problema para que los valores propios queden agrupados.
+? ¿Cuántos productos con $\H$ usa cada vuelta del gradiente conjugado? | 1 | 2 | $P$ | 0 | Aparece $\H\p_t$ dos veces en las fórmulas, pero es el mismo vector y se calcula una vez. | Fíjate en qué vectores se multiplican por $\H$.
+
+## bloques | Quedarse con una parte | Por bloques | 9.5, 9.6, 9.7 | gauss-newton, retropropagacion
+A veces sí se quiere tener la matriz, o algo que se le parezca, para invertirla muchas veces. Como la completa no cabe, se guarda **solo la parte que más importa**.
+% bloques | La hessiana de una red pequeña | 18 parámetros en tres capas, con todos los valores calculados de verdad. | ¿Qué parte de la matriz vale la pena guardar?
+- Completa | 324 entradas para 18 parámetros. Las cajas doradas son las capas. | Esta es la hessiana completa de una red de dieciocho parámetros. Cada caja dorada junta los parámetros de una capa.
+- Por bloques | Se conserva lo que ocurre dentro de cada capa y se ignora lo que hay entre capas. | Si solo guardamos lo que ocurre dentro de cada capa, queda una caja por capa. Cada una se puede invertir por separado.
+- La diagonal | Un solo número por parámetro. Ocupa lo mismo que el gradiente. | Lo mínimo es la diagonal. Un número por cada parámetro. Invertirla es solo dividir.
+- A escala | Con 50 capas de 10 parámetros todo cabe sin problema. | Con capas chiquitas cualquier opción cabe en la memoria.
+- Una red de verdad | Con capas de 100 000 parámetros solo cabe la diagonal. | Con capas de cien mil parámetros, la completa ocuparía cien terabytes. Solo la diagonal sigue siendo cómoda.
++ Escoge los bloques y encuentra el tamaño de capa más grande que cabe en 16 GB. | Unos 8900 parámetros por capa. Una matriz de pesos de $94\times94$ ya los tiene.
+### Calcular los bloques de una sola vez
+Se puede llevar la curvatura hacia atrás junto con el gradiente. Además de la cotangente $\Y{\r_k}$ se manda una matriz $\R{\mathbf R_k}$, que es la hessiana de la pérdida respecto a $\s_k$.
+@ Regla de la cadena para la hessiana. | Para $\s_k=f_k(\s_{k-1})$, empezando con $\r_K=\grad\ell(\s_K)$ y $\mathbf R_K=\hess\ell(\s_K)$,
+= \Y{\r_{k-1}}=\d f_k(\s_{k-1})^*[\Y{\r_k}]
+= \R{\mathbf R_{k-1}}=\underbrace{\d f_k(\s_{k-1})^*\,\mathbf R_k\,\d f_k(\s_{k-1})}_{\text{la curvatura que ya venía}}+\underbrace{\hess\ip{f_k}{\r_k}(\s_{k-1})}_{\text{la que agrega }f_k}
+@/
+Con parámetros en cada capa se hace lo mismo respecto a $(\s_{k-1},\w_k)$, y se guarda el bloque de $\w_k$. En una gráfica donde los caminos se separan y se vuelven a juntar aparecen términos cruzados entre las ramas, y calcularlos todos es demasiado caro. Por eso en la práctica se ignoran.
+### Los bloques de Gauss–Newton en una red
+Si $\s_k=a(\W_k\s_{k-1})$, basta con omitir el segundo término.
+= \mathbf J_k=\mathbf R_k\odot\big(a'(\t_k)\,a'(\t_k)\tp\big),\qquad\mathbf R_{k-1}=\W_k\tp\,\mathbf J_k\,\W_k,\qquad\t_k=\W_k\s_{k-1}
+= \text{bloque de }\W_k=\mathbf J_k\otimes\s_{k-1}\s_{k-1}\tp
+El bloque es un **producto de Kronecker** de dos matrices chicas: una del tamaño de la salida y otra del tamaño de la entrada. Para un ejemplo, eso se guarda y se invierte sin esfuerzo. El método K-FAC extiende la idea al promedio de muchos ejemplos.
+### La diagonal, hacia atrás
+Para la diagonal se manda solo un vector $\mathbf d_k$, que se trata como si la matriz no tuviera nada fuera de su diagonal. En la red de arriba, con $\boldsymbol\delta_k=\r_k\odot a''(\t_k)+\mathbf d_k\odot a'(\t_k)^2$,
+= d_{k-1,i}=\sum_j(W_{k,ji})^2\,\delta_{k,j}
+Es una aproximación, porque al avanzar una capa se tira lo que quedó fuera de la diagonal. Cuesta lo mismo que un gradiente.
+?? ¿Y el método Adam? | Guarda un número por parámetro, así que se parece a una aproximación diagonal. Pero no es la diagonal de la hessiana: es un promedio de los **cuadrados de los gradientes**. Se parece más a la diagonal de la «Fisher empírica» de la lección anterior, y además usa su raíz cuadrada.
+? Una red tiene 100 capas con 1000 parámetros cada una. ¿Cuántos números tiene la aproximación por bloques? | $10^{10}$ | $10^8$ | $10^5$ | 1 | Son 100 bloques de $1000\times1000$, o sea $100\cdot10^6=10^8$. La completa tendría $(10^5)^2=10^{10}$. | ¿Cuántas entradas tiene cada bloque?
+
+## sondas | Preguntarle al azar | Sondas | 9.8 | hvp, azar-adelante, fisher
+¿Se puede conocer la diagonal de una matriz que solo sabemos multiplicar? Una columna por cada eje daría la respuesta exacta en $P$ productos. Con **unos cuantos signos al azar** sale una aproximación bastante buena.
+% sondea | Signos que se cancelan | Se multiplica la matriz por un vector de $\pm1$ escogidos al azar. | ¿Cómo leer la diagonal sin ver la matriz?
+- Una sonda | $\Z{\boldsymbol\omega}$ tiene un signo al azar por cada entrada. | Escogemos un vector de puros más uno y menos uno, con volados.
+- Preguntar y volver a multiplicar | En $\Z{\boldsymbol\omega}\odot\R{\A}\Z{\boldsymbol\omega}$ cada entrada de la diagonal queda multiplicada por $(\pm1)^2=1$. | Multiplicamos la matriz por ese vector, y luego otra vez entrada por entrada. En la diagonal, el signo se multiplica por sí mismo y desaparece.
+- La primera estimación | Lo de fuera de la diagonal se cuela con signos al azar. | Lo que está fuera de la diagonal también se cuela, pero con signos al azar. Con una sola sonda, la estimación es ruidosa.
+- Promediar | Con 300 sondas, casi todo lo que estorba se canceló. | Al promediar muchas sondas, lo que estorba se cancela. Lo que queda es la diagonal.
+- Si casi es diagonal | Cuando hay poco fuera de la diagonal, una sonda basta. | Y si la matriz tiene muy poco fuera de la diagonal, basta con una sola sonda.
++ Con todo lo que hay fuera de la diagonal, consigue un error máximo menor que 0.15. | Hacen falta varios cientos de sondas. El error baja como $1/\sqrt S$.
+@ Estimador de Girard y Hutchinson. | Sea $\Z{\boldsymbol\omega}\in\RR^P$ con $\EE[\boldsymbol\omega\boldsymbol\omega\tp]=\I$. Para cualquier $\A\in\RR^{P\times P}$,
+= \EE\big[\ip{\boldsymbol\omega}{\A\boldsymbol\omega}\big]=\tr(\A),\qquad\EE\big[\boldsymbol\omega\odot\A\boldsymbol\omega\big]=\diag(\A)
+Se puede usar $\boldsymbol\omega$ con entradas $\pm1$ o con entradas normales independientes.
+@/
+> Por qué funciona, y cuánto ruido tiene con signos
++ El promedio
+$\EE[\omega_i(\A\boldsymbol\omega)_i]=\sum_jA_{ij}\EE[\omega_i\omega_j]=A_{ii}$, porque $\EE[\omega_i\omega_j]$ es 1 si $i=j$ y 0 si no. La traza es la suma.
++ La varianza
+Con signos, $\omega_i(\A\boldsymbol\omega)_i=A_{ii}+\sum_{j\ne i}A_{ij}\omega_i\omega_j$. Los productos $\omega_i\omega_j$ valen $\pm1$ y no están correlacionados, así que la varianza es $\sum_{j\neq i}A_{ij}^2$: **solo cuenta lo que está fuera de la diagonal**.
++ Con números normales
+Aparece además $A_{ii}(\omega_i^2-1)$, que no es cero. La varianza sube a $2A_{ii}^2+\sum_{j\ne i}A_{ij}^2$. Por eso se prefieren los signos.
+>/
+### Aprovechar que hay una probabilidad
+Para la matriz de Gauss–Newton de un modelo con familia exponencial hay otra manera, que no necesita productos con matrices. Como es igual a la de Fisher, basta con **inventar etiquetas con el propio modelo** y calcular gradientes.
+= \hess_{\mathrm{GN}}L(\w;\x)\approx\frac1S\sum_{s=1}^S\grad L(\w;\x,Y_s)\,\grad L(\w;\x,Y_s)\tp,\qquad Y_s\sim p_{\btheta},\ \btheta=f(\w;\x)
+La diagonal es el promedio de los gradientes elevados al cuadrado, entrada por entrada. Con $S$ gradientes se tiene, además, una matriz de rango $S$ ya factorizada.
+?? ¿Por qué aquí sí funciona preguntar al azar, si para el gradiente era tan malo? | Porque se pide mucho menos. Para la traza se estima un solo número, y el error relativo suele **bajar** cuando la matriz crece, ya que se promedian muchas entradas. Para el gradiente había que adivinar $P$ números con $M$ respuestas.
+? Si $\A$ es diagonal y $\boldsymbol\omega$ tiene entradas $\pm1$, ¿cuántas sondas hacen falta para la traza exacta? | 1 | $P$ | Infinitas | 0 | $\ip{\boldsymbol\omega}{\A\boldsymbol\omega}=\sum_iA_{ii}\omega_i^2=\sum_iA_{ii}$ sin ningún error. | ¿Cuánto vale $(\pm1)^2$?
+& Hessiana por vector | \R{\hess f(\w)}[\T{\v}]=\d(\grad f)(\w)[\T{\v}] | Hacia adelante sobre hacia atrás.
+& Gauss–Newton | \hess_{\mathrm{GN}}(\ell\circ f)(\w)=\d f(\w)^*\,\hess\ell(f(\w))\,\d f(\w)\succeq0 | Si $\ell$ es convexa.
+& Fisher | \hess_{\mathrm F}L(\w)=\EE_{S\sim q_{\w}}[\grad L\,\grad L\tp]=\EE_{S\sim q_{\w}}[\hess L]
+& Inversa por vector | \H\v=\u\ \text{ con gradiente conjugado} | Un producto por vuelta.
+& Curvatura hacia atrás | \mathbf R_{k-1}=\d f_k^*\,\mathbf R_k\,\d f_k+\hess\ip{f_k}{\r_k}
+& Sondas | \tr(\A)=\EE[\ip{\boldsymbol\omega}{\A\boldsymbol\omega}],\qquad\diag(\A)=\EE[\boldsymbol\omega\odot\A\boldsymbol\omega]

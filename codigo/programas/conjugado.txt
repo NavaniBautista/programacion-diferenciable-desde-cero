@@ -1,0 +1,6 @@
+paso 0   pérdida 0.6931472   gradiente 5e-01   13 productos
+paso 1   pérdida 0.3017886   gradiente 1e-01   13 productos
+paso 2   pérdida 0.2167123   gradiente 4e-02   14 productos
+paso 3   pérdida 0.1983591   gradiente 9e-03   16 productos
+paso 4   pérdida 0.1973468   gradiente 6e-04   16 productos
+paso 5   pérdida 0.1973428   gradiente 3e-06   16 productos
