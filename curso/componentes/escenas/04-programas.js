@@ -116,7 +116,7 @@ export const senal=escena({
   const va=corta(ps,0,n);if(n<K4&&n>0){const i=Math.floor(n);va.push([n,mezcla(ps[i][1],ps[i+1][1],n-i)])}
   s+=p.quebrada(va,C.X,3.6);if(va.length){const q=va.at(-1);if(Math.abs(q[1])<9)s+=p.punto(...q,C.X,7)}
   if(b>0){const qs=r.b.map((v,i)=>[i,entre(v,-40,40)]),ve=corta(qs,z,K4);if(z>0){const i=Math.floor(z);if(i<z)ve.unshift([z,mezcla(qs[i][1],qs[i+1][1],z-i)])}s+=p.quebrada(ve,C.Y,3.6);const q=ve[0];if(Math.abs(q[1])<9)s+=p.punto(...q,C.Y,7)}
-  s+=linea([[92,386],[122,386]],C.X,4)+texto(132,391,'tamaño de la señal hacia adelante',C.Xt,16,'start')+op(.2+.8*Math.min(1,b*4),linea([[424,386],[454,386]],C.Y,4)+texto(464,391,'tamaño del gradiente de regreso',C.Yt,16,'start'));
+  s+=linea([[92,386],[122,386]],C.X,4)+texto(132,391,'tamaño de la señal hacia adelante',C.Xt,16,'start')+op(.2+.8*Math.min(1,b*4),linea([[424,386],[454,386]],C.Y,4)+texto(464,391,'gradiente que regresa',C.Yt,16,'start'));
   return [lamina(s,720,404,'Tamaño de la señal y del gradiente en cada una de las 24 capas de una red')];
  },
  lee({m,g}){const r=profunda(g,cual(m)),q=v=>v>3?'explota':v<-3?'se apaga':'conserva su tamaño';return `En 24 capas la señal <b class="tX">${q(r.a[K4]-r.a[0])}</b> y el gradiente <b class="tY">${q(r.b[0]-r.b[K4])}</b>.`},

@@ -194,8 +194,8 @@ const taylor=escena({
  pasos:[{ms:1000,a:{o:1}},{ms:1100,a:{n:1}},{ms:1500,a:{n:3}},{ms:3000,parejo:true,a:{n:9}},{ms:1400,a:{f:[0,0,1]}}],
  dibuja({f,n,o}){
   const q=cual(f),p=plano({x:[-4.6,4.6],y:[-2.7,2.7],en:[40,20,612,310],xs:[-4,-3,-2,-1,0,1,2,3,4],ys:[-2,-1,0,1,2],cruz:true}),a=Math.floor(n+1e-9),t=n-a,g=x=>mezcla(poli(q,a,x),poli(q,Math.min(a+1,11),x),t);
-  let s='';if(q===2)s+=rect(p.X(-1),p.u,p.X(1)-p.X(-1),p.b-p.u,C.Ss,'none')+rotulo(p.X(.5),p.b-30,'aquí sí',C.St,14.5)+rotulo(p.X(.5),p.b-12,'converge',C.St,14.5);
-  s+=p.arte+p.curva(FT[q].f,C.X,4.2,{n:220})+op(o,p.curva(g,C.T,3,{n:220}))+p.punto(0,FT[q].f(0),C.X,7);
+  let s='';if(q===2)s+=rect(p.X(-1),p.u,p.X(1)-p.X(-1),p.b-p.u,C.Ss,'none');
+  s+=p.arte+p.curva(FT[q].f,C.X,4.2,{n:220})+op(o,p.curva(g,C.T,3,{n:220}))+p.punto(0,FT[q].f(0),C.X,7)+(q===2?rotulo(p.X(0),p.u+20,'aquí sí converge',C.St,15.5):'');
   // Hasta dónde se parecen: el error es menor que una décima.
   let r=0;while(r<4.6&&Math.abs(FT[q].f(r+.05)-g(r+.05))<.1)r+=.05;let l=0;while(l<4.6&&Math.abs(FT[q].f(-l-.05)-g(-l-.05))<.1)l+=.05;
   s+=op(o,linea([[p.X(-l),p.b+2],[p.X(r),p.b+2]],C.S,7))+texto(p.X(4.6),p.b+34,'verde: donde el error es menor que 0.1',C.St,16,'end')+rotulo(56,40,'grado '+Math.round(n),C.Tt,20,'start');

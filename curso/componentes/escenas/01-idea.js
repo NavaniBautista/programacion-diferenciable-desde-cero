@@ -61,7 +61,7 @@ export const ciegas=escena({
   const X0=330,W=300,q=n=>entre(n/30)*W,fila=(y,T,nombre,n,t,o=1)=>op(o,fuerte(X0,y-12,nombre,C[T+'t'],17,'start')+rect(X0,y,W,20,C.niebla,'none',0,4)+rect(X0,y,Math.max(4,q(n)),20,C[T],'none',0,4)+fuerte(X0+W,y-12,t,C.tinta,17,'end'));
   const R=Math.round(P),pot=R<7?miles(10**R)+' pruebas':'';
   s+=fila(66,'Q','cuadrícula',P,pot)+(pot?'':mat(X0+W,54,`10^{${R}} {pruebas}`,{t:19,ancla:'end'}))+texto(X0,108,'a un millón por segundo tarda',C.grafito,16,'start')+fuerte(X0,131,tiempo(R),C.Qt,17,'start');
-  s+=fila(172,'T','mover una perilla a la vez',Math.log10(P+1),(R+1)+' corridas',.15+.85*k);
+  s+=fila(172,'T','mover cada perilla',Math.log10(P+1),(R+1)+' corridas',.15+.85*k);
   s+=fila(252,'Y','modo hacia atrás',Math.log10(4),'unas 4 corridas',.15+.85*k);
   s+=veces(7,i=>linea([[X0+i*50,292],[X0+i*50,298]],C.suave,1.2)+mat(X0+i*50,318,i?`10^{${i*5}}`:'1',{t:15,color:C.suave})).join('')+linea([[X0,292],[X0+W,292]],C.raya,1.3)+texto(X0+W/2,344,'veces que se corre el programa',C.grafito,15);
   return [lamina(s,680,356,'Número de pruebas de una cuadrícula contra el costo de usar la derivada')];

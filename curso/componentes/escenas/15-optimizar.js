@@ -52,7 +52,7 @@ export const bandas=escena({
   const u=-1.9,v=1.2;a+=op(entre(s*4),(()=>{const t=entre(s*1.4-.3),q=mezcla(u,v,t),h=mezcla(fB(u),fB(v),t);return linea([[p.X(u),p.Y(fB(u))],[p.X(v),p.Y(fB(v))]],C.P,3.4)+p.punto(u,fB(u),C.P,6)+p.punto(v,fB(v),C.P,6)+raya([p.X(q),p.Y(h)],[p.X(q),p.Y(fB(q))],C.P,2,'4 4')+p.punto(q,h,C.P,7)})());
   a+=p.punto(w,L,C.X,8);
   const x0=516,bien=!zu.length&&!zd.length,ren=(y,t,T,o)=>op(o,linea([[x0,y-5],[x0+26,y-5]],C[T],3.6)+texto(x0+36,y,t,C[T+'t'],15.5,'start'));
-  a+=ren(46,'la función','X',1)+ren(74,'su tangente','T',1)+ren(102,'cota de arriba, β = '+fija(b),'R',usa)+ren(usa>.5?130:102,'cota de abajo, μ = '+fija(m),'S',usm);
+  a+=ren(46,'la función','X',1)+ren(74,'su tangente','T',1)+ren(102,'arriba, con β = '+fija(b),'R',usa)+ren(usa>.5?130:102,'abajo, con μ = '+fija(m),'S',usm);
   a+=op(c[0]*(1-s)+(1-c[0]),rect(x0-8,176,204,92,bien?C.Ss:C.Qs,'none',0,10)+(c[0]>.5?texto(x0+4,204,'la tangente queda',C.St,16,'start')+texto(x0+4,228,'siempre abajo',C.St,16,'start'):texto(x0+4,204,bien?'las cotas se cumplen':'la cota no se cumple',bien?C.St:C.Qt,16,'start')+texto(x0+4,228,bien?'desde este punto':'en lo marcado en rojo',bien?C.St:C.Qt,16,'start')));
   a+=op(s*c[0],rect(x0-8,176,204,92,C.Ps,'none',0,10)+texto(x0+4,204,'la secante queda',C.Pt,16,'start')+texto(x0+4,228,'siempre arriba',C.Pt,16,'start'));
   a+=op(c[3],texto(x0,306,'el mínimo tiene que',C.Rt,15.5,'start')+texto(x0,328,'estar en la franja',C.Rt,15.5,'start'));

@@ -28,7 +28,7 @@ export const dosniveles=escena({
   s+=p.curva(x=>pto(phi(x),q.w),C.P,4)+XE.map((x,i)=>p.punto(x,YE[i],C.X,6.4)).join('')+XVV.map((x,i)=>op(v,raya([p.X(x),p.Y(YVV[i])],[p.X(x),p.Y(pto(FVV[i],q.w))],C.S,2,'3 3')+`<g transform="translate(${n2(p.X(x))} ${n2(p.Y(YVV[i]))}) rotate(45)">${rect(-6,-6,12,12,C.S,C.lamina,2.2,2)}</g>`)).join('');
   s+=punto(42,346,6.4,C.X)+texto(56,352,'para ajustar',C.Xt,16,'start')+op(v,`<g transform="translate(196 346) rotate(45)">${rect(-6,-6,12,12,C.S,C.lamina,1,2)}</g>`+texto(212,352,'para calificar',C.St,16,'start'))+op(g,flecha(42,382,64,370,C.T,2.6)+texto(74,384,'hacia dónde va la curva si λ baja',C.Tt,16,'start'));
   const cu=[];for(let i=0;i<=80;i++){const x=-5+i*.075;cu.push([x,ajusta(x).h])}const ce=cu.map(([x])=>[x,ajusta(x).e]);
-  s+=op(.12+.88*h,b.arte+mat(571,348,'λ',{t:21,color:C.Pt})+[-5,-3,-1,1].map(e=>mat(b.X(e),318,`10^{${e}}`,{t:15.5,color:C.suave})).join('')+b.quebrada(ce,C.X,2.6)+b.quebrada(cu,C.S,3.6)+rotulo(b.X(-4.9),b.Y(ce[0][1])-12,'error al ajustar',C.Xt,15,'start')+rotulo(b.X(-4.9),b.Y(cu[0][1])-12,'error al calificar',C.St,15,'start'));
+  s+=op(.12+.88*h,b.arte+mat(571,348,'λ',{t:21,color:C.Pt})+[-5,-3,-1,1].map(e=>mat(b.X(e),318,`10^{${e}}`,{t:15.5,color:C.suave})).join('')+b.quebrada(ce,C.X,2.6)+b.quebrada(cu,C.S,3.6)+rotulo(b.X(.3),b.u+16,'error al ajustar',C.Xt,15,'end')+rotulo(b.X(-4.9),b.Y(cu[0][1])-12,'error al calificar',C.St,15,'start'));
   s+=op(h,op(g,(()=>{const a=.9,m=q.g;return b.quebrada([[l-a,q.h-a*m],[l,q.h],[l+a,q.h+a*m]],C.T,3)})())+b.punto(l,q.h,C.P,8)+fuerte(571,28,'h(λ) = '+fija(q.h,3),C.St,17));
   return [lamina(s,720,396,'Un ajuste de curvas que depende de un parámetro de regularización y su error con datos nuevos')];
  },
@@ -91,7 +91,7 @@ export const nivelcero=escena({
   q+=mat(x0,46,'F(w, λ) = w^3 − w − λ',{t:20,ancla:'start'})+texto(x0,76,'λ = '+fija(l),C.Pt,17,'start')+texto(x0+96,76,'w = '+fija(w),C.St,17,'start');
   q+=op(g,mat(x0,122,'∂_1F = 3w^2 − 1 =',{t:19,color:C.Rt,ancla:'start'})+fuerte(700,122,fija(F1),mal?C.Qt:C.Rt,18,'end')+mat(x0,152,'∂_2F =',{t:19,color:C.Rt,ancla:'start'})+fuerte(700,152,'−1',C.Rt,18,'end'));
   q+=op(t,rect(x0-10,184,212,mal?96:86,mal?C.Qs:C.Ts,'none',0,10)+mat(x0+2,214,'∂w = −∂_2F / ∂_1F',{t:20,color:mal?C.Qt:C.Tt,ancla:'start'})+fuerte(x0+2,248,mal?'no existe':fija(1/F1),mal?C.Qt:C.Tt,23,'start'));
-  q+=op(v,texto(x0,320,mal?'aquí dos soluciones':D>0&&Math.abs(w)<1.155?'hay otras soluciones,':'',C.grafito,15.5,'start')+texto(x0,342,mal?'se juntan y desaparecen':D>0&&Math.abs(w)<1.155?'pero cerca de esta solo hay una':'',C.grafito,15.5,'start'));
+  q+=op(v,texto(x0,320,mal?'aquí dos soluciones':D>0&&Math.abs(w)<1.155?'hay otras soluciones,':'',C.grafito,15.5,'start')+texto(x0,342,mal?'se juntan y desaparecen':D>0&&Math.abs(w)<1.155?'pero fuera del cuadro':'',C.grafito,15.5,'start'));
   return [lamina(q,720,396,'La curva en la que una función de dos variables vale cero, con su gradiente y su tangente')];
  },
  lee({s:w}){const F1=3*w*w-1;return Math.abs(F1)<.05?'La curva se dobla: ∂<sub>1</sub>F es casi cero y w deja de ser una función de λ.':`Si λ sube un poco, la solución se mueve <b class="tT">${fija(1/F1)}</b> por unidad. Arrastra el punto por la curva.`},
@@ -154,7 +154,7 @@ export const triangular=escena({
    s+=op(o,rect(xr+1.5,y+1.5,l-3,l-3,cero?C.niebla:C.Ys,cero?C.raya:C.Y,2.4,5)+(cero?texto(xr+l/2,y+27,'0',C.suave,16):mat(xr+l/2,y+28,'𝒓_'+k,{t:19,color:C.Yt})));
    s+=op(o,cero?mat(432,y+28,`𝒓_${k} = 𝟎`,{t:18,color:C.suave,ancla:'start'}):k===M?mat(432,y+28,`𝒓_${k} = ∇L`,{t:18,color:C.Yt,ancla:'start'}):mat(432,y+28,`𝒓_${k} = 𝑨_${k+1}^*𝒓_${k+1}`,{t:18,color:C.Yt,ancla:'start'}))
     +op(w*(cero?.35:1),rect(566,y+3,140,l-6,cero?C.niebla:C.Ps,cero?C.raya:C.P,1.6,7)+mat(636,y+28,cero?'𝟎':`∂_2f_${k}^*𝒓_${k}`,{t:17.5,color:cero?C.suave:C.Pt}))}
-  s+=op(entre(r-.1)*.9,flecha(416,y0+KA*l-6,416,y0+6,C.Y,3))+op(w,texto(636,y0-12,'gradiente de cada capa',C.Pt,15));
+  s+=op(entre(r-.1)*.9,flecha(416,y0+KA*l-6,416,y0+6,C.Y,3))+op(w,texto(636,y0-12,'gradiente por capa',C.Pt,15));
   s+=op(entre(r-4.2),texto(566,y0+KA*l+34,'es retropropagación',C.Yt,17));
   return [lamina(s,720,408,'Una cadena de capas escrita como sistema de ecuaciones, su matriz triangular y la solución de abajo hacia arriba')];
  },

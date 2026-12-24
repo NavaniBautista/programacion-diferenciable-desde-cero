@@ -4,6 +4,7 @@
     python3 curso/herramientas/letreros.py                     todas las figuras
     python3 curso/herramientas/letreros.py derivar,control     las de esos capítulos
     python3 curso/herramientas/letreros.py laderas,esquina     solo esas
+    python3 curso/herramientas/letreros.py --telefono derivar  en una pantalla de teléfono, donde la letra chica crece
 
 Recorre cada paso de cada figura y mueve cada control por separado. Necesita Playwright con Chrome.
 """
@@ -71,7 +72,8 @@ window.recorre = async nombre => {
 
 
 async def main():
-    pide = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else set()
+    chico = '--telefono' in sys.argv; resto = [a for a in sys.argv[1:] if not a.startswith('--')]
+    pide = set(resto[0].split(',')) if resto else set()
     clase = type('Mudo', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *_: None})
     sitio = http.server.ThreadingHTTPServer(('127.0.0.1', 0), partial(clase, directory=str(DOCS)))
     threading.Thread(target=sitio.serve_forever, daemon=True).start()
@@ -79,7 +81,7 @@ async def main():
     total = cuantas = 0
     async with async_playwright() as p:
         navegador = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox','--disable-background-networking','--disable-component-update','--disable-sync','--disable-default-apps','--no-first-run','--disable-features=OptimizationHints,MediaRouter,Translate'])
-        contexto = await navegador.new_context(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
+        contexto = await navegador.new_context(viewport={'width': 390, 'height': 844} if chico else {'width': 1280, 'height': 900}, reduced_motion='reduce')
         await contexto.add_init_script("try{localStorage.setItem('diferenciable:voz','no')}catch{}")
         for hoja, figuras in paginas.items():
             figuras = [f for f in figuras if not pide or hoja in pide or f in pide]

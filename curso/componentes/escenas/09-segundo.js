@@ -22,7 +22,7 @@ export const cambia=escena({
   // La diferencia de los dos gradientes, dividida entre la separación.
   const D=[(gb[0]-ga[0])/Math.max(d,.02),(gb[1]-ga[1])/Math.max(d,.02)];
   s+=op(m,raya([X(b[0])+ga[0]*E,Y(b[1])-ga[1]*E],[X(b[0]),Y(b[1])],C.Y,2,'5 4')+vec(a,D,C.R,5)+mat(X(a[0])+D[0]*E+(D[0]>0?12:-12),Y(a[1])-D[1]*E+4,'𝑯𝒗',{t:21,color:C.Rt,halo:true,ancla:D[0]>0?'start':'end'}));
-  s+=mat(X(b[0])+gb[0]*E+(gb[0]>0?10:-10),Y(b[1])-gb[1]*E-6,'∇f',{t:19,color:C.Yt,halo:true,ancla:gb[0]>0?'start':'end'});
+  const px=X(b[0])+gb[0]*E,orilla=px>330;s+=mat(px+(orilla?-4:gb[0]>0?10:-10),Y(b[1])-gb[1]*E-(orilla?13:6),'∇f',{t:19,color:C.Yt,halo:true,ancla:gb[0]>0&&!orilla?'start':'end'});
   s+=op(m,rotulo(184,350,'(cambio del gradiente) / δ',C.Rt,16)+rotulo(184,374,'le falta '+fija(Math.hypot(D[0]-h[0],D[1]-h[1]))+' para ser 𝐇𝐯',C.grafito,15.5));
   // Las cuatro maneras de combinar los modos.
   const N=10**p,X0=462,Y0=96;let k='';
@@ -154,7 +154,7 @@ export const sondea=escena({
   s+=mat(X+4*l,44,'𝑨',{t:21,color:C.Rt})+A.map((r,i)=>r.map((v,j)=>casilla(X+j*l,Y+i*l,l-2,l-2,v,{tope:3.2,r:3,mas:'R',menos:'T'})).join('')).join('');
   s+=mat(X+8*l+30,44,'𝝎',{t:21,color:C.Zt})+col(X+8*l+17,o,'Z',true,w)+op(p,texto(X+8*l+56,Y+4*l+4,'→',C.grafito,20)+mat(X+8*l+92,44,'𝑨𝝎',{t:21,color:C.Rt})+col(X+8*l+70,Ao,'R',false,1)+mat(X+8*l+152,44,'𝝎⊙𝑨𝝎',{t:19,color:C.Zt})+col(X+8*l+130,Ao.map((v,i)=>v*o[i]),'Z',false,1));
   // El promedio contra la diagonal verdadera.
-  const Q=plano({x:[0,8],y:[-1.2,4.6],en:[468,62,232,213],ys:[0,2,4]}),h=Q.arte+DI.map((v,i)=>rect(Q.X(i)+3,Math.min(Q.Y(d[i]),Q.Y(0)),23,Math.abs(Q.Y(d[i])-Q.Y(0)),C.Z,'none',0,3)+linea([[Q.X(i)+1,Q.Y(v)],[Q.X(i)+28,Q.Y(v)]],C.R,3.4)).join('')+linea([[Q.l,Q.Y(0)],[Q.r,Q.Y(0)]],C.raya,1.6)+fuerte(584,32,'la diagonal, estimada con '+k+(k===1?' sonda':' sondas'),C.Zt,15.5);
+  const Q=plano({x:[0,8],y:[-1.2,4.6],en:[468,62,232,213],ys:[0,2,4]}),h=Q.arte+DI.map((v,i)=>rect(Q.X(i)+3,Math.min(Q.Y(d[i]),Q.Y(0)),23,Math.abs(Q.Y(d[i])-Q.Y(0)),C.Z,'none',0,3)+linea([[Q.X(i)+1,Q.Y(v)],[Q.X(i)+28,Q.Y(v)]],C.R,3.4)).join('')+linea([[Q.l,Q.Y(0)],[Q.r,Q.Y(0)]],C.raya,1.6)+fuerte(584,32,'diagonal con '+k+(k===1?' sonda':' sondas'),C.Zt,15.5);
   s+=op(.12+.88*e,h)+op(e,linea([[468,300],[494,300]],C.R,4)+texto(502,306,'la verdadera',C.Rt,15.5,'start'));
   const tr=suma(d),T=suma(DI);s+=op(e,fuerte(360,358,'traza estimada '+fija(tr)+', verdadera '+fija(T),C.Zt,19)+texto(360,386,'mayor error en la diagonal: '+fija(Math.max(...d.map((v,i)=>Math.abs(v-DI[i])))),C.grafito,16.5));
   return [lamina(s,720,404,'Una matriz, un vector de signos al azar y la estimación de su diagonal')];

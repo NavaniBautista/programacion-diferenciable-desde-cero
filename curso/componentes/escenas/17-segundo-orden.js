@@ -30,7 +30,7 @@ export const salta=escena({
   const x0=494,meta=digitos(WN);s+=texto(x0,42,'saltos y cifras correctas',C.grafito,16,'start');
   s+=veces(f+1,i=>{const c=digitos(v[i]),n=iguales(c,meta),y=74+28*i;return texto(x0,y,String(i),C.suave,15,'start')+codigo(x0+22,y,'@',C.suave,17,'start').replace('@',()=>`<tspan fill="${C.St}" font-weight="700">${c.slice(0,n)}</tspan>${c.slice(n)}`)}).join('');
   s+=linea([[x0,246],[700,246]],C.linea,1.3)+texto(x0,270,'el mínimo',C.St,15.5,'start')+codigo(x0+22,294,meta,C.St,17,'start');
-  s+=op(b,mat(x0,330,'f^{′′} = '+fija(h)+(et>.005?'  +  η = '+fija(et):''),{t:18,color:h<0?C.Qt:C.Rt,ancla:'start'})+texto(x0,356,H<.0?'curva hacia abajo: el salto sube':h<0?'el freno la endereza':'curva hacia arriba: el salto baja',H<0?C.Qt:C.St,15.5,'start'));
+  s+=op(b,mat(x0,330,'f^{′′} = '+fija(h)+(et>.005?'  +  η = '+fija(et):''),{t:18,color:h<0?C.Qt:C.Rt,ancla:'start'})+texto(x0,356,H<.0?'abre hacia abajo: sube':h<0?'el freno la endereza':'abre hacia arriba: baja',H<0?C.Qt:C.St,15.5,'start'));
   return [lamina(s,720,396,'Una función, la parábola que la imita en un punto y el salto hacia el fondo de esa parábola')];
  },
  lee({w,e}){const v=saltosN(w,e),k=v.findIndex((_,i)=>v.slice(i).every(x=>Math.abs(x-WN)<1e-6));return k<0?'Desde aquí, seis saltos no bastan para acercarse al mínimo.':`Desde aquí, <b class="tS">${k}</b> ${k===1?'salto deja':'saltos dejan'} seis cifras correctas.`},

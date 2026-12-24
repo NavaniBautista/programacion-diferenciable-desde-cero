@@ -202,7 +202,7 @@ const semianillos=escena({
   // Se juntan los tres últimos.
   const z=entre(t*2.5-11.5);for(let i=0;i<3;i++)s+=op(.2+.8*z,flecha(XS(4)+38,YS(i),540,YS(1)+(i-1)*13,C[T],2.6));
   s+=op(.14+.86*z,rect(544,YS(1)-52,160,104,C[T+'s'],C[T],2.4,12)+texto(624,YS(1)-26,['historias en total','todo junto: Z','la mejor','máximo suave'][M],C[T+'t'],15.5)+fuerte(624,YS(1)+16,dice(M,Z),C[T+'t'],27)+(log?texto(624,YS(1)+40,M===2?'en logaritmos':'el máximo es '+fija(receta(2,0).Z),C.grafito,14.5):''));
-  s+=texto(XS(2),378,'cada punto junta con ⊕ lo que le llega, después de aplicar ⊗ en cada vía',C.grafito,15.5);
+  s+=texto(XS(2),378,'cada vía usa ⊗ y cada punto junta con ⊕',C.grafito,15.5);
   return [lamina(s,720,400,'Una misma receta que recorre la malla de izquierda a derecha con distintas operaciones')];
  },
  lee({m,e}){const M=cual(m),z=receta(M,e).Z,b=receta(2,0).Z;return M===0?`Con todas las vías en 1, la receta cuenta: hay <b>${z}</b> historias de 5 días.`:M===1?`Suma el peso de todas las historias: <b class="tX">${fija(z,4)}</b>.`:M===2?`Se queda con el peso de la mejor, en logaritmos: <b class="tS">${fija(z)}</b>.`:`El máximo suave da <b class="tZ">${fija(z)}</b>. Está ${fija(z-b)} arriba del máximo.`},

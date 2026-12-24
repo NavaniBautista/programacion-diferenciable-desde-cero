@@ -23,7 +23,7 @@ export const bajada=escena({
   s+=camina(c,v,t,'X')+c.punto(0,0,C.S,8);
   const z=g>2?'se aleja':g>1.95?'no avanza':g>1.05?'rebota de lado a lado':g<.3?'va muy lento':'baja derecho';
   s+=texto(231,328,'γ = '+fija(g),C.Pt,17)+fuerte(231,354,z,g>1.95?C.Qt:g<.3||g>1.05?C.Pt:C.St,17);
-  s+=texto(588,28,'error respecto al inicio',C.grafito,16)+errores([500,46,200,230],40,-8,[[e,g>2?'Q':'X']],t)+texto(588,354,'después de '+Math.floor(t)+(Math.floor(t)===1?' vuelta: ':' vueltas: ')+(e[Math.floor(t)]<1e-3?e[Math.floor(t)].toExponential(0).replace('e-','×10^−'):fija(e[Math.floor(t)],3)).replace(/×10\^−(\d+)/,(_,n)=>' × 10⁻'+[...n].map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')),C.Xt,16);
+  s+=texto(588,28,'error respecto al inicio',C.grafito,16)+errores([500,46,200,230],40,-8,[[e,g>2?'Q':'X']],t)+texto(588,354,'después de '+Math.floor(t)+(Math.floor(t)===1?' vuelta: ':' vueltas: ')+(e[Math.floor(t)]<1e-3?e[Math.floor(t)].toExponential(0).replace('e-','×10^−'):e[Math.floor(t)]>99?cifra(e[Math.floor(t)],0):fija(e[Math.floor(t)],3)).replace(/×10\^−(\d+)/,(_,n)=>' × 10⁻'+[...n].map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')),C.Xt,16);
   return [lamina(s,720,388,'Curvas de nivel de un valle alargado y el camino del descenso de gradiente')];
  },
  lee({g}){const r=Math.max(Math.abs(1-g*MU1),Math.abs(1-g));return `En cada vuelta la distancia al fondo se multiplica, a la larga, por <b class="t${r<1?'X':'Q'}">${fija(r)}</b>.${r>=1?' Como no es menor que 1, no converge.':''}`},
@@ -72,7 +72,7 @@ export const muestras=escena({
   s+=R.punto(...WQ,C.S,8)+(t<.01?R.punto(...WI,C.P,7):R.punto(...WI,C.P,5.5));
   const x0=452,q=plano({x:[0,TOTQ],y:[-3.4,.8],en:[492,52,206,196],xs:[0,240,480],nx:'gradientes de un ejemplo'});let h=texto(588,28,'error que falta bajar',C.grafito,16)+q.arte;for(let y=-3;y<=0;y++)h+=linea([[q.l,q.Y(y)],[q.r,q.Y(y)]],C.linea,1)+mat(q.l-7,q.Y(y)+6,y?`10^{${y}}`:'1',{t:14.5,color:C.suave,ancla:'end'});
   h+=q.quebrada(v.slice(0,j+1).filter((_,i)=>i%Math.max(1,Math.floor(3/n))===0).map((p,i)=>[i*Math.max(1,Math.floor(3/n))*n,entre(Math.log10(Math.max(1e-4,LQ(...p)-LMQ)),-3.4,.8)]),C.Y,2);
-  s+=op(.1+.9*e,h)+op(e,texto(x0,330,Math.floor(TOTQ/n)+' pasos de '+n+(n===1?' ejemplo':' ejemplos'),C.Zt,16,'start')+texto(x0,356,'error al final, en promedio',C.grafito,16,'start')+fuerte(700,356,fija(final(n,g,K),3),final(n,g,K)<.01?C.St:C.Yt,18,'end'));
+  s+=op(.1+.9*e,h)+op(e,texto(x0,330,Math.floor(TOTQ/n)+' pasos de '+n+(n===1?' ejemplo':' ejemplos'),C.Zt,16,'start')+texto(x0,356,'error final medio',C.grafito,16,'start')+fuerte(700,356,fija(final(n,g,K),3),final(n,g,K)<.01?C.St:C.Yt,18,'end'));
   s+=texto(216,390,c>.5?'cada ejemplo pide moverse a un lado distinto':'el camino, con 480 gradientes en total',C.grafito,16);
   return [lamina(s,720,404,'Curvas de nivel de un error promedio y el camino que se sigue preguntando a unos cuantos ejemplos')];
  },

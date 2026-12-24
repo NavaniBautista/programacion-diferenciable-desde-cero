@@ -136,10 +136,10 @@ $ bregman | Una divergencia para cualquier función | La biblioteca del capítul
 ### Proyectar y bajar con otra medida
 Si en la proyección o en el operador proximal se cambia la distancia por $B_f$, aparecen versiones nuevas de todo el capítulo 16. Y se conectan con el capítulo 13: si $\Omega=f+g$, con $f$ estrictamente convexa,
 = \grad\Omega^*(\btheta)=\argmin_{\u}\ B_f\big(\u,\grad f^*(\btheta)\big)+g(\u)
-Con $g$ igual a cero dentro del simplex e infinita afuera, eso es una proyección. **La softargmax proyecta $e^{\btheta}$ con la entropía, y la sparsemax proyecta $\btheta$ con el cuadrado.**
+Con $g$ igual a cero dentro del simplejo e infinita afuera, eso es una proyección. **La softargmax proyecta $e^{\btheta}$ con la entropía, y la sparsemax proyecta $\btheta$ con el cuadrado.**
 @ Descenso espejo. | Es descenso de gradiente con $B_f$ como distancia:
 = \w^{t+1}=\argmin_{\w\in\cC}\ \ip{\grad L(\w^t)}{\w}+\tfrac1\gamma\,B_f(\w,\w^t)
-En el simplex y con la entropía, la solución se escribe en un renglón: $\ w_j^{t+1}\propto w_j^t\,e^{-\gamma\,[\grad L(\w^t)]_j}$. Se multiplica en lugar de restar, y nunca se sale de las probabilidades.
+En el simplejo y con la entropía, la solución se escribe en un renglón: $\ w_j^{t+1}\propto w_j^t\,e^{-\gamma\,[\grad L(\w^t)]_j}$. Se multiplica en lugar de restar, y nunca se sale de las probabilidades.
 @/
 ? ¿Qué divergencia sale de $f(u)=u^2$ en una dimensión? | $(u-v)^2$ | $u^2-v^2$ | $2v(u-v)$ | 0 | $u^2-v^2-2v(u-v)=u^2-2uv+v^2$. | Resta la tangente en $v$ y simplifica.
 
@@ -166,7 +166,7 @@ donde $\btheta$ son los puntajes que da el modelo y $\t$ es la verdad. La **pred
 + La envolvente
 $\Omega^*(\btheta)=\max_{\p}\ip{\btheta}{\p}-\Omega(\p)$. Por el teorema de la envolvente ([11.2](#envolvente)), su gradiente es el $\p$ que alcanza el máximo. Los otros dos términos aportan $\zero$ y $-\t$.
 >/
-| $\Omega$ en el simplex | Predicción | Pérdida |
+| $\Omega$ en el simplejo | Predicción | Pérdida |
 | $\ip{\p}{\log\p}$ | softargmax | logística |
 | $\frac12\nrm{\p}^2$ | sparsemax | de la sparsemax |
 | $0$ | la clase ganadora | del perceptrón |
